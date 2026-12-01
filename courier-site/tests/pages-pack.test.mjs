@@ -5,10 +5,10 @@
 // tested rather than asserted in a comment. Nothing is deployed and no network is reached.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mkdtemp, mkdir, rm, readFile } from "node:fs/promises";
+import { mkdtemp, mkdir, rm, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { join } from "node:path";
-import { pack, assertPublishable } from "../../tools/pack-pages.mjs";
+import { pack, assertPublishable, assertOriginsSettled, assertNoLocalOrigins } from "../../tools/pack-pages.mjs";
 
 const LOCAL = fileURLToPath(new URL("../.local/", import.meta.url));
 
@@ -109,5 +109,45 @@ test("the packed desk modules are byte-for-byte the ones the tests cover", { tim
     }
   } finally {
     await p.done();
+  }
+});
+
+test("packing is refused while deploy.json still has a placeholder origin or router", async () => {
+  const settled = {
+    origins: { pizza: "https://a.pages.dev", courier: "https://b.pages.dev", desk: "https://b.pages.dev" },
+    routers: { publisher_base_url: "https://b.pages.dev/llm-gateway", byok_router: "https://elsewhere/v1" },
+  };
+  assert.doesNotThrow(() => assertOriginsSettled(settled));
+  for (const group of ["origins", "routers"]) {
+    for (const key of Object.keys(settled[group])) {
+      const broken = JSON.parse(JSON.stringify(settled));
+      broken[group][key] = "REPLACE_WITH_SOMETHING";
+      assert.throws(() => assertOriginsSettled(broken), new RegExp(`${group}\\.${key}`), `${group}.${key}`);
+      const empty = JSON.parse(JSON.stringify(settled));
+      empty[group][key] = "";
+      assert.throws(() => assertOriginsSettled(empty), /Refusing to pack/, `${group}.${key} empty`);
+    }
+  }
+});
+
+test("a bundle that still points at this machine is refused, but runtime prose is not", { timeout: 60000 }, async () => {
+  const dir = await mkdtemp(join(LOCAL, "origins-"));
+  try {
+    await mkdir(join(dir, "runtime"), { recursive: true });
+    await writeFile(join(dir, "desk-client.js"), 'static LOCAL_BASE = "http://127.0.0.1:8086";\n');
+    // Official runtime code and prose legitimately mention localhost in error text.
+    await writeFile(join(dir, "runtime", "provider-error.js"), 'the base URL is usually http://localhost:11434/v1\n');
+    await writeFile(join(dir, "README.md"), "run it on http://localhost:8085\n");
+    await writeFile(join(dir, "site.hocon"), '"http://localhost:8085/courier_dispatch"\n');
+    await assert.rejects(
+      () => assertNoLocalOrigins(["desk-client.js", "runtime/provider-error.js", "README.md", "site.hocon"], dir),
+      /desk-client\.js:1/,
+    );
+    // Without the offending file the same set passes: the exclusions really are excluded.
+    await assertNoLocalOrigins(["runtime/provider-error.js", "README.md", "site.hocon"], dir);
+    await writeFile(join(dir, "desk-client.js"), 'static LOCAL_BASE = "https://conveyor-courier.pages.dev";\n');
+    await assertNoLocalOrigins(["desk-client.js"], dir);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
   }
 });

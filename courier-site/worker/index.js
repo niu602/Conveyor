@@ -9,6 +9,7 @@
 import { CourierDesk } from "../courier-desk.js";
 import { RECEIPT_ALG } from "../receipt-crypto.js";
 import { D1Store } from "./d1-store.js";
+import { isGatewayPath, handleGateway } from "./llm-gateway.mjs";
 
 /**
  * The origins allowed to call this intake, as exact origins with the port.
@@ -188,6 +189,10 @@ export default {
    * :return: A promise of the Response.
    */
   async fetch(request, env) {
+    // The model gateway shares this project and this deployment, on its own path prefix.
+    // It is answered before the desk is built: it needs no signer and no desk store.
+    const path = new URL(request.url).pathname.replace(/\/+$/, "") || "/";
+    if (isGatewayPath(path)) return handleGateway(request, env, ALLOWED_ORIGINS);
     // Same code path as local: the key arrives through the environment either way, so
     // M3 only changes where the value is stored, not how it is read.
     const { signerFromEnv } = await import("./receipt-signer.mjs");

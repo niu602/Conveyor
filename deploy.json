@@ -8,9 +8,9 @@
     "filled file cannot produce a half switched site."
   ],
   "origins": {
-    "pizza": "REPLACE_WITH_PIZZA_PAGES_ORIGIN",
-    "courier": "REPLACE_WITH_COURIER_PAGES_ORIGIN",
-    "desk": "REPLACE_WITH_DESK_WORKER_ORIGIN"
+    "pizza": "https://conveyor-pizza.pages.dev",
+    "courier": "https://conveyor-courier.pages.dev",
+    "desk": "https://conveyor-courier.pages.dev"
   },
   "_routers_note": [
     "The two model routers of spec section 4, as settled in Discussions #54.",
@@ -22,10 +22,13 @@
     "build refuses a manifest where they match, and the runtime must never send a",
     "visitor's key to the publisher's gateway.",
     "Locally base_url is the dev reverse proxy on 8086. --apply swaps it for the deployed",
-    "gateway; --check counts it as a local origin until then."
+    "gateway; --check counts it as a local origin until then.",
+    "Settled 12-01: the gateway is a Pages Function on the courier project at /llm-gateway,",
+    "not a project of its own. One deploy, one secret set, and the URL differs from",
+    "byok_router as the build requires."
   ],
   "routers": {
-    "publisher_base_url": "REPLACE_WITH_GATEWAY_BASE_URL",
+    "publisher_base_url": "https://conveyor-courier.pages.dev/llm-gateway",
     "byok_router": "https://discovery-api.intern-ai.org.cn/v1"
   },
   "_d1_note": [
