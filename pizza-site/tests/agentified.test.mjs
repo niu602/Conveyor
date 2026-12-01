@@ -30,18 +30,10 @@ const BASE = "http://[::1]:8083";
 // Most characters one model call may send: the system prompt and every tool definition.
 // The visitor pays for both on every call (references/network_design.md).
 const CALL_BUDGET = 16000;
-// The partner networks this site asks, by the tool name the model sees.
+// The partner networks this site asks, by the tool name the model sees. Only the courier:
+// the guesthouse and the tour site were cut on 2026-11-29, and CUT_PARTNERS below locks
+// that in so they cannot creep back into the network.
 const PARTNERS = {
-  tidewhistle_guesthouse: {
-    url: "http://127.0.0.1:8080/tidewhistle_guesthouse",
-    label: "Tidewhistle Guesthouse",
-    ask: "ask tidewhistle_guesthouse what it offers and how to book",
-  },
-  marrow_point_harbor_tours: {
-    url: "http://localhost:8081/marrow_point_harbor_tours",
-    label: "Marrow Point Harbor Tours",
-    ask: "ask marrow_point_harbor_tours what it offers and how to book",
-  },
   // The courier shares a write, so its line says what to ask and when, and says the
   // visitor types their own details in the courier's window.
   courier_dispatch: {
@@ -50,6 +42,10 @@ const PARTNERS = {
     ask: "ask courier_dispatch for a quote",
   },
 };
+
+// The skill's example sites. This project hosts neither and no hosted copy is listed, so
+// online they would be dead URLs. Nothing that ships may name them as a partner.
+const CUT_PARTNERS = ["tidewhistle_guesthouse", "marrow_point_harbor_tours"];
 
 // Page scripts touch the DOM when they load, so give them a stand-in first.
 // It knows the ids in index.html, so a mistyped id fails instead of passing silently.
@@ -712,9 +708,9 @@ class AgentifiedSiteTest {
   }
 
   /**
-   * The front agent is offered both partner networks under their labels, each origin is
-   * in allowed_peers, and the instructions say what to ask each one. Building the tool
-   * table contacts no partner.
+   * The front agent is offered the courier network under its label, its origin is in
+   * allowed_peers, and the instructions say what to ask it. The two cut example partners
+   * appear nowhere in the network. Building the tool table contacts no partner.
    */
   static async testPartnersAreOffered() {
     const loaded = await AgentifiedSiteTest.load();
@@ -732,6 +728,14 @@ class AgentifiedSiteTest {
       assert.ok(spec.instructions.includes(partner.ask), `The instructions do not say what to ask ${name}.`);
     }
     assert.equal(loaded.manifest.allowed_peers.length, Object.keys(PARTNERS).length);
+    // The cut is a decision, not an oversight: nothing that ships may name them again.
+    const shipped = JSON.stringify(loaded.network) + JSON.stringify(loaded.manifest);
+    for (const name of CUT_PARTNERS) {
+      assert.equal(table.toolByName.has(name), false, `${name} is back in the tool table.`);
+      assert.equal(shipped.includes(name), false, `${name} is back in the network or the manifest.`);
+    }
+    assert.equal(shipped.includes("8080"), false, "The guesthouse's local port is back in the network or the manifest.");
+    assert.equal(shipped.includes("8081"), false, "The tour site's local port is back in the network or the manifest.");
   }
 
   /**
@@ -1651,8 +1655,10 @@ class AgentifiedSiteTest {
    * input does not. The answer comes back as it is, and focus then returns to the chat.
    */
   static async testConsentFocusesTheCardThenTheChat() {
-    const older = AgentifiedSiteTest.consentCard("Contact Marrow Point Harbor Tours on your behalf?");
-    const newest = AgentifiedSiteTest.consentCard("Contact Tidewhistle Guesthouse on your behalf?");
+    // Two stacked cards from separate messages. The courier is the only partner left, so
+    // both carry its label; what is under test is the focus, not the peer.
+    const older = AgentifiedSiteTest.consentCard("Contact Conveyor Courier on your behalf?");
+    const newest = AgentifiedSiteTest.consentCard("Contact Conveyor Courier on your behalf?");
     // The runtime adds a card only when asked, after the answered cards of earlier calls.
     document.provide("#ns-msgs .ns-consent", [older.card]);
     AgentifiedSiteTest.shownCards = [older.card, newest.card];
@@ -1661,9 +1667,9 @@ class AgentifiedSiteTest {
     AssistantMount.defaultConsent = AgentifiedSiteTest.pendingCard;
     const answer = AssistantMount.consent({
       kind: "network",
-      peerLabel: "Tidewhistle Guesthouse",
-      peerOrigin: "127.0.0.1:8080",
-      requestText: "What rooms or stays do you offer, and how do I book?",
+      peerLabel: "Conveyor Courier",
+      peerOrigin: "localhost:8085",
+      requestText: "What does it cost to run two pizzas to North town?",
     });
     assert.equal(newest.card.getAttribute("role"), "group");
     assert.equal(newest.card.getAttribute("aria-label"), newest.title.textContent);
@@ -1681,7 +1687,7 @@ class AgentifiedSiteTest {
    * The card still gets its name.
    */
   static async testConsentLeavesFocusInThePage() {
-    const newest = AgentifiedSiteTest.consentCard("Contact Marrow Point Harbor Tours on your behalf?");
+    const newest = AgentifiedSiteTest.consentCard("Contact Conveyor Courier on your behalf?");
     document.provide("#ns-msgs .ns-consent", []);
     AgentifiedSiteTest.shownCards = [newest.card];
     const chatInput = new StubElement("textarea");
@@ -1693,9 +1699,9 @@ class AgentifiedSiteTest {
       AssistantMount.defaultConsent = AgentifiedSiteTest.pendingCard;
       const answer = AssistantMount.consent({
         kind: "network",
-        peerLabel: "Marrow Point Harbor Tours",
-        peerOrigin: "localhost:8081",
-        requestText: "What boat trips and walks do you offer, and how do I book?",
+        peerLabel: "Conveyor Courier",
+        peerOrigin: "localhost:8085",
+        requestText: "What does it cost to run two pizzas to North town?",
       });
       assert.equal(newest.card.getAttribute("role"), "group");
       assert.notEqual(newest.title.focused, true, "consent() took focus from the page's own form.");
@@ -1943,7 +1949,9 @@ class AgentifiedSiteTest {
       }
       assert.equal(definition.effect, "read", `${name} is not a read.`);
       assert.equal(definition.availability, "bridge", `${name} is not shared through the bridge.`);
-      assert.ok(definition.callerOrigins.length > 0, `${name} lists no callers.`);
+      // Both example partners were cut, so the read is offered to no one until a real
+      // partner is added. An empty list shares nothing; it must not fall back to "*".
+      assert.deepEqual(definition.callerOrigins, [], `${name} lists callers again.`);
       for (const origin of definition.callerOrigins) {
         // "*" shares the read with every site, which the linking guide allows for public facts.
         if (origin === "*") {
@@ -1959,16 +1967,16 @@ class AgentifiedSiteTest {
   }
 
   /**
-   * The shared order is irreversible, for the guesthouse only, and confirmed in this site's
-   * window. Its input holds the pizzas and no personal details, since the visitor types
-   * those in the window.
+   * The shared order is irreversible, offered to no site since the guesthouse was cut, and
+   * confirmed in this site's window. Its input holds the pizzas and no personal details,
+   * since the visitor types those in the window.
    */
-  static testSharedOrderIsForTheGuesthouse() {
+  static testSharedOrderIsOfferedToNoOne() {
     const order = AgentifiedSiteTest.sharedActions().get(SHARED_ORDER);
     assert.equal(order.effect, "irreversible");
     assert.equal(order.availability, "bridge");
     assert.equal(order.confirmsInWindow, true, "The window's own form confirms the order.");
-    assert.deepEqual(order.callerOrigins, ["http://127.0.0.1:8080"]);
+    assert.deepEqual(order.callerOrigins, []);
     assert.deepEqual(Object.keys(order.inputSchema.properties), ["items", "fulfillment", "orderTime"]);
     const ids = [];
     for (const item of App.MENU) {
@@ -1983,7 +1991,7 @@ class AgentifiedSiteTest {
    * calling assistant leaves out the visitor's name and address.
    */
   static testSharedOrderKeepsDetailsInTheWindow() {
-    const refused = OrderWindow.order({items: [{id: "calzone", quantity: 1}]}, {callerOrigin: "http://127.0.0.1:8080"});
+    const refused = OrderWindow.order({items: [{id: "calzone", quantity: 1}]}, {callerOrigin: "http://localhost:8085"});
     assert.equal(refused.ok, false);
     assert.match(refused.reason, /calzone/);
     const page = OrderWindow.pageWithCart([
@@ -2340,11 +2348,11 @@ AgentifiedSiteTest.fillPageText(PAGE_HTML, document);
 
 test("network is valid, has no demo mode and keeps its grounding and partner rules", AgentifiedSiteTest.testNetworkIsValid);
 test("the shared action is a read for the callers it lists, with the page's input", AgentifiedSiteTest.testSharedReadIsForListedCallers);
-test("the shared order is for the guesthouse and confirmed in this site's window", AgentifiedSiteTest.testSharedOrderIsForTheGuesthouse);
+test("the shared order is offered to no site and confirmed in this site's window", AgentifiedSiteTest.testSharedOrderIsOfferedToNoOne);
 test("the shared order keeps the visitor's name and address in the window", AgentifiedSiteTest.testSharedOrderKeepsDetailsInTheWindow);
 test("the shared state read matches the page's, without the cart and the order", AgentifiedSiteTest.testSharedStateMatchesThePage);
 test("agentTools are local-only page actions or shared bridge actions, with no TODO left", AgentifiedSiteTest.testActionsMatchManifest);
-test("the front agent is offered both partner networks", AgentifiedSiteTest.testPartnersAreOffered);
+test("the front agent is offered the courier network only, and the cut partners stay cut", AgentifiedSiteTest.testPartnersAreOffered);
 test("front agent reads page state through a website tool", AgentifiedSiteTest.testReadActionRunsAsTool);
 // This one checks that no order exists yet, so it runs before any order.
 test("the read action gives today, the menu, the page facts and the cart", AgentifiedSiteTest.testReadStateContent);

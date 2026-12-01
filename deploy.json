@@ -13,15 +13,15 @@
     "desk": "REPLACE_WITH_DESK_WORKER_ORIGIN"
   },
   "_partners_note": [
-    "The pizza network also names Tidewhistle Guesthouse and Marrow Point Harbor Tours,",
-    "which are the skill's example sites and are not hosted by this project. They run only",
-    "on this machine at 127.0.0.1:8080 and localhost:8081. The official listing has no",
-    "hosted copy of either, so online those two partner tools would point at dead URLs.",
-    "Decision pending: host them too, or drop them from the production network.",
-    "Until it is made, --check reports them as undecided rather than guessing."
+    "Tidewhistle Guesthouse and Marrow Point Harbor Tours are the skill's example sites.",
+    "This project does not host them, and the official listing has no hosted copy of",
+    "either, so online those two partner tools would point at dead URLs.",
+    "Decided 2026-11-29: ship the two-site contract only, pizza -> courier. Both example",
+    "partners are cut from the pizza network, not hosted. \"removed\" records that decision",
+    "so --check can tell a settled cut from an undecided null."
   ],
   "partners": {
-    "guesthouse": null,
-    "harborTours": null
+    "guesthouse": "removed",
+    "harborTours": "removed"
   }
 }

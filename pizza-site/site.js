@@ -16,7 +16,7 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
-  static GREETING = "I can tell you about our pizzas, allergens, address and opening hours, fill your cart and place a demo order for you. I can also ask Tidewhistle Guesthouse and Marrow Point Harbor Tours what they offer, and ask Conveyor Courier what a delivery costs and hand it to their desk once you agree to the fee.";
+  static GREETING = "I can tell you about our pizzas, allergens, address and opening hours, fill your cart and place a demo order for you. I can also ask Conveyor Courier what a delivery costs and hand it to their desk once you agree to the fee. For rooms or boat trips I can only point you at the neighbors on this page.";
 
   /**
    * The confirmation dialog's words for each irreversible action. Name each button after

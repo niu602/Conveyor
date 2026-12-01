@@ -5,8 +5,8 @@ has a menu, a cart, a demo checkout, an address, opening hours and a note on
 its neighbors, Tidewhistle Guesthouse and Marrow Point Harbor Tours. The
 assistant runs in the visitor's browser, uses the visitor's own LLM API key,
 answers from the site's real data and calls the site's own functions to fill
-the cart and place a demo order. It can also ask the guesthouse and the tour
-site's assistants what they offer, and other agent sites can call its network
+the cart and place a demo order. It can also ask Conveyor Courier to quote and
+take a delivery, and other agent sites can call its network
 (see "Linked sites"). It uses plain HTML, CSS and JavaScript modules with no
 dependencies or build step.
 
@@ -68,24 +68,24 @@ date and the opening hours before it orders.
 
 ## Linked sites
 
-The assistant can ask three partner sites' assistants, each at most once per
-message:
+The assistant asks one partner site's assistant, at most once per message:
 
-- Tidewhistle Guesthouse, about rooms and stays, at the network URL
-  `http://127.0.0.1:8080/tidewhistle_guesthouse`;
-- Marrow Point Harbor Tours, about boat trips and walks, at the network URL
-  `http://localhost:8081/marrow_point_harbor_tours`;
 - **Conveyor Courier**, about parcel runs, at the network URL
   `http://localhost:8085/courier_dispatch`. This one shares a write, so it can
   accept a delivery for this site's visitor, not just answer questions.
 
-To try them, serve each in its own terminal. The two official examples come from the
-agentic-web checkout; the courier is this repository's own site:
+Tidewhistle Guesthouse and Marrow Point Harbor Tours were partners in the forked
+example and were **cut on 2026-11-29**. They are the skill's example sites, this
+project does not host them, and the official listing has no hosted copy of either,
+so online those two partner tools would point at dead URLs. The page still
+recommends both as neighbors, with their phone numbers, and the assistant reads
+those from `website_get_restaurant_state` and says to book with them directly. It
+no longer claims it can ask them.
+
+To try the courier, serve it in its own terminal:
 
 ```powershell
 $SKILL_DIR = "D:\OpenAgenticWeb\skills\agentify-website"
-node "$SKILL_DIR\scripts\serve_site.mjs" D:\OpenAgenticWeb\examples\guesthouse_agentified --port 8080 --open-as 127.0.0.1
-node "$SKILL_DIR\scripts\serve_site.mjs" D:\OpenAgenticWeb\examples\harbor_tours_agentified --port 8081 --open-as localhost
 node D:\Conveyor\courier-site\worker\local-server.mjs --port 8086
 node "$SKILL_DIR\scripts\serve_site.mjs" D:\Conveyor\courier-site --port 8085 --open-as localhost
 ```
@@ -94,8 +94,9 @@ The sites use different host names on purpose. On these hosts the runtime keeps
 saved keys in a cookie for the host name, on every port. On a shared host name, a
 partner site would get that cookie, key included, with each request.
 
-Then ask this site's assistant, for example, "Is there somewhere to stay
-nearby?" Before anything is sent, a card shows the partner's name, its host and
+Then ask this site's assistant, for example, "Order two Margherita pizzas and ask
+the courier what it costs to run them to North town." Before anything is sent, a
+card shows the partner's name, its host and
 the first 140 characters of the request, and asks you to agree. Treat the
 request as sent to the partner: its assistant reads it. This site's rules tell
 the assistant to give exact dates and numbers of people, and never to put in
@@ -107,23 +108,24 @@ each after its own card.
 
 After you agree, the partner's network runs in this browser, on your key and
 router, and costs more than the card's token estimate. It gets only the reads
-the partner's site shares with this one, such as the guesthouse's free rooms
-and prices or the tour site's departures. Each runs the partner's own code in a
+the partner's site shares with this one, such as the courier's zones, parcel
+sizes and fees. Each runs the partner's own code in a
 hidden frame on the partner's address. Bookings stay on the partner's own page.
 The assistant then gives the partner's link from this page's **Find us** note. If you decline,
 nothing is sent to the partner, and the assistant should say so and give that
 link. It should do the same when a partner is not running.
 
 Other agent sites can call this network at
-`http://127.0.0.1:8084/little_oven_pizza`. It then runs in their visitor's browser
-with one read that this site shares with the guesthouse and the tour site in
-`bridge/bridge-actions.js`: the menu, the time and the page's facts, such as
-opening hours and delivery. It also shares one order with the guesthouse,
-`place_order` in `bridge/order-window.js`. That opens this site's own window,
-where the visitor checks the pizzas and types their name and address, and the
-guesthouse's chat gets back only the order number, the pizzas, the total and
-when. The cart stays on this page. Their visitor also gets a card for each
-partner this network asks.
+`http://127.0.0.1:8084/little_oven_pizza`. It then runs in their visitor's browser.
+This site defines one read in `bridge/bridge-actions.js` — the menu, the time and
+the page's facts, such as opening hours and delivery — and one order,
+`place_order` in `bridge/order-window.js`, which opens this site's own window
+where the visitor checks the pizzas and types their name and address, so the
+calling chat gets back only the order number, the pizzas, the total and when.
+**Both list no callers today.** Their only callers were the two cut example
+partners, so nothing is shared until a real partner is added to `CALLERS`. The
+cart stays on this page. Their visitor also gets a card for each partner this
+network asks.
 
 ### The courier, which accepts a delivery
 
@@ -171,8 +173,8 @@ definitions each model call sends. After changing `little_oven_pizza.hocon` or
 - `little_oven_pizza.network.json`, `agent-mcp.json` and `.well-known/`:
   generated from the `.hocon` file and the manifest. Do not edit them by hand.
 - `bridge/`: the page other agent sites load in a hidden frame before they run
-  this network. `bridge-actions.js` holds the read it shares with them, and
-  `order-window.js` the order it shares with the guesthouse. The build writes
+  this network. `bridge-actions.js` holds the read it can share with them, and
+  `order-window.js` the order. Both list no callers today: see "Linked sites". The build writes
   the page and its manifest. Do not edit those by hand.
 - `agent-manifest.json` and `links.json`: the public files that describe the
   network.

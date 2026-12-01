@@ -41,8 +41,8 @@ const MECHANICAL = [
 const MANUAL = [
   { file: "pizza-site/agent-manifest.json", why: "allowed_peers. Edit, then rebuild the network." },
   { file: "pizza-site/little_oven_pizza.hocon", why: "partner tools and link_labels. Edit, then rebuild the network." },
-  { file: "pizza-site/bridge/bridge-actions.js", why: "caller origins of the two unhosted example partners. Decision pending." },
-  { file: "pizza-site/bridge/order-window.js", why: "caller origin of the unhosted guesthouse example. Decision pending." },
+  { file: "pizza-site/bridge/bridge-actions.js", why: "caller origins of the shared read. Both example partners were cut, so it lists none." },
+  { file: "pizza-site/bridge/order-window.js", why: "caller origins of the shared order. Both example partners were cut, so it lists none." },
 ];
 
 /** Never deployed, so a local origin here is correct. */
@@ -156,6 +156,9 @@ for (const [name, value] of Object.entries(config.partners || {})) {
   if (value === null) {
     blocking += 1;
     console.log(`  UNDECIDED partners.${name} — host it or drop it from the production network`);
+  } else if (value === "removed") {
+    // A settled cut, not a URL to switch. The network must no longer name it.
+    console.log(`  cut   partners.${name} — dropped from the production network`);
   } else {
     console.log(`  set   partners.${name} = ${value}`);
   }

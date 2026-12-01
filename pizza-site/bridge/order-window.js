@@ -1,5 +1,5 @@
-// The order this site shares with the guesthouse's assistant, through its action bridge.
-// bridge-actions.js registers it.
+// The order this site can share with a partner's assistant, through its action bridge.
+// bridge-actions.js registers it. No site may call it today: see CALLERS.
 //
 // An order is a write, so the runtime runs it in a window on this site that the visitor
 // sees. This module shows the pizzas and a details form there, with the site's own
@@ -16,11 +16,12 @@ import { App } from "../script.js";
  */
 export class OrderWindow {
   /**
-   * The site allowed to order through this window: the guesthouse, as an exact origin.
+   * The sites allowed to order through this window, as exact origins.
+   *
+   * Empty on purpose: the guesthouse, its only caller, was cut on 2026-11-29 along with
+   * the tour site. See bridge-actions.js. The window stays, ready for a real partner.
    */
-  static CALLERS = [
-    "http://127.0.0.1:8080",
-  ];
+  static CALLERS = [];
 
   /**
    * Layout for this small window, on top of the site's stylesheet.
