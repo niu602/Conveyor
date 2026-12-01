@@ -129,8 +129,9 @@ report(withHeader.status === 200, "a stray Authorization header is ignored, not 
 
 // 6. The desk on the same project, to show one deployment serves both.
 const pubkey = await fetch(`${BASE}/api/pubkey`);
-const key = pubkey.ok ? await pubkey.json() : {};
-report(pubkey.status === 200 && !!key.kid, "the desk's public key on the same project", `${pubkey.status}, kid ${key.kid}, alg ${key.alg}`);
+const published = pubkey.ok ? await pubkey.json() : {};
+const signing = (published.keys || [])[0] || {};
+report(pubkey.status === 200 && !!signing.kid, "the desk's public key on the same project", `${pubkey.status}, kid ${signing.kid}, alg ${signing.alg}`);
 
 console.log(`\n${failed === 0 ? "OK" : "FAILED"}: ${failed} failing check(s).`);
 process.exit(failed === 0 ? 0 : 1);
