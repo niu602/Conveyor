@@ -79,6 +79,13 @@ export class CourierDesk {
    * :return: A promise of {ok: true, quote} or {ok: false, reason, field, code}.
    */
   async checkDispatch(args, details) {
+    // Before the quote is even read: a partner's run must name its order and its parcel,
+    // and no parcel summary may carry an address or a phone number. Refusing here means
+    // the window shows no form, nothing is recorded and nothing is signed.
+    const parcel = CourierData.parcelProblem(args);
+    if (parcel) {
+      return parcel;
+    }
     const quote = await this.store.getQuote(args?.quoteId);
     if (!quote) {
       return { ok: false, reason: "That quote is not on the desk. Ask for a new quote.", field: "quoteId", code: "quote_missing" };

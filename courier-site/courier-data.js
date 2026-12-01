@@ -232,6 +232,67 @@ export class CourierData {
   }
 
   /**
+   * Street words that mean a parcel summary is carrying an address instead of a parcel.
+   * Matched as whole words, so "Roasted Veg" is fine and "12 Harbor Rd" is not.
+   */
+  static ADDRESS_WORDS = /\b(?:rd|st|ave|street|road|lane|drive|dr|blvd|boulevard|avenue|way|court|ct|place|pl)\b/i;
+
+  /**
+   * Check the parcel facts a caller sends, before anything is recorded or signed.
+   *
+   * A partner's run must name the order it belongs to and say what is in the parcel:
+   * without the order number the idempotency key would fall back to the quote alone,
+   * and two different orders on one quote would collapse into one job. The summary is
+   * the one free-text field a model fills, so it is also the one place a street address
+   * or a phone number could ride into the desk inside a field that is meant to hold
+   * "2 items". Both are refused here rather than trimmed, because a trimmed guess could
+   * drop part of a real parcel description.
+   *
+   * :param args: The dispatch facts, with source, pizzaOrderRef and itemSummary.
+   * :return: null when the parcel may be accepted, or {ok: false, reason, field, code}.
+   */
+  static parcelProblem(args) {
+    const summary = String(args?.itemSummary ?? "").trim();
+    const ref = String(args?.pizzaOrderRef ?? "").trim();
+    const fromPartner = String(args?.source ?? "") === "partner";
+    if (fromPartner && !ref) {
+      return {
+        ok: false,
+        code: "invalid_request",
+        field: "pizzaOrderRef",
+        reason: "A partner's dispatch must carry that site's own order number, so one order's run lands as one job. Send pizzaOrderRef.",
+      };
+    }
+    if (fromPartner && !summary) {
+      return {
+        ok: false,
+        code: "invalid_request",
+        field: "itemSummary",
+        reason: "A partner's dispatch must say what is in the parcel, such as \"2 items\". Send itemSummary.",
+      };
+    }
+    if (summary && CourierData.ADDRESS_WORDS.test(summary)) {
+      return {
+        ok: false,
+        code: "invalid_request",
+        field: "itemSummary",
+        reason: "The parcel summary looks like a street address. It may only say what is in the parcel; the address belongs in this site's own window.",
+      };
+    }
+    // Seven digits is the shortest phone number the desk itself accepts, so a summary
+    // carrying that many is carrying a phone number, whether or not it is punctuated.
+    if (summary && (/\d{7,}/.test(summary) || summary.replace(/\D/g, "").length >= 7)) {
+      return {
+        ok: false,
+        code: "invalid_request",
+        field: "itemSummary",
+        reason: "The parcel summary looks like a phone number. It may only say what is in the parcel; the phone number belongs in this site's own window.",
+      };
+    }
+    return null;
+  }
+
+  /**
    * Say whether a job in a status may still be cancelled.
    *
    * :param status: The job's status.

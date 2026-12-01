@@ -114,16 +114,18 @@ export class DispatchWindow {
    * it, and a retry after a lost answer names the same transaction. The amount is not in
    * the key: the desk holds what the transaction was and compares it on a replay.
    *
-   * With no order number the quote alone names the run, which is the case for a parcel
-   * that did not come from the pizza partner.
+   * With no order number there is no key. This window is shared with the pizza site
+   * only, so every run through it belongs to an order, and a quote-only fallback would
+   * let two different orders on one quote collapse into a single job. The desk refuses
+   * a partner dispatch without an order number for the same reason.
    *
    * :param quoteId: The quote's id.
-   * :param pizzaOrderRef: The calling site's own order number, when it has one.
-   * :return: The idempotency key.
+   * :param pizzaOrderRef: The calling site's own order number.
+   * :return: The idempotency key, or null when there is no order number to name.
    */
   static keyFor(quoteId, pizzaOrderRef) {
     const ref = String(pizzaOrderRef || "").trim();
-    return ref ? `dispatch:${ref}:${quoteId}` : `dispatch:${quoteId}`;
+    return ref ? `dispatch:${ref}:${quoteId}` : null;
   }
 
   /**
@@ -155,10 +157,19 @@ export class DispatchWindow {
     if (problem) {
       return problem;
     }
+    // Every caller of this window is a partner site, so the desk is told so and holds
+    // this run to the partner rules: an order number and a parcel summary, neither of
+    // them carrying an address or a phone number. Checked here too, so a request the
+    // desk would refuse never opens a form and never reaches the network.
+    const request = { ...args, source: "partner" };
+    const parcel = CourierData.parcelProblem(request);
+    if (parcel) {
+      return parcel;
+    }
     const desk = new DeskClient();
     let check;
     try {
-      check = await desk.checkDispatch(args);
+      check = await desk.checkDispatch(request);
     } catch {
       return { ok: false, reason: "The desk's intake could not be reached, so nothing was accepted. Ask for a new quote in a moment." };
     }
@@ -167,7 +178,7 @@ export class DispatchWindow {
     }
     const state = {
       desk: desk,
-      request: args,
+      request: request,
       quote: check,
       caller: DispatchWindow.hostOf(context?.callerOrigin),
       done: false,
@@ -346,6 +357,14 @@ export class DispatchWindow {
     DispatchWindow.showErrors(state, {});
     state.confirmButton.disabled = true;
     const key = DispatchWindow.keyFor(state.quote.quoteId, state.request.pizzaOrderRef);
+    if (!key) {
+      // Cannot happen after start()'s parcel check; kept so a future caller that skips
+      // that check can never send a write under a key that names no order.
+      state.done = false;
+      state.confirmButton.disabled = false;
+      DispatchWindow.showErrors(state, { customerName: "This run has no order number to name it, so nothing was sent. Ask the calling site for a new quote." });
+      return;
+    }
     state.key = key;
     let done;
     try {

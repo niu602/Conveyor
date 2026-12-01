@@ -346,8 +346,11 @@ test("a reference that already names a different run ends the window instead of 
 test("the key is derived from the order and the quote, and never from the amount", () => {
   assert.equal(DispatchWindow.keyFor(QUOTE_ID, ORDER_REF), KEY);
   assert.equal(DispatchWindow.keyFor(QUOTE_ID, "  DEMO-1  "), KEY, "The reference is trimmed before it is used.");
-  assert.equal(DispatchWindow.keyFor(QUOTE_ID, ""), `dispatch:${QUOTE_ID}`);
-  assert.equal(DispatchWindow.keyFor(QUOTE_ID, undefined), `dispatch:${QUOTE_ID}`);
+  // No order number, no key: this window is shared with the pizza site only, and a
+  // quote-only key would let two orders on one quote collapse into one job.
+  assert.equal(DispatchWindow.keyFor(QUOTE_ID, ""), null);
+  assert.equal(DispatchWindow.keyFor(QUOTE_ID, undefined), null);
+  assert.equal(DispatchWindow.keyFor(QUOTE_ID, "   "), null);
   // Both sites can work the key out again from what they already hold.
   assert.equal(DispatchWindow.keyFor(QUOTE_ID, ORDER_REF), DispatchWindow.keyFor(QUOTE_ID, ORDER_REF));
   assert.notEqual(DispatchWindow.keyFor(QUOTE_ID, "DEMO-2"), KEY);
@@ -438,4 +441,41 @@ test("the outcome read asks by key and writes nothing", async () => {
   assert.equal(seen[0].method, "GET", "Settling an outcome must be a read.");
   assert.equal(seen[0].body, undefined);
   assert.equal(seen[0].url, `http://127.0.0.1:9/api/dispatch/outcome?key=${encodeURIComponent(KEY)}`);
+});
+test("the window refuses a partner run with no order number or a PII summary before it calls the desk", async () => {
+  const calls = [];
+  const original = DeskClient.prototype.checkDispatch;
+  DeskClient.prototype.checkDispatch = async function (args) {
+    calls.push(args);
+    return heldQuote();
+  };
+  try {
+    const base = { quoteId: QUOTE_ID, expectedFeeCents: 450, dropZone: "north", parcelSize: "small", itemCount: 2 };
+    const cases = [
+      [{ ...base, itemSummary: "2 items" }, "pizzaOrderRef"],
+      [{ ...base, pizzaOrderRef: ORDER_REF }, "itemSummary"],
+      [{ ...base, pizzaOrderRef: ORDER_REF, itemSummary: "2 items to 12 Harbor Rd" }, "itemSummary"],
+      [{ ...base, pizzaOrderRef: ORDER_REF, itemSummary: "2 items, call 555-0170" }, "itemSummary"],
+    ];
+    for (const [args, field] of cases) {
+      const answer = await DispatchWindow.start(args, { callerOrigin: `http://${CALLER}` });
+      assert.equal(answer.ok, false, JSON.stringify(args));
+      assert.equal(answer.code, "invalid_request");
+      assert.equal(answer.field, field);
+    }
+    assert.deepEqual(calls, [], "A request the desk would refuse still reached the desk.");
+
+    // A well-formed run does reach the desk, marked as a partner's so the desk applies
+    // its partner rules. The check is made to refuse here so no form is opened.
+    DeskClient.prototype.checkDispatch = async function (args) {
+      calls.push(args);
+      return { ok: false, reason: "That quote is not on the desk.", field: "quoteId", code: "quote_missing" };
+    };
+    const marked = await DispatchWindow.start({ ...base, pizzaOrderRef: ORDER_REF, itemSummary: "2 items" }, { callerOrigin: `http://${CALLER}` });
+    assert.equal(marked.ok, false);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].source, "partner");
+  } finally {
+    DeskClient.prototype.checkDispatch = original;
+  }
 });

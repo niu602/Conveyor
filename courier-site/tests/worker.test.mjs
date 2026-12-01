@@ -670,3 +670,116 @@ test("D1 keeps the receipt signature across a read-back", async () => {
   assert.equal(plain.receiptSig, "");
   assert.equal("signature" in CourierDesk.receipt(plain), false);
 });
+
+test("a partner dispatch must name its order and its parcel, and nothing is recorded or signed", async () => {
+  const store = new MemoryStore();
+  const pair = await generateKeyPair();
+  const signer = await createSigner({ privateJwk: pair.privateJwk });
+  const held = await quote(store, { dropZone: "north", parcelSize: "small", itemCount: 2 });
+  const body = { ...dispatchBody(held, "key-partner-fields"), source: "partner" };
+
+  // The real counter-example: job J-682520e5-9a14-489c-90b2-db7f52a8f7cc landed, and was
+  // signed, with both of these empty. Neither may reach the store again.
+  const cases = [
+    [{ ...body, pizzaOrderRef: "" }, "pizzaOrderRef"],
+    [{ ...body, pizzaOrderRef: "   " }, "pizzaOrderRef"],
+    [{ ...body, itemSummary: "" }, "itemSummary"],
+    [{ ...body, itemSummary: "  " }, "itemSummary"],
+    [{ ...body, pizzaOrderRef: "", itemSummary: "" }, "pizzaOrderRef"],
+  ];
+  for (const [attempt, field] of cases) {
+    // Sent empty, and omitted altogether: a model that simply leaves the field out must
+    // be refused just the same.
+    const omitted = { ...attempt };
+    delete omitted[field];
+    for (const sent of [attempt, omitted]) {
+      const answer = await send(store, "POST", "/api/dispatch", sent, CALLER, NOW, signer);
+      assert.equal(answer.status, 422, JSON.stringify(sent));
+      assert.equal(answer.body.ok, false);
+      assert.equal(answer.body.code, "invalid_request");
+      assert.equal(answer.body.field, field);
+      // The read-only check refuses it too, so the window never shows a form.
+      const checked = await send(store, "POST", "/api/dispatch/check", sent, CALLER, NOW, signer);
+      assert.equal(checked.status, 422);
+      assert.equal(checked.body.code, "invalid_request");
+    }
+  }
+  assert.deepEqual(await store.listJobs(50), [], "A refused partner dispatch was recorded.");
+  // Nothing was signed either: no job exists to carry a signature.
+  const good = await send(store, "POST", "/api/dispatch", body, CALLER, NOW, signer);
+  assert.equal(good.status, 201, good.body.reason);
+  assert.ok(good.body.signature, "A well-formed partner dispatch must still be signed.");
+  assert.equal((await store.listJobs(50)).length, 1);
+});
+
+test("a parcel summary carrying a street address or a phone number is refused", async () => {
+  const store = new MemoryStore();
+  const pair = await generateKeyPair();
+  const signer = await createSigner({ privateJwk: pair.privateJwk });
+  const held = await quote(store, { dropZone: "north", parcelSize: "small", itemCount: 2 });
+  const body = { ...dispatchBody(held, "key-summary-pii"), source: "partner" };
+  const bad = [
+    "2x Margherita to 12 Harbor Rd",
+    "2 items to 9 Private Lane",
+    "2 items on Main Street",
+    "2 items, call 555-0170",
+    "2 items 5550170",
+    "2 items +1 (555) 019-8877",
+  ];
+  for (const itemSummary of bad) {
+    const answer = await send(store, "POST", "/api/dispatch", { ...body, itemSummary }, CALLER, NOW, signer);
+    assert.equal(answer.status, 422, itemSummary);
+    assert.equal(answer.body.code, "invalid_request");
+    assert.equal(answer.body.field, "itemSummary");
+  }
+  assert.deepEqual(await store.listJobs(50), [], "A summary carrying PII was recorded.");
+  // Ordinary parcel descriptions still pass, including one with a count and a name.
+  for (const itemSummary of ["2 items", "2x Margherita", "1x Roasted Veg, 2x Margherita"]) {
+    const answer = await send(store, "POST", "/api/dispatch", { ...body, itemSummary, idempotencyKey: `key-ok-${itemSummary.length}-${itemSummary[0]}` }, CALLER, NOW, signer);
+    assert.equal(answer.status, 201, `${itemSummary}: ${answer.body.reason}`);
+  }
+});
+
+test("a job recorded before the parcel rules existed still replays unchanged", async () => {
+  const store = new MemoryStore();
+  const held = await quote(store, { dropZone: "north", parcelSize: "small", itemCount: 2 });
+  // The shape of J-682520e5: signed, with an empty order reference and summary.
+  const legacy = {
+    jobId: "J-682520e5-9a14-489c-90b2-db7f52a8f7cc",
+    quoteId: held.quoteId,
+    idempotencyKey: "dispatch::legacy",
+    requestDigest: [held.quoteId, "", "north", "small", "2", String(held.feeCents)].join("|"),
+    pizzaOrderRef: "",
+    itemSummary: "",
+    dropZone: "north",
+    parcelSize: "small",
+    itemCount: 2,
+    customerName: "Sam Lee",
+    phone: "+1 555 0100",
+    address: "12 Harbor Rd",
+    note: "",
+    feeCents: held.feeCents,
+    etaMinutes: held.etaMinutes,
+    status: "assigned",
+    createdAt: NOW,
+    updatedAt: NOW,
+  };
+  await store.putJob(legacy);
+  const replay = await send(store, "POST", "/api/dispatch", {
+    quoteId: held.quoteId,
+    expectedFeeCents: held.feeCents,
+    dropZone: "north",
+    parcelSize: "small",
+    itemCount: 2,
+    source: "partner",
+    idempotencyKey: "dispatch::legacy",
+    customerName: "Sam Lee",
+    phone: "+1 555 0100",
+    address: "12 Harbor Rd",
+  });
+  // Idempotency comes first: a key that already landed returns its job, not a new refusal.
+  assert.equal(replay.status, 200, replay.body.reason);
+  assert.equal(replay.body.replayed, true);
+  assert.equal(replay.body.jobId, legacy.jobId);
+  assert.equal((await store.listJobs(50)).length, 1);
+});
