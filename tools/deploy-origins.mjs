@@ -41,7 +41,12 @@ const MECHANICAL = [
   // afterwards, which --apply says at the end.
   { file: "pizza-site/agent-manifest.json", swaps: [["http://localhost:8085", "origins.courier"], ["http://127.0.0.1:8086/llm-proxy", "routers.publisher_base_url"]] },
   { file: "courier-site/agent-manifest.json", swaps: [["http://127.0.0.1:8086/llm-proxy", "routers.publisher_base_url"]] },
+  // Not an origin, but the same class of mistake: a placeholder id that must fail loudly.
+  { file: "courier-site/worker/wrangler.toml", swaps: [["REPLACE_WITH_YOUR_D1_DATABASE_ID", "d1.database_id"]] },
 ];
+
+/** Shipping files whose unfilled REPLACE_ literals block a deploy, even with no local URL. */
+const PLACEHOLDER_SCAN = ["courier-site/worker/wrangler.toml"];
 
 /** Files that need a rebuild or a decision, so this script only reports them. */
 const MANUAL = [
@@ -76,6 +81,7 @@ const REQUIRED = [
   ...Object.keys(config.origins).map((name) => `origins.${name}`),
   // A config without a routers section is an older sandbox, not a missing decision.
   ...Object.keys(config.routers || {}).map((name) => `routers.${name}`),
+  ...Object.keys(config.d1 || {}).map((name) => `d1.${name}`),
 ];
 
 /**
@@ -174,6 +180,19 @@ for (const file of DOCS) {
   const text = await read(file);
   const hits = text === null ? [] : localLines(text);
   console.log(`  ${hits.length === 0 ? "clean" : `${hits.length} local`}  ${file}`);
+}
+
+console.log("\n=== unfilled placeholders in files that ship ===");
+for (const file of PLACEHOLDER_SCAN) {
+  const text = await read(file);
+  const hits = text === null ? [] : text.split(/\r?\n/).map((line, index) => ({ line: index + 1, text: line.trim() })).filter((entry) => entry.text.includes("REPLACE_"));
+  if (hits.length === 0) {
+    console.log(`  clean   ${file}`);
+  } else {
+    blocking += hits.length;
+    console.log(`  UNFILLED ${file}`);
+    for (const hit of hits) console.log(`            ${hit.line}: ${hit.text}`);
+  }
 }
 
 console.log("\n=== deploy.json ===");

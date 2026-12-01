@@ -2,14 +2,14 @@ name = "conveyor-courier-desk"
 main = "index.js"
 compatibility_date = "2026-11-01"
 
-# The desk's database. Create it once with:
-#   wrangler d1 create conveyor-courier
-# then put the printed database_id below. Until that is done this file cannot deploy,
-# which is deliberate: a placeholder id must fail loudly, not silently pick a database.
+# The desk's database, created 2026-12-01 (WEUR). 0001_init.sql is ALREADY applied on the
+# remote, so deploy day does not re-run migrations. The same id lives in deploy.json under
+# d1.database_id; tools/deploy-origins.mjs keeps the two in step and --check fails if either
+# is still a placeholder. A placeholder id must fail loudly, not silently pick a database.
 [[d1_databases]]
 binding = "DB"
 database_name = "conveyor-courier"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "5113744e-213b-49fd-8658-a8091cdf0367"
 migrations_dir = "migrations"
 
 # Apply the schema with migrations, so a later column is a new numbered file rather than

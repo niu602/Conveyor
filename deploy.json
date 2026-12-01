@@ -28,6 +28,15 @@
     "publisher_base_url": "REPLACE_WITH_GATEWAY_BASE_URL",
     "byok_router": "https://discovery-api.intern-ai.org.cn/v1"
   },
+  "_d1_note": [
+    "The desk's database. Created 12-01 and 0001_init.sql is already applied on the remote,",
+    "so deploy day does not re-run migrations. The id is a known constant, not a deploy-day",
+    "unknown, so it is filled here and in courier-site/worker/wrangler.toml. The swap below",
+    "keeps the two in step if the database is ever recreated."
+  ],
+  "d1": {
+    "database_id": "5113744e-213b-49fd-8658-a8091cdf0367"
+  },
   "_partners_note": [
     "Tidewhistle Guesthouse and Marrow Point Harbor Tours are the skill's example sites.",
     "This project does not host them, and the official listing has no hosted copy of",
