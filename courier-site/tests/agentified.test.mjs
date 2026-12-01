@@ -50,6 +50,17 @@ const { CourierDesk } = await import("../courier-desk.js");
 // A fixed local clock inside the desk's hours, so every test passes on any day.
 App.fixedNow = "2026-11-25T18:30:00";
 
+// Deterministic ids for the same reason. A random UUID is hex, and so are the fake gate
+// code "4417" and the fake phone fragment "8877" used in the PII case below: a random id
+// can contain either, and the case then fails on an id fragment rather than on a leak.
+// That was the one-in-ten flake, proved by forcing an id containing 4417 — the case
+// failed with 'A result carried "4417".' Ids here are unique but never look like a secret.
+let idSequence = 0;
+App.page.desk.ids = () => {
+  idSequence += 1;
+  return `test-${String(idSequence).padStart(8, "0")}`;
+};
+
 /**
  * Integration checks for the courier desk's agentified site.
  */
@@ -842,11 +853,20 @@ class CourierSiteTest {
       await CourierSiteTest.dialogFor({ jobId: job.jobId, expectedStatus: "assigned" }),
     ];
     const haystack = JSON.stringify(results);
+    // Each message names the value and which result carried it, so a failure in a log
+    // says where to look without re-running anything.
+    const where = ["state", "lookup", "quote", "job list", "dialog"];
     for (const value of Object.values(secrets)) {
       assert.ok(!haystack.includes(value), `A result carried "${value}".`);
       // Also each part of it, so a trimmed or split copy cannot slip through.
       for (const part of value.split(/[\s,()+-]+/).filter((word) => word.length > 3)) {
         assert.ok(!haystack.includes(part), `A result carried "${part}".`);
+        for (const [index, result] of results.entries()) {
+          assert.ok(
+            !JSON.stringify(result).includes(part),
+            `The ${where[index]} result carried "${part}" (from the fake secret "${value}").`,
+          );
+        }
       }
     }
     // The stored record does hold them: the desk needs them to make the run.
