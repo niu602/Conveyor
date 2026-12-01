@@ -22,7 +22,7 @@ import { verifyReceipt } from "./receipt-crypto.js";
  * TODO(M3): point this at the deployed Worker before hosting, together with the intake's
  * own origin allow-list. The public key channel answers any origin; the job list does not.
  */
-export const LEDGER_DESK_BASE = "http://127.0.0.1:8086";
+export const LEDGER_DESK_BASE = "https://conveyor-courier.pages.dev";
 
 /**
  * What each verdict says on the page.

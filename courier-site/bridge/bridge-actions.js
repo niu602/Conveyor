@@ -22,7 +22,7 @@ class BridgeActions {
    * Before hosting, put the pizza site's https origin here and in DispatchWindow.CALLERS.
    */
   static CALLERS = [
-    "http://127.0.0.1:8084",
+    "https://conveyor-pizza.pages.dev",
   ];
 
   /**

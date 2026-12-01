@@ -20,7 +20,7 @@ export class DispatchWindow {
    * Before hosting, put the pizza site's https origin here.
    */
   static CALLERS = [
-    "http://127.0.0.1:8084",
+    "https://conveyor-pizza.pages.dev",
   ];
 
   /**

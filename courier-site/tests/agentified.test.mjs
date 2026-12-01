@@ -13,6 +13,7 @@ import { TraceBus } from "../runtime/trace.js";
 import { StubDocument } from "./stub_document.mjs";
 import { StubElement } from "./stub_element.mjs";
 import { ScriptedModel } from "./scripted_model.mjs";
+import { ORIGINS } from "../../tools/deployed-origins.mjs";
 
 const NETWORK_NAME = "courier_dispatch";
 const READ_ACTION = "get_dispatch_state";
@@ -23,8 +24,8 @@ const IRREVERSIBLE_ACTION = "cancel_job";
 const BRIDGE_WRITE = "confirm_dispatch";
 // The page's address in these tests. site.js gives its own dialog only to actions from
 // this origin, and the bridge lists the pizza site as its caller.
-const BASE = "http://localhost:8085";
-const CALLER = "http://127.0.0.1:8084";
+const BASE = ORIGINS.courier;
+const CALLER = ORIGINS.pizza;
 const CALL_BUDGET = 16000;
 // The demo job the README names, made by demo-job.js through the desk's own operations.
 const DEMO_JOB = "J-DEMO-1";
@@ -281,7 +282,7 @@ class CourierSiteTest {
       service: "We serve Harbor front, North town and Old town.",
       contact: "Questions about a run? Call the desk on 555-0170.",
       phone: "tel:555-0170",
-      pizzaPartner: "http://127.0.0.1:8084/",
+      pizzaPartner: `${ORIGINS.pizza}/`,
       pizzaPartnerName: "Little Oven Pizza",
     };
     document.querySelector("#cancel-rule").textContent = facts.cancellation;

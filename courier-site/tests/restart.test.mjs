@@ -12,9 +12,10 @@ import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
+import { ORIGINS } from "../../tools/deployed-origins.mjs";
 
 const SERVER = fileURLToPath(new URL("../worker/local-server.mjs", import.meta.url));
-const CALLER = "http://127.0.0.1:8084";
+const CALLER = ORIGINS.pizza;
 
 /**
  * Start the desk on any free port and wait until it says where it is listening.

@@ -20,13 +20,13 @@
     }
   ],
   "llm_router": {
-    "base_url": "http://127.0.0.1:8086/llm-proxy",
+    "base_url": "https://conveyor-courier.pages.dev/llm-gateway",
     "publisher_funded": true,
     "mock": false,
     "byok_router": "https://discovery-api.intern-ai.org.cn/v1"
   },
   "allowed_peers": [
-    "http://localhost:8085"
+    "https://conveyor-courier.pages.dev"
   ],
   "peer_policy": {
     "mode": "closed",

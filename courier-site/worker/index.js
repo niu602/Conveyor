@@ -20,8 +20,8 @@ import { isGatewayPath, handleGateway } from "./llm-gateway.mjs";
  * The public key endpoint below is deliberately not part of this list.
  */
 export const ALLOWED_ORIGINS = [
-  "http://localhost:8085",
-  "http://127.0.0.1:8084",
+  "https://conveyor-courier.pages.dev",
+  "https://conveyor-pizza.pages.dev",
 ];
 
 /**

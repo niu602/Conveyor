@@ -12,9 +12,10 @@ import { D1Store } from "../worker/d1-store.js";
 import { CourierData } from "../courier-data.js";
 import { generateKeyPair, verifyReceipt, kidOf } from "../receipt-crypto.js";
 import { createSigner } from "../worker/receipt-signer.mjs";
+import { ORIGINS } from "../../tools/deployed-origins.mjs";
 
-const CALLER = "http://127.0.0.1:8084";
-const DESK = "http://localhost:8085";
+const CALLER = ORIGINS.pizza;
+const DESK = ORIGINS.courier;
 const NOW = "2026-11-25T18:30:00.000Z";
 
 /**

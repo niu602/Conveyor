@@ -12,7 +12,7 @@ export class DeskClient {
    * Where the intake runs on this machine. When hosted, this is the site's own Worker on
    * the same origin, so change it to that origin before deploying.
    */
-  static LOCAL_BASE = "http://127.0.0.1:8086";
+  static LOCAL_BASE = "https://conveyor-courier.pages.dev";
 
   /**
    * :param base: The intake's base URL, without a trailing slash.

@@ -44,7 +44,7 @@
     # are the skill's example sites, this project does not host them, and no hosted copy
     # is listed, so online they would be dead URLs. The page still recommends them.
     "link_labels": {
-        "http://localhost:8085/courier_dispatch": "Conveyor Courier"
+        "https://conveyor-courier.pages.dev/courier_dispatch": "Conveyor Courier"
     },
 
     "commondefs": {
@@ -121,7 +121,7 @@ How to work:
 """,
             # The partner's exact network URL, as in link_labels.
             "tools": [
-                "http://localhost:8085/courier_dispatch"
+                "https://conveyor-courier.pages.dev/courier_dispatch"
             ]
         }
     ]

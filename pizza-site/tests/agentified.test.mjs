@@ -14,6 +14,7 @@ import { StubDocument } from "./stub_document.mjs";
 import { StubElement } from "./stub_element.mjs";
 import { StubParser } from "./stub_parser.mjs";
 import { ScriptedModel } from "./scripted_model.mjs";
+import { ORIGINS } from "../../tools/deployed-origins.mjs";
 
 const NETWORK_NAME = "little_oven_pizza";
 const READ_ACTION = "get_restaurant_state";
@@ -37,7 +38,7 @@ const PARTNERS = {
   // The courier shares a write, so its line says what to ask and when, and says the
   // visitor types their own details in the courier's window.
   courier_dispatch: {
-    url: "http://localhost:8085/courier_dispatch",
+    url: `${ORIGINS.courier}/courier_dispatch`,
     label: "Conveyor Courier",
     ask: "ask courier_dispatch for a quote",
   },
