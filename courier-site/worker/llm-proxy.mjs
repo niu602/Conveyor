@@ -70,7 +70,7 @@ function chooseKey(authorization, serverKey) {
   return { key: "", source: "none" };
 }
 
-export function handleLlmProxy(req, res, { serverKey = process.env.ZHIPU_API_KEY || "" } = {}) {
+export function handleLlmProxy(req, res, { serverKey = process.env.ZHIPU_API_KEY || "", requestImpl = httpsRequest } = {}) {
   const origin = String(req.headers.origin || "");
   // No wildcard: an unknown origin gets no CORS headers at all, so the browser blocks it.
   if (!ALLOWED_ORIGINS.has(origin)) {
@@ -100,7 +100,7 @@ export function handleLlmProxy(req, res, { serverKey = process.env.ZHIPU_API_KEY
   // runs locally). Queueing them costs latency but not correctness: each call is
   // independent, so nothing waits on another to finish. No request is altered and
   // nothing is retried — a refusal is passed straight back to the page.
-  const run = () => forward(req, res, cors, key, source);
+  const run = () => forward(req, res, cors, key, source, requestImpl);
   queue = queue.then(run, run);
 }
 
@@ -116,16 +116,27 @@ let lastFinished = 0;
 const MIN_GAP_MS = Number(process.env.LLM_PROXY_MIN_GAP_MS || 8000);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function forward(req, res, cors, key, source) {
+async function forward(req, res, cors, key, source, requestImpl) {
   const gap = MIN_GAP_MS - (Date.now() - lastFinished);
   if (lastFinished && gap > 0) await sleep(gap);
-  return send(req, res, cors, key, source);
+  return send(req, res, cors, key, source, requestImpl);
 }
 
-function send(req, res, cors, key, source) {
+function send(req, res, cors, key, source, requestImpl) {
   return new Promise((done) => {
     const started = Date.now();
-    const upstreamReq = httpsRequest(
+    // The queue only advances when this promise settles. An upstream failure used to
+    // leave it pending forever whenever the browser kept the socket open waiting for
+    // SSE bytes that never came, which wedged every later call on this port. Settle
+    // once, from whichever end comes first.
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      lastFinished = Date.now();
+      done();
+    };
+    const upstreamReq = requestImpl(
       UPSTREAM,
       {
         method: "POST",
@@ -155,13 +166,13 @@ function send(req, res, cors, key, source) {
       console.log(`LLM proxy upstream error: ${err.code || err.message}`);
       if (!res.headersSent) json(res, 502, { error: { message: `Upstream unreachable: ${err.code || "error"}` } }, cors);
       else res.end();
+      finish();
     });
 
     // A visitor who navigates away must not leave the upstream call running.
     res.on("close", () => {
       upstreamReq.destroy();
-      lastFinished = Date.now();
-      done();
+      finish();
     });
 
     const bytes = req.headers["content-length"] || "?";
