@@ -24,22 +24,27 @@ const LOCAL = /https?:\/\/(?:localhost|127\.0\.0\.1):\d+/g;
 /**
  * Files whose local origins this script can rewrite exactly.
  *
- * Each entry names the old literal and which deploy.json origin replaces it. Only whole
- * string literals are replaced, so a comment or a sentence is never rewritten by accident.
+ * Each entry names the old literal and which deploy.json value replaces it, as a dotted
+ * path so one file can draw from both `origins` and `routers`. Only whole string literals
+ * are replaced, so a comment or a sentence is never rewritten by accident.
  */
 const MECHANICAL = [
-  { file: "courier-site/worker/index.js", swaps: [["http://localhost:8085", "courier"], ["http://127.0.0.1:8084", "pizza"]] },
-  { file: "courier-site/desk-client.js", swaps: [["http://127.0.0.1:8086", "desk"]] },
-  { file: "courier-site/receipt-ledger.js", swaps: [["http://127.0.0.1:8086", "desk"]] },
-  { file: "courier-site/bridge/bridge-actions.js", swaps: [["http://127.0.0.1:8084", "pizza"]] },
-  { file: "courier-site/bridge/dispatch-window.js", swaps: [["http://127.0.0.1:8084", "pizza"]] },
-  { file: "courier-site/index.html", swaps: [["http://127.0.0.1:8084", "pizza"]] },
-  { file: "pizza-site/index.html", swaps: [["http://localhost:8085", "courier"]] },
+  { file: "courier-site/worker/index.js", swaps: [["http://localhost:8085", "origins.courier"], ["http://127.0.0.1:8084", "origins.pizza"]] },
+  { file: "courier-site/desk-client.js", swaps: [["http://127.0.0.1:8086", "origins.desk"]] },
+  { file: "courier-site/receipt-ledger.js", swaps: [["http://127.0.0.1:8086", "origins.desk"]] },
+  { file: "courier-site/bridge/bridge-actions.js", swaps: [["http://127.0.0.1:8084", "origins.pizza"]] },
+  { file: "courier-site/bridge/dispatch-window.js", swaps: [["http://127.0.0.1:8084", "origins.pizza"]] },
+  { file: "courier-site/index.html", swaps: [["http://127.0.0.1:8084", "origins.pizza"]] },
+  { file: "pizza-site/index.html", swaps: [["http://localhost:8085", "origins.courier"]] },
+  // The manifests carry two different kinds of URL: the peer origin and the model router.
+  // Both are exact literals, so both are mechanical; the network still needs a rebuild
+  // afterwards, which --apply says at the end.
+  { file: "pizza-site/agent-manifest.json", swaps: [["http://localhost:8085", "origins.courier"], ["http://127.0.0.1:8086/llm-proxy", "routers.publisher_base_url"]] },
+  { file: "courier-site/agent-manifest.json", swaps: [["http://127.0.0.1:8086/llm-proxy", "routers.publisher_base_url"]] },
 ];
 
 /** Files that need a rebuild or a decision, so this script only reports them. */
 const MANUAL = [
-  { file: "pizza-site/agent-manifest.json", why: "allowed_peers. Edit, then rebuild the network." },
   { file: "pizza-site/little_oven_pizza.hocon", why: "partner tools and link_labels. Edit, then rebuild the network." },
   { file: "pizza-site/bridge/bridge-actions.js", why: "caller origins of the shared read. Both example partners were cut, so it lists none." },
   { file: "pizza-site/bridge/order-window.js", why: "caller origins of the shared order. Both example partners were cut, so it lists none." },
@@ -55,6 +60,23 @@ const DOCS = ["README.md", "courier-site/README.md", "pizza-site/README.md"];
 
 const config = JSON.parse(await readFile(CONFIG, "utf8"));
 const apply = process.argv.includes("--apply");
+
+/**
+ * Read a dotted deploy.json path, such as "origins.pizza" or "routers.publisher_base_url".
+ *
+ * :param dotted: The path into the config.
+ * :return: The value, or undefined when the config does not carry it.
+ */
+function setting(dotted) {
+  return dotted.split(".").reduce((node, key) => (node == null ? undefined : node[key]), config);
+}
+
+/** Every value that must be filled before --apply may run, with its dotted name. */
+const REQUIRED = [
+  ...Object.keys(config.origins).map((name) => `origins.${name}`),
+  // A config without a routers section is an older sandbox, not a missing decision.
+  ...Object.keys(config.routers || {}).map((name) => `routers.${name}`),
+];
 
 /**
  * Read a file, or return null when it is absent.
@@ -84,12 +106,15 @@ function localLines(text) {
   return found;
 }
 
-const placeholders = Object.entries(config.origins).filter(([, value]) => !value || String(value).startsWith("REPLACE_"));
+const placeholders = REQUIRED.filter((name) => {
+  const value = setting(name);
+  return !value || String(value).startsWith("REPLACE_");
+});
 
 if (apply) {
   if (placeholders.length > 0) {
     console.log("Refusing to apply: deploy.json still has placeholders:");
-    for (const [name] of placeholders) console.log(`  origins.${name}`);
+    for (const name of placeholders) console.log(`  ${name}`);
     process.exit(1);
   }
   for (const entry of MECHANICAL) {
@@ -99,7 +124,10 @@ if (apply) {
       continue;
     }
     let next = text;
-    for (const [old, key] of entry.swaps) next = next.split(old).join(config.origins[key]);
+    for (const [old, key] of entry.swaps) {
+      const value = setting(key);
+      if (value !== undefined) next = next.split(old).join(value);
+    }
     if (next === text) {
       console.log(`already ${entry.file}`);
     } else {
@@ -107,7 +135,7 @@ if (apply) {
       console.log(`switched ${entry.file}`);
     }
   }
-  console.log("\nNext: node sync-shared.mjs, then rebuild the pizza network, then --check.");
+  console.log("\nNext: node sync-shared.mjs, then rebuild both networks, then --check.");
   process.exit(0);
 }
 
@@ -149,8 +177,9 @@ for (const file of DOCS) {
 }
 
 console.log("\n=== deploy.json ===");
-for (const [name, value] of Object.entries(config.origins)) {
-  console.log(`  ${String(value).startsWith("REPLACE_") ? "UNSET" : "set  "} origins.${name} = ${value}`);
+for (const name of REQUIRED) {
+  const value = setting(name);
+  console.log(`  ${String(value).startsWith("REPLACE_") || !value ? "UNSET" : "set  "} ${name} = ${value}`);
 }
 for (const [name, value] of Object.entries(config.partners || {})) {
   if (value === null) {

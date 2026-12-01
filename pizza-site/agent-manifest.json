@@ -20,9 +20,10 @@
     }
   ],
   "llm_router": {
-    "base_url": "https://api.otari.ai/api/v1",
+    "base_url": "http://127.0.0.1:8086/llm-proxy",
+    "publisher_funded": true,
     "mock": false,
-    "byok_router": "https://api.otari.ai/api/v1"
+    "byok_router": "https://discovery-api.intern-ai.org.cn/v1"
   },
   "allowed_peers": [
     "http://localhost:8085"

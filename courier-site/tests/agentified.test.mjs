@@ -953,9 +953,29 @@ class CourierSiteTest {
     // It must not promise a booking for another day or a pickup at a named time.
     assert.ok(!/tomorrow|at \d/.test(greeting));
   }
+
+  /**
+   * The two model routers of spec section 4, as settled in Discussions #54. This site
+   * pays for the default one, so it must be marked publisher_funded; and a visitor's own
+   * key must never be able to reach it, which is why the two URLs may not match. Otari
+   * was dropped on 2026-11-29, so neither URL may point back at it.
+   */
+  static async testModelRoutersArePublisherFundedAndDistinct() {
+    const loaded = await CourierSiteTest.load();
+    const router = loaded.manifest.llm_router;
+    assert.equal(router.publisher_funded, true, "The default router is not marked as paid for by this site.");
+    assert.equal(router.mock, false, "A real site must not ship the mock router.");
+    assert.ok(router.base_url, "The default router has no base_url.");
+    assert.ok(router.byok_router, "There is no router for a visitor's own key.");
+    assert.notEqual(router.base_url, router.byok_router, "A visitor's key would be sent to the publisher's own gateway.");
+    for (const url of [router.base_url, router.byok_router]) {
+      assert.doesNotMatch(url, /otari/i, `A router still points at Otari: ${url}`);
+    }
+  }
 }
 
 test("the network is valid and calls no partner", CourierSiteTest.testNetworkIsValid);
+test("the site pays for the default router, and a visitor's key goes elsewhere", CourierSiteTest.testModelRoutersArePublisherFundedAndDistinct);
 test("every agent tool is registered by the page or the bridge", CourierSiteTest.testActionsMatchManifest);
 test("the read action runs as a model tool within the budget", CourierSiteTest.testReadActionRunsAsTool);
 test("the read gives the fee table, the rules and each page fact", CourierSiteTest.testReadStateGivesTableAndFacts);

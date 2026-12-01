@@ -12,6 +12,22 @@
     "courier": "REPLACE_WITH_COURIER_PAGES_ORIGIN",
     "desk": "REPLACE_WITH_DESK_WORKER_ORIGIN"
   },
+  "_routers_note": [
+    "The two model routers of spec section 4, as settled in Discussions #54.",
+    "publisher_base_url is the default-inference gateway this project pays for. It is a",
+    "full base URL including its path, not a bare origin, because the gateway is a Pages",
+    "Function on a path rather than a host of its own. The runtime calls it with no key",
+    "and no Authorization header.",
+    "byok_router is where a visitor's own key goes. It must differ from base_url: the",
+    "build refuses a manifest where they match, and the runtime must never send a",
+    "visitor's key to the publisher's gateway.",
+    "Locally base_url is the dev reverse proxy on 8086. --apply swaps it for the deployed",
+    "gateway; --check counts it as a local origin until then."
+  ],
+  "routers": {
+    "publisher_base_url": "REPLACE_WITH_GATEWAY_BASE_URL",
+    "byok_router": "https://discovery-api.intern-ai.org.cn/v1"
+  },
   "_partners_note": [
     "Tidewhistle Guesthouse and Marrow Point Harbor Tours are the skill's example sites.",
     "This project does not host them, and the official listing has no hosted copy of",

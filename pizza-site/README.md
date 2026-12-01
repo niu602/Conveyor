@@ -41,17 +41,18 @@ JavaScript modules from `file://` pages.
    details. The cart empties so you can start another order.
 5. Under **Find us**, see the address, phone number and opening hours, and the
    neighbors the restaurant recommends for rooms and boat trips.
-6. Under **Ask Little Oven Pizza**, open **⚙ AI model settings**, paste your own
-   [Otari](https://otari.ai) API key and select **Save and start**. The site uses
-   hosted Otari (`https://api.otari.ai/api/v1`) with `alibaba/qwen3.8-flash`
-   by default. For another provider, select it in the panel, which fills in its
-   provider URL and model. Then ask, for example, "Which pizzas are vegan or
-   gluten-free, and what allergens do they have?" or "Order one Pepperoni for
-   pickup as soon as possible. My name is Sam Lee." The browser asks you to
-   confirm before the assistant places an order. Adding and removing pizzas runs
-   without asking, because you can undo it on the page. On `[::1]` the runtime
-   also keeps the key in a cookie that other pages on `[::1]` can read, on any
-   port, so use a key with a low spending limit. Afterwards, select
+6. Under **Ask Little Oven Pizza**, just ask: the site pays for the model, so no
+   key is needed. The first line of **⚙ AI model settings** says so. To use your
+   own key instead, paste it there and select **Save and start**; the chat then
+   moves to `https://discovery-api.intern-ai.org.cn/v1`, and your key is never
+   sent to the site's own router. For another provider, select it in the panel,
+   which fills in its provider URL and model. Then ask, for example, "Which
+   pizzas are vegan or gluten-free, and what allergens do they have?" or "Order
+   one Pepperoni for pickup as soon as possible. My name is Sam Lee." The browser
+   asks you to confirm before the assistant places an order. Adding and removing
+   pizzas runs without asking, because you can undo it on the page. On `[::1]` the
+   runtime also keeps the key in a cookie that other pages on `[::1]` can read, on
+   any port, so use a key with a low spending limit. Afterwards, select
    **Delete setup** under **Advanced settings (optional)** and close the tab:
    the tab keeps using the key until it is closed.
 

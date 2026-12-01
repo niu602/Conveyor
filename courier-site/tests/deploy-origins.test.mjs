@@ -28,7 +28,7 @@ const SEED = {
  * :param origins: The origins to put in the config.
  * :return: A promise of {root, config, run, cleanup}.
  */
-async function sandbox(origins) {
+async function sandbox(origins, routers) {
   const root = await mkdtemp(path.join(tmpdir(), "conveyor-deploy-"));
   for (const [file, text] of Object.entries(SEED)) {
     const full = path.join(root, file);
@@ -36,7 +36,9 @@ async function sandbox(origins) {
     await writeFile(full, text);
   }
   const config = path.join(root, "deploy.json");
-  await writeFile(config, JSON.stringify({ origins, partners: { guesthouse: "https://g.example", harborTours: "https://h.example" } }));
+  const body = { origins, partners: { guesthouse: "https://g.example", harborTours: "https://h.example" } };
+  if (routers) body.routers = routers;
+  await writeFile(config, JSON.stringify(body));
   return {
     root,
     config,
@@ -141,6 +143,75 @@ test("an undecided partner blocks the check even when every origin is set", asyn
     const done = box.run();
     assert.equal(done.code, 1);
     assert.match(done.out, /UNDECIDED partners\.guesthouse/);
+  } finally {
+    await box.cleanup();
+  }
+});
+/** The two manifests as they ship today: a local gateway and a peer origin. */
+const MANIFEST_SEED = {
+  "pizza-site/agent-manifest.json": JSON.stringify({
+    llm_router: { base_url: "http://127.0.0.1:8086/llm-proxy", publisher_funded: true, mock: false, byok_router: "https://discovery-api.intern-ai.org.cn/v1" },
+    allowed_peers: ["http://localhost:8085"],
+  }, null, 2) + "\n",
+  "courier-site/agent-manifest.json": JSON.stringify({
+    llm_router: { base_url: "http://127.0.0.1:8086/llm-proxy", publisher_funded: true, mock: false, byok_router: "https://discovery-api.intern-ai.org.cn/v1" },
+    allowed_peers: [],
+  }, null, 2) + "\n",
+};
+
+/**
+ * Put the two manifests into a sandbox.
+ *
+ * :param box: The sandbox from sandbox().
+ * :return: A promise that settles when both are written.
+ */
+async function seedManifests(box) {
+  for (const [file, text] of Object.entries(MANIFEST_SEED)) {
+    const full = path.join(box.root, file);
+    await mkdir(path.dirname(full), { recursive: true });
+    await writeFile(full, text);
+  }
+}
+
+test("an unset gateway base URL blocks apply, like an unset origin", async () => {
+  const box = await sandbox(
+    { pizza: "https://pizza.pages.dev", courier: "https://courier.pages.dev", desk: "https://desk.pages.dev" },
+    { publisher_base_url: "REPLACE_WITH_GATEWAY_BASE_URL", byok_router: "https://discovery-api.intern-ai.org.cn/v1" },
+  );
+  try {
+    await seedManifests(box);
+    const done = box.run(["--apply"]);
+    assert.equal(done.code, 1);
+    assert.match(done.out, /routers\.publisher_base_url/);
+    const untouched = await readFile(path.join(box.root, "pizza-site/agent-manifest.json"), "utf8");
+    assert.match(untouched, /127\.0\.0\.1:8086/, "A refused apply must not have written anything.");
+  } finally {
+    await box.cleanup();
+  }
+});
+
+test("apply swaps the publisher gateway and the peer origin, and leaves byok_router alone", async () => {
+  const box = await sandbox(
+    { pizza: "https://pizza.pages.dev", courier: "https://courier.pages.dev", desk: "https://desk.pages.dev" },
+    { publisher_base_url: "https://courier.pages.dev/llm/v1", byok_router: "https://discovery-api.intern-ai.org.cn/v1" },
+  );
+  try {
+    await seedManifests(box);
+    const applied = box.run(["--apply"]);
+    assert.equal(applied.code, 0, applied.out);
+    for (const file of Object.keys(MANIFEST_SEED)) {
+      const manifest = JSON.parse(await readFile(path.join(box.root, file), "utf8"));
+      assert.equal(manifest.llm_router.base_url, "https://courier.pages.dev/llm/v1");
+      // The visitor's own key must still go to the provider, never to our gateway.
+      assert.equal(manifest.llm_router.byok_router, "https://discovery-api.intern-ai.org.cn/v1");
+      assert.equal(manifest.llm_router.publisher_funded, true);
+      assert.notEqual(manifest.llm_router.base_url, manifest.llm_router.byok_router);
+      assert.doesNotMatch(JSON.stringify(manifest), /localhost|127\.0\.0\.1/);
+    }
+    const pizza = JSON.parse(await readFile(path.join(box.root, "pizza-site/agent-manifest.json"), "utf8"));
+    assert.deepEqual(pizza.allowed_peers, ["https://courier.pages.dev"]);
+    const checked = box.run();
+    assert.equal(checked.code, 0, checked.out);
   } finally {
     await box.cleanup();
   }
