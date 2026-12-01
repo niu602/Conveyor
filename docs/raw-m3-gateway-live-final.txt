@@ -1,0 +1,26 @@
+gateway https://conveyor-courier.pages.dev/llm-gateway
+caller origin https://conveyor-pizza.pages.dev
+at 2026-12-01T14:43:59.018Z
+
+ok   preflight from the pizza site — 204, ACAO https://conveyor-pizza.pages.dev, allow-headers Content-Type
+ok   preflight from a stranger origin gets no CORS — 204, ACAO (none)
+ok   GET /models — 200, ["alibaba/qwen3.8-flash"]
+ok   a model outside the network is refused as text with CORS — 400, ACAO https://conveyor-pizza.pages.dev, "This site pays only for its own model, alibaba/qwen3.8-flash. Pick that model, or add your own key in the AI model setti"
+
+streamed call: 200, content-type text/event-stream;charset=UTF-8, ACAO https://conveyor-pizza.pages.dev
+  chunk 1 at +1985ms, 547B: "data: {\"id\":\"2026120122441204d69dd0a5574e90\",\"created\":1796136252,\"object\":\"chat.completio"
+  chunk 2 at +1985ms, 275B: "ndex\":0,\"delta\":{\"role\":\"assistant\",\"reasoning_content\":\" is\"}}]}\n\ndata: {\"id\":\"2026120122"
+  chunk 3 at +1986ms, 821B: "data: {\"id\":\"2026120122441204d69dd0a5574e90\",\"created\":1796136252,\"object\":\"chat.completio"
+  chunk 4 at +1986ms, 1364B: "data: {\"id\":\"2026120122441204d69dd0a5574e90\",\"created\":1796136252,\"object\":\"chat.completio"
+  chunk 5 at +1986ms, 300B: "\"index\":0,\"delta\":{\"role\":\"assistant\",\"reasoning_content\":\"\\\".\"}}]}\n\ndata: {\"id\":\"20261201"
+  chunk 6 at +1986ms, 407B: "1204d69dd0a5574e90\",\"created\":1796136252,\"object\":\"chat.completion.chunk\",\"model\":\"glm-5.3"
+  total 17 chunks, 6959B, first at +1985ms, done at +2303ms
+  tail: "s\":19,\"completion_tokens\":34,\"total_tokens\":53,\"prompt_tokens_details\":{\"cached_tokens\":0},\"completion_tokens_details\":{\"reasoning_tokens\":32}}}\n\ndata: [DONE]\n\n"
+ok   a call with no Authorization is answered — 200, ACAO https://conveyor-pizza.pages.dev
+ok   the reply arrived in pieces, not one buffered block — 17 chunks, first +1985ms of 2303ms
+ok   the body is the provider's own SSE — 6959B
+ok   a stray Authorization header is ignored, not forwarded — 200, 571B
+ok   the desk's public key on the same project — 200, kid e9tenikxahzfu45m, alg ECDSA-P256-SHA256
+
+OK: 0 failing check(s).
+

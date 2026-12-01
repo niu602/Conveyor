@@ -1,0 +1,15 @@
+ok   200    28ms pizza/agent-manifest.json
+ok   200     4ms pizza/little_oven_pizza.network.json
+ok   200    17ms pizza/links.json
+ok   200     2ms pizza/agent-mcp.json
+ok   200    12ms pizza/.well-known/nsdeploy.json
+ok   200    16ms pizza/.well-known/nsdeploy-agent.json
+ok   200    24ms courier/agent-manifest.json
+ok   200     3ms courier/courier_dispatch.network.json
+ok   200    19ms courier/links.json
+ok   200    16ms courier/agent-mcp.json
+ok   200    16ms courier/.well-known/nsdeploy.json
+ok   200    14ms courier/.well-known/nsdeploy-agent.json
+ok   200     2ms health
+{"checked":13,"failed":0,"at":"2026-12-01T14:39:51.550Z"}
+

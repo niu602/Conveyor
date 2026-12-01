@@ -20,6 +20,7 @@
 | 2026-12-01 · 硬门槛重跑 + 第四段前置演练 | `glm-4-plus` / `glm-5.3-flash`，server key 经反代 8086 | `desk-m2acc.log` **51 次**（50×200，1 upstream error），829,963 B；`desk-rec.log` **13 次**（13×200），187,633 B；`desk-rec2.log` **42 次**（41×200，1 upstream error），634,038 B | 反代队列卡死 bug 在此暴露并修复（`df21292`）；两次 upstream error 即 `ECONNRESET`，修复后队列继续推进不再 hang |
 | 2026-12-01 · 四段屏录（rec1b–rec17） | 同上，经 **LLM 专用实例 8087** | `llm-8087.log` **149 次**（149×200，0 error），2,378,751 B | 为把写链路与模型链路解耦，另起 8087 专供 LLM，掐 8086 只断写链路。第四段共试十余轮，是调用量的主要来源 |
 | 2026-12-01 · 段 3 第 0 步 e：flash 硬门槛补跑（rec18–rec20） | `glm-5.3-flash`，server key 经 **8087** | `llm-rec18-1201-2128.log` **57 次**（57×200，0 error） | 补跑抓到 `POST /api/dispatch => 201`，工单 `J-88e22f18-…`；期间多轮撞 90 秒单轮预算作废，调用量含这些废轮 |
+| 2026-12-01 · 段 3 步骤 1–5：两站上线 + 线上网关自检与跨站演练 | **`glm-5.3-flash`，经生产网关 `https://conveyor-courier.pages.dev/llm-gateway`**（不再经本地反代） | D1 `gateway_usage` 当日实测：**TOTAL calls=35 / refusals=2**；两个访客桶 `f660de1f35ae27da` 31/0（真浏览器）、`7ab5297169c87938` 4/2（`tools/gateway-probe.mjs`，2 次拒绝是故意送的坏模型名与越权路径）。原始输出 `raw-m3-gateway-live-final.txt`、`raw-m3-deploy.txt` | **计量口径从此改变**：线上不再数反代日志字节，改数 D1 计数行（calls / refusals 分列，拒绝不吃配额）。当日 35 次里 31 次来自一轮未完成的跨站演练——模型在 `render_cruse` 上报 `Invalid info component` 后改走聊天表单要 PII，废轮见 `raw-m3-deploy.txt` §5 |
 
 **11-28 两段留证合计：上游 28 次请求，请求体 411,417 B。**
 

@@ -1,0 +1,163 @@
+M3 段 3 步骤 1–5 · 两站上线与线上网关自检 —— 原始事实
+=====================================================
+记录时间：2026-12-01（北京时间当晚 22:38–23:00 区间，UTC 14:38–15:00）
+执行机：Windows / PowerShell 7.6.4 / Node v22.23.2 / wrangler 4.169.1
+本文件只记实测输出与可复核路径，不记推测。key 值一律不入本文件。
+
+-----------------------------------------------------
+0. 运行条件（必须与结论一起读）
+-----------------------------------------------------
+- 上游：智谱 `glm-5.3-flash`，经生产 Pages Function 网关，**不再经本地反代**。
+- 网关三变量：`UPSTREAM_BASE_URL` / `UPSTREAM_MODEL` 写在 `deploy/courier/wrangler.toml`（入库）；
+  `UPSTREAM_API_KEY` 由用户本人在控制台填入，**本次全程未读取、未写入、未打印其值**。
+  仅执行过 `wrangler pages secret list`（只列名字）确认其存在。
+- 另一枚 secret `RECEIPT_PRIVATE_KEY`（我方自签收据私钥，非智谱 key）由本地 `.env` 经 **stdin** 送入，
+  命令行与日志里不出现其值；上传后线上 `/api/pubkey` 的 kid 与本地一致。
+- 浏览器演练用页面自带测试钩子把披萨站时钟钉在 `2026-12-01T18:30:00`（真实本机时间 22:4x 已过厨房 21:00 打烊）。
+  desk 与网关全程真实时钟。此条件与段 3 第 0 步 e 的硬门槛补跑一致。
+
+-----------------------------------------------------
+1. 提交链（本段，全部已 push origin/main）
+-----------------------------------------------------
+d2431b1  M3-1 准备（上一段末，审查通过）
+c3e70f6  M3-1/3  pack 占位门禁 + /llm-gateway 网关 + D1 计数迁移
+7ef0519  M3-2    两站切生产域名；测试改读 deploy.json
+6a07f7d  M3-3    courier Pages 部署配置（D1 绑定 / 上游变量 / 护栏）
+b1235d9  M3-3fix Pages 入口必须把 /llm-gateway 交给 worker，而不是资产服务器
+94738c4  M3-4    tools/gateway-probe.mjs（无 key 的外部自检）
+
+-----------------------------------------------------
+2. 测试与门禁统计（实测）
+-----------------------------------------------------
+切换前基线：courier 112/112、pizza 46/46（网关 15 条 + 打包门禁 2 条为新增）
+切换后复跑：courier **112 pass / 0 fail**、pizza **46 pass / 0 fail**
+
+`node tools/deploy-origins.mjs`
+  切换前：NOT READY: 13 local or undecided item(s), **0 unset origin(s)**
+  切换后：**READY: no local origin survives in anything that ships.**
+
+`node tools/pack-pages.mjs --check`
+  门禁未落地时的变异验证（真实拒绝，非构造）：
+    Error: Refusing to pack: local origins survive in the bundle at
+    agent-manifest.json:23, agent-manifest.json:29, index.html:77,
+    little_oven_pizza.network.json:21, little_oven_pizza.network.json:51, receipt-ledger.js:25
+  切换后：pizza-site 60 files 2074.9 KiB / courier-site 72 files 2150.4 KiB
+          OK: 132 files packed, origins settled, nothing private among them.
+
+两道新门的口径：
+  ① `assertOriginsSettled` —— deploy.json 的 origins/routers 任一为空或 REPLACE_ 即拒绝打包；
+  ② `assertNoLocalOrigins` —— 扫描**打包产物**里残留的 localhost/127.0.0.1。
+     **排除 `runtime/`、`*.md`、`*.hocon`**：实读确认 `runtime/provider-error.js:42` 的
+     `http://localhost:11434/v1` 是 Ollama 报错文案、`runtime/generated/agent-runner.bundle.js`
+     的三处是 LangSmith SDK 默认值与本地判定，均属官方 runtime（红线不可改），
+     不是本站端点。hocon 是源文件，其产物 network.json 已在扫描集内。
+
+-----------------------------------------------------
+3. D1 迁移（远端实跑）
+-----------------------------------------------------
+新增 `courier-site/worker/migrations/0002_gateway_usage.sql`（只建 gateway_usage 计数表）。
+0001_init.sql 早已应用，本次未重跑。
+
+  Migrations to be applied: 0002_gateway_usage.sql
+  Executing on remote database conveyor-courier (5113744e-213b-49fd-8658-a8091cdf0367)
+  Executed 2 commands in 0.59ms
+  0002_gateway_usage.sql  ✅
+
+-----------------------------------------------------
+4. 部署（三次，原始日志见同目录）
+-----------------------------------------------------
+courier 第一次 6a07f7d → https://7b290780.conveyor-courier.pages.dev
+  raw-m3-deploy-courier-a.txt（7 个 esm 模块，63.92 KiB）
+pizza          6a07f7d → https://47153292.conveyor-pizza.pages.dev
+  raw-m3-deploy-pizza.txt（59 files，含 _headers）
+courier 第二次 b1235d9 → https://5e7856b7.conveyor-courier.pages.dev
+  raw-m3-deploy-courier-b.txt
+
+命令形态（**与计划书不同，实测纠正两条**）：
+  courier: npx --yes wrangler@4 pages deploy --cwd deploy/courier --project-name conveyor-courier --branch main
+  pizza:   npx --yes wrangler@4 pages deploy ".local/pages/pizza-site" --project-name conveyor-pizza --branch main
+
+坑 A：`--config <path>` 对 Pages **不合法**，实测报
+      `X [ERROR] Pages does not support custom paths for the Wrangler configuration file`
+      改用 `--cwd <配置目录>`，配置文件里 `pages_build_output_dir` 指向打包产物。
+坑 B：`_worker.js` 入口只把 `/api/*` 交给 desk 时，`/llm-gateway/*` 会**落到资产服务器**，
+      表现为 OPTIONS 405 + ACAO `*` + HTML 首页。第一次部署后实测就是这个（raw-m3-gateway-fail-entry.txt）。
+      修法在打包器生成的入口里加 `/llm-gateway` 前缀分支，并加了一条真跑入口的用例。
+坑 C：生产别名 `conveyor-courier.pages.dev` **滞后于 deployment 约 1 分钟**。
+      同一时刻实测：hash 域 `5e7856b7.…/llm-gateway/models` 已回 JSON，
+      生产别名仍回 HTML；等待 45 秒后别名转 JSON。**验证要么等，要么直接用 hash 域。**
+
+-----------------------------------------------------
+5. 线上实测
+-----------------------------------------------------
+5.1 探活 `node tools/uptime-probe.mjs`（raw-m3-probe-live.txt）
+    两站各六个公开文件 + /api/health，**13 checked / 0 failed**，
+    {"checked":13,"failed":0,"at":"2026-12-01T14:39:51.550Z"}
+
+5.2 网关外部自检 `node tools/gateway-probe.mjs`（raw-m3-gateway-live-final.txt）
+    **9 项全过，0 failing**：
+      preflight 来自披萨站 → 204，ACAO=https://conveyor-pizza.pages.dev，allow-headers=Content-Type
+      preflight 来自陌生站 → 204，**ACAO 无**
+      GET /models → 200, ["alibaba/qwen3.8-flash"]
+      非网络内模型 → **400 + text/plain + 带 ACAO**，文案为站点自己那句
+      **无 Authorization 的调用 → 200**，ACAO 正确
+      **流式逐块到达**：17 chunks / 6959 B，首块 +1985ms，末块 +2303ms
+        （另一轮 80 chunks / 29811 B，首块 +1905ms，末块 +4584ms，见 raw-m3-gateway-live.txt）
+      body 是上游自己的 SSE（`data:` … `data: [DONE]`）
+      带一个伪造 Authorization 头 → 仍 200，站点 key 是唯一出站凭据
+      同项目 desk `/api/pubkey` → 200，kid **e9tenikxahzfu45m**，alg ECDSA-P256-SHA256
+
+5.3 真浏览器跨站（Playwright，披萨站生产域）
+    设置面板首行逐字：
+      「In use: alibaba/qwen3.8-flash (this site's model) · paid for by this site, no key needed」
+      —— 即官方 publisher_funded 自检口径。截图 m3-live-settings.png。
+    `#ns-router` 预填 `https://conveyor-courier.pages.dev/llm-gateway`，
+    `#ns-model` 空（占位符 "Uses this site's model"），`#ns-key` 空。
+    三个字段实测 **disabled=false / readOnly=false**。
+    执行日志逐字（截图 m3-live-crosssite.png）：
+      LLM alibaba/qwen3.8-flash via conveyor-courier.pages.dev · **key: none: paid for by this site**
+      FETCH Conveyor Courier Assistant conveyor-courier.pages.dev · 6052ms
+      REMOTE CALL Conveyor Courier Assistant @ conveyor-courier.pages.dev · via fetch-and-run-locally · 78301ms
+      AGENT courier_desk_assistant @ conveyor-courier.pages.dev
+      RESULT website_request_quote ×3
+    context 级记录器抓到的跨源应答（真实浏览器，非脚本）：
+      POST https://conveyor-courier.pages.dev/llm-gateway/chat/completions => 200
+           ACAO = https://conveyor-pizza.pages.dev
+      POST https://conveyor-courier.pages.dev/api/quote => 200（×3）
+           ACAO = https://conveyor-courier.pages.dev（bridge iframe 自身源）
+      GET  …/courier_dispatch.network.json => 200, ACAO *
+      GET  …/bridge/action-bridge.html => **308** → …/bridge/action-bridge => 200, ACAO *
+           （Pages 默认去 .html 后缀的重定向；bridge 仍正常加载并跑通，记录备查）
+
+5.4 **未取得**：线上 `POST /api/dispatch => 201`
+    诚实记录：本次线上演练**没有**拿到派单写成功。原因不是部署，是模型行为：
+      - 第一轮 203034ms 的长回合里，`render_cruse` 连续报错
+        `Invalid info component: 2-pizza delivery quotes — Little Oven Pizza, Marrow Point.`
+        模型随后改走**聊天表单**索要 name/address，与本站「详情只在跑腿站窗口填写」的设计相悖。
+      - 后续三轮明写「use the demo order action, it needs no name and no address」仍被拒，
+        模型坚持 `place_order` 需要姓名地址；页面自带的 Place demo order 按钮此次也未落单
+        （getState().latestOrder 为空）。
+      - 另：本次**未按 usage-log §2 第 4 条的次序**（先配模型 → 再下演示单 → 再询价授权），
+        而是先询价后下单，属操作次序失误，已记。
+    结论口径：**线上读链路（跨站报价）与网关全项已有证据；线上写链路 201 仍待补。**
+    本地写链路证据仍在 raw-m3-flash-hardgate.txt（J-88e22f18-…），未被本次推翻。
+
+-----------------------------------------------------
+6. 网关当日计数（D1 实查，非日志估算）
+-----------------------------------------------------
+SELECT bucket, calls, refusals FROM gateway_usage WHERE day='2026-12-01';
+  TOTAL             calls=35  refusals=2
+  f660de1f35ae27da  calls=31  refusals=0   （真浏览器）
+  7ab5297169c87938  calls=4   refusals=2   （gateway-probe，故意送的坏模型名与越权路径）
+桶名是访客地址 SHA-256 的前 8 字节，**不存地址本身**；不存 prompt、不存回复、不存 key。
+拒绝单独计数，不吃访客配额。
+
+-----------------------------------------------------
+7. 本次未做（明确列出，不含糊）
+-----------------------------------------------------
+- 线上派单 201 的浏览器证据（见 5.4）。
+- 上线当天 BYOK 面板**改 base URL 后是否真的生效**的端到端实测：本次只确认了字段可编辑
+  （disabled=false / readOnly=false）与预填值，**没有真的改一个 URL 再发一轮**，故不写进 stage1-checklist。
+- 官方清单 PR、Devpost 草稿、四家社区校验站、uptime 定时任务：均未启动。
+- 两站 README 与顶层 README 的本地口径未随 M3 更新（守卫 DOCS 组仍报 根 2 / courier 6 / pizza 3）。
+- `ADDRESS_WORDS` 按裁定未动。

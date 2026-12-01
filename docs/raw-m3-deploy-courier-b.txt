@@ -1,0 +1,32 @@
+
+ ⛅️ wrangler 4.169.1
+────────────────────
+Uploading... (63/63)
+✨ Success! Uploaded 0 files (63 already uploaded) (0.49 sec)
+
+✨ Uploading _headers
+Attaching additional modules:
+┌───────────────────────────┬──────┬───────────┐
+│ Name                      │ Type │ Size      │
+├───────────────────────────┼──────┼───────────┤
+│ courier-data.js           │ esm  │ 10.62 KiB │
+├───────────────────────────┼──────┼───────────┤
+│ courier-desk.js           │ esm  │ 16.39 KiB │
+├───────────────────────────┼──────┼───────────┤
+│ receipt-crypto.js         │ esm  │ 6.10 KiB  │
+├───────────────────────────┼──────┼───────────┤
+│ worker/d1-store.js        │ esm  │ 6.07 KiB  │
+├───────────────────────────┼──────┼───────────┤
+│ worker/index.js           │ esm  │ 8.73 KiB  │
+├───────────────────────────┼──────┼───────────┤
+│ worker/llm-gateway.mjs    │ esm  │ 12.99 KiB │
+├───────────────────────────┼──────┼───────────┤
+│ worker/receipt-signer.mjs │ esm  │ 3.02 KiB  │
+├───────────────────────────┼──────┼───────────┤
+│ Total (7 modules)         │      │ 63.92 KiB │
+└───────────────────────────┴──────┴───────────┘
+✨ Compiled Worker successfully
+✨ Uploading Worker bundle
+🌎 Deploying...
+✨ Deployment complete! Take a peek over at https://5e7856b7.conveyor-courier.pages.dev
+

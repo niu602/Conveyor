@@ -1,0 +1,13 @@
+
+ ⛅️ wrangler 4.169.1
+────────────────────
+Uploading... (0/59)
+Uploading... (20/59)
+Uploading... (40/59)
+Uploading... (59/59)
+✨ Success! Uploaded 59 files (4.55 sec)
+
+✨ Uploading _headers
+🌎 Deploying...
+✨ Deployment complete! Take a peek over at https://47153292.conveyor-pizza.pages.dev
+

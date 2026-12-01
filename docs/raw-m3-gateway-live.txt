@@ -1,0 +1,26 @@
+gateway https://conveyor-courier.pages.dev/llm-gateway
+caller origin https://conveyor-pizza.pages.dev
+at 2026-12-01T14:43:21.335Z
+
+ok   preflight from the pizza site — 204, ACAO https://conveyor-pizza.pages.dev, allow-headers Content-Type
+ok   preflight from a stranger origin gets no CORS — 204, ACAO (none)
+ok   GET /models — 200, ["alibaba/qwen3.8-flash"]
+ok   a model outside the network is refused as text with CORS — 400, ACAO https://conveyor-pizza.pages.dev, "This site pays only for its own model, alibaba/qwen3.8-flash. Pick that model, or add your own key in the AI model setti"
+
+streamed call: 200, content-type text/event-stream;charset=UTF-8, ACAO https://conveyor-pizza.pages.dev
+  chunk 1 at +1907ms, 410B: "data: {\"id\":\"20261201224330b6ca1c668c774b2b\",\"created\":1796136210,\"object\":\"chat.completio"
+  chunk 2 at +1907ms, 411B: "data: {\"id\":\"20261201224330b6ca1c668c774b2b\",\"created\":1796136210,\"object\":\"chat.completio"
+  chunk 3 at +1908ms, 624B: "data: {\"id\":\"20261201224330b6ca1c668c774b2b\",\"created\":1796136210,\"object\":\"chat.completio"
+  chunk 4 at +1908ms, 431B: "data: {\"id\":\"20261201224330b6ca1c668c774b2b\",\"created\":1796136210,\"object\":\"chat.completio"
+  chunk 5 at +1908ms, 1233B: "30b6ca1c668c774b2b\",\"created\":1796136210,\"object\":\"chat.completion.chunk\",\"model\":\"glm-5.3"
+  chunk 6 at +1908ms, 389B: "30b6ca1c668c774b2b\",\"created\":1796136210,\"object\":\"chat.completion.chunk\",\"model\":\"glm-5.3"
+  total 80 chunks, 29811B, first at +1905ms, done at +4584ms
+  tail: "19,\"completion_tokens\":146,\"total_tokens\":165,\"prompt_tokens_details\":{\"cached_tokens\":0},\"completion_tokens_details\":{\"reasoning_tokens\":144}}}\n\ndata: [DONE]\n\n"
+ok   a call with no Authorization is answered — 200, ACAO https://conveyor-pizza.pages.dev
+ok   the reply arrived in pieces, not one buffered block — 80 chunks, first +1905ms of 4584ms
+ok   the body is the provider's own SSE — 29811B
+ok   a stray Authorization header is ignored, not forwarded — 200, 571B
+FAIL the desk's public key on the same project — 200, kid undefined, alg ECDSA-P256-SHA256
+
+FAILED: 1 failing check(s).
+

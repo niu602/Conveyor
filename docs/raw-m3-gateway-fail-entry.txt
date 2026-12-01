@@ -1,0 +1,21 @@
+gateway https://conveyor-courier.pages.dev/llm-gateway
+caller origin https://conveyor-pizza.pages.dev
+at 2026-12-01T14:40:18.156Z
+
+FAIL preflight from the pizza site — 405, ACAO *, allow-headers null
+FAIL preflight from a stranger origin gets no CORS — 405, ACAO *
+<anonymous_script>:1
+<!doctype html>
+^
+
+SyntaxError: Unexpected token '<', "<!doctype "... is not valid JSON
+    at JSON.parse (<anonymous>)
+    at parseJSONFromBytes (node:internal/deps/undici/undici:5895:19)
+    at successSteps (node:internal/deps/undici/undici:5876:27)
+    at fullyReadBody (node:internal/deps/undici/undici:4768:9)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async consumeBody (node:internal/deps/undici/undici:5885:7)
+    at async file:///D:/Conveyor/tools/gateway-probe.mjs:71:29
+
+Node.js v22.23.2
+
