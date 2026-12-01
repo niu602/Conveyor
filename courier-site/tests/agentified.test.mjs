@@ -972,10 +972,21 @@ class CourierSiteTest {
       assert.doesNotMatch(url, /otari/i, `A router still points at Otari: ${url}`);
     }
   }
+
+  /**
+   * The build refuses instructions over 5000 characters. This keeps a working margin, so
+   * a new site line has somewhere to go without first breaking the build.
+   */
+  static async testInstructionsStayWithinBudget() {
+    const loaded = await CourierSiteTest.load();
+    const spec = loaded.network.getAgentSpec(loaded.network.findFrontMan());
+    assert.ok(spec.instructions.length <= 4900, `The front agent's instructions are ${spec.instructions.length} characters; keep them at or under 4900.`);
+  }
 }
 
 test("the network is valid and calls no partner", CourierSiteTest.testNetworkIsValid);
 test("the site pays for the default router, and a visitor's key goes elsewhere", CourierSiteTest.testModelRoutersArePublisherFundedAndDistinct);
+test("the front agent's instructions keep a margin under the build's limit", CourierSiteTest.testInstructionsStayWithinBudget);
 test("every agent tool is registered by the page or the bridge", CourierSiteTest.testActionsMatchManifest);
 test("the read action runs as a model tool within the budget", CourierSiteTest.testReadActionRunsAsTool);
 test("the read gives the fee table, the rules and each page fact", CourierSiteTest.testReadStateGivesTableAndFacts);

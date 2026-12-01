@@ -772,6 +772,16 @@ class AgentifiedSiteTest {
   }
 
   /**
+   * The build refuses instructions over 5000 characters. This keeps a working margin, so
+   * a new site line has somewhere to go without first breaking the build.
+   */
+  static async testInstructionsStayWithinBudget() {
+    const loaded = await AgentifiedSiteTest.load();
+    const spec = loaded.network.getAgentSpec(loaded.network.findFrontMan());
+    assert.ok(spec.instructions.length <= 4900, `The front agent's instructions are ${spec.instructions.length} characters; keep them at or under 4900.`);
+  }
+
+  /**
    * A visitor's name and street address never reach the model: not in the order receipt
    * the place action returns, and not in the state the assistant reads every turn. The
    * page keeps both in memory for its own confirmation, which is where they belong.
@@ -2445,6 +2455,7 @@ test("agentTools are local-only page actions or shared bridge actions, with no T
 test("the front agent is offered the courier network only, and the cut partners stay cut", AgentifiedSiteTest.testPartnersAreOffered);
 test("the partner rules forbid every visitor detail, the street address included", AgentifiedSiteTest.testPartnerRulesForbidVisitorDetails);
 test("the site pays for the default router, and a visitor's key goes elsewhere", AgentifiedSiteTest.testModelRoutersArePublisherFundedAndDistinct);
+test("the front agent's instructions keep a margin under the build's limit", AgentifiedSiteTest.testInstructionsStayWithinBudget);
 test("front agent reads page state through a website tool", AgentifiedSiteTest.testReadActionRunsAsTool);
 // This one checks that no order exists yet, so it runs before any order.
 test("the read action gives today, the menu, the page facts and the cart", AgentifiedSiteTest.testReadStateContent);
