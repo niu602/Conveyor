@@ -276,7 +276,7 @@ export class App {
       menu: App.menuState(),
       pageFacts: this.pageFacts(),
       cart: this.cartState(),
-      latestOrder: this.latestOrder === null ? null : JSON.parse(JSON.stringify(this.latestOrder)),
+      latestOrder: this.latestOrder === null ? null : App.orderState(this.latestOrder),
       deliveryMandate: this.mandateState(),
     };
   }
@@ -691,9 +691,30 @@ export class App {
     this.confirmation.hidden = false;
     return {
       ok: true,
-      order: JSON.parse(JSON.stringify(order)),
+      order: App.orderState(order),
       cart: this.cartState(),
     };
+  }
+
+  /**
+   * Describe an order for the assistant. It leaves out the visitor's name, address and
+   * the destination sentence built from them: the assistant only needs to know which
+   * order exists, what is in it and what it costs. The courier's request carries the
+   * drop zone and the item count, never the street address, and the page's own
+   * confirmation and the bridge's order window read the full record from page memory.
+   * This is the same field set the bridge's OrderWindow.describe() already returns.
+   *
+   * :param order: The order as the page stores it.
+   * :return: A copy with the order number, pickup or delivery, when, items and total.
+   */
+  static orderState(order) {
+    return JSON.parse(JSON.stringify({
+      orderId: order.orderId,
+      fulfillment: order.fulfillment,
+      when: order.when,
+      items: order.items,
+      total: order.total,
+    }));
   }
 
   /**

@@ -772,6 +772,49 @@ class AgentifiedSiteTest {
   }
 
   /**
+   * A visitor's name and street address never reach the model: not in the order receipt
+   * the place action returns, and not in the state the assistant reads every turn. The
+   * page keeps both in memory for its own confirmation, which is where they belong.
+   * This is the pizza half of the same red line the courier's desk enforces.
+   */
+  static async testStateAndOrderReceiptKeepVisitorDetailsOut() {
+    const registry = await AgentifiedSiteTest.registry();
+    await AgentifiedSiteTest.arrangeIrreversibleState(registry);
+    const before = await AgentifiedSiteTest.readState(registry);
+    const secrets = {
+      customerName: "Wilhelmina Featherstonehaugh",
+      address: "99 Private Lane, Bellstairs",
+    };
+    const receipt = await AgentifiedSiteTest.call(IRREVERSIBLE_ACTION, {
+      ...secrets,
+      fulfillment: "delivery",
+      orderTime: "19:15",
+      expectedVersion: before.cart.version,
+    }, AgentifiedSiteTest.approve);
+    assert.equal(receipt.result.ok, true, receipt.result.reason);
+    const after = await AgentifiedSiteTest.readState(registry);
+    for (const text of [JSON.stringify(receipt.result), JSON.stringify(after)]) {
+      for (const value of Object.values(secrets)) {
+        assert.ok(!text.includes(value), `The assistant read carries "${value}".`);
+        // Each part too, so a trimmed or split copy cannot slip through.
+        for (const part of value.split(/[\s,]+/).filter((word) => word.length > 3)) {
+          assert.ok(!text.includes(part), `The assistant read carries "${part}".`);
+        }
+      }
+    }
+    // The page still stores them and still shows them.
+    assert.equal(App.page.latestOrder.name, secrets.customerName);
+    assert.equal(App.page.latestOrder.address, secrets.address);
+    const summary = document.getElementById("order-summary").textContent;
+    assert.ok(summary.includes(secrets.customerName) && summary.includes(secrets.address));
+    // What the courier hand-off needs is still in the state.
+    assert.match(after.latestOrder.orderId, /^DEMO-\d+$/);
+    assert.ok(after.latestOrder.items.length > 0);
+    assert.equal(after.latestOrder.fulfillment, "delivery");
+    assert.ok(after.latestOrder.total.length > 0);
+  }
+
+  /**
    * The front agent can call the read tool and gets a succeeded receipt back, and one
    * model call stays within the budget.
    *
@@ -1787,7 +1830,9 @@ class AgentifiedSiteTest {
     assert.equal(results[2].result.ok, true, results[2].result.reason);
     assert.equal(results[2].result.order.total, "$14.00");
     assert.equal(results[2].result.order.when, "as soon as possible");
-    assert.equal(results[2].result.order.destination, "Pickup at Little Oven Pizza");
+    assert.equal(results[2].result.order.fulfillment, "pickup");
+    assert.ok(!("destination" in results[2].result.order), "The order the assistant reads still carries a destination.");
+    assert.match(document.getElementById("order-summary").textContent, /Pickup at Little Oven Pizza/);
   }
 
   /**
@@ -1808,9 +1853,12 @@ class AgentifiedSiteTest {
       expectedVersion: state.cart.version,
     }, AgentifiedSiteTest.approve);
     assert.equal(longest.result.ok, true, longest.result.reason);
-    assert.equal(longest.result.order.name, "N".repeat(80));
-    assert.equal(longest.result.order.address, "A".repeat(300));
+    assert.equal(App.page.latestOrder.name, "N".repeat(80));
+    assert.equal(App.page.latestOrder.address, "A".repeat(300));
     assert.equal(longest.result.order.when, "23:59");
+    // The limits still apply to what the visitor typed; the assistant just never sees it.
+    assert.ok(!JSON.stringify(longest.result).includes("N".repeat(80)), "The order receipt carries the visitor's name.");
+    assert.ok(!JSON.stringify(longest.result).includes("A".repeat(300)), "The order receipt carries the visitor's address.");
     await AgentifiedSiteTest.arrangeIrreversibleState(registry);
     state = await AgentifiedSiteTest.readState(registry);
     const shortest = await AgentifiedSiteTest.call(IRREVERSIBLE_ACTION, {
@@ -1821,9 +1869,12 @@ class AgentifiedSiteTest {
       expectedVersion: state.cart.version,
     }, AgentifiedSiteTest.approve);
     assert.equal(shortest.result.ok, true, shortest.result.reason);
-    assert.equal(shortest.result.order.name, "A");
-    assert.equal(shortest.result.order.address, "");
-    assert.equal(shortest.result.order.destination, "Pickup at Little Oven Pizza");
+    assert.equal(App.page.latestOrder.name, "A");
+    assert.equal(App.page.latestOrder.address, "");
+    assert.equal(App.page.latestOrder.destination, "Pickup at Little Oven Pizza");
+    for (const field of ["name", "address", "destination"]) {
+      assert.ok(!(field in shortest.result.order), `The order the assistant reads still carries ${field}.`);
+    }
     assert.equal(shortest.result.order.when, "00:00");
     await AgentifiedSiteTest.arrangeIrreversibleState(registry);
     state = await AgentifiedSiteTest.readState(registry);
@@ -1869,12 +1920,11 @@ class AgentifiedSiteTest {
     assert.notEqual(receipt.result.ok, false, receipt.result.reason);
     assert.deepEqual(AgentifiedSiteTest.focusedIds(), [], `website_${IRREVERSIBLE_ACTION} moved focus.`);
     const orderId = `DEMO-${new Date(App.fixedNow).getTime()}`;
+    // What the assistant gets back: no name, no address, no destination sentence. The
+    // page's own confirmation below still shows all three, read from page memory.
     const expected = {
       orderId: orderId,
-      name: "Ana Pell",
       fulfillment: "delivery",
-      address: "4 Harbour Row, Marrow Point",
-      destination: "Delivery to 4 Harbour Row, Marrow Point",
       when: "19:15",
       items: AgentifiedSiteTest.arrangedCart().items,
       total: AgentifiedSiteTest.arrangedCart().total,
@@ -2346,12 +2396,19 @@ class AgentifiedSiteTest {
     const ok = await AgentifiedSiteTest.call(MANDATE_ACTION, AgentifiedSiteTest.mandateArguments(state), AgentifiedSiteTest.approve);
     assert.equal(ok.result.ok, true, ok.result.reason);
     const mandate = ok.result.mandate;
-    assert.ok(state.latestOrder.name.length > 0 && state.latestOrder.address.length > 0);
-    for (const secret of [state.latestOrder.name, state.latestOrder.address]) {
+    // The full record stays in page memory for the page's own confirmation; the state
+    // the assistant reads no longer carries it, so read the secrets from the page.
+    const stored = App.page.latestOrder;
+    assert.ok(stored.name.length > 0 && stored.address.length > 0);
+    for (const secret of [stored.name, stored.address]) {
       for (const word of secret.split(/\s+/).filter((part) => part.length > 3)) {
         assert.ok(!JSON.stringify(mandate).includes(word), `The mandate carries ${word}.`);
       }
+      // Whole strings, not words: "Marrow Point" is also the town in the public page
+      // facts, so a word match here would fail on something the page publishes anyway.
+      assert.ok(!JSON.stringify(state).includes(secret), `The state the assistant reads carries ${secret}.`);
     }
+    assert.ok(!JSON.stringify(state).includes(stored.destination), "The state the assistant reads carries the destination sentence.");
     await AgentifiedSiteTest.add(registry, "pepperoni", 1);
     const next = await AgentifiedSiteTest.readState(registry);
     const ordered = await AgentifiedSiteTest.call(IRREVERSIBLE_ACTION, AgentifiedSiteTest.irreversibleArguments(next), AgentifiedSiteTest.approve);
@@ -2423,3 +2480,4 @@ test("the authorization dialog shows the fee and the parcels", AgentifiedSiteTes
 test("the mandate needs confirmation and a decline stores nothing", AgentifiedSiteTest.testMandateNeedsConfirmation);
 test("a new order voids the mandate, which carries no visitor details", AgentifiedSiteTest.testNewOrderVoidsTheMandateAndKeepsDetailsOut);
 test("an approved mandate matches the page's own operation", AgentifiedSiteTest.testMandateMatchesThePageOperation);
+test("the state and the order receipt keep the visitor's name and address out", AgentifiedSiteTest.testStateAndOrderReceiptKeepVisitorDetailsOut);
