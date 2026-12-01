@@ -1,0 +1,33 @@
+=== 2026-12-01T10:07:42.7515272+08:00 wrangler deploy (conveyor-probe) ===
+
+ ⛅️ wrangler 4.169.1
+────────────────────
+▲ [WARNING] You need to register a workers.dev subdomain before publishing to workers.dev
+
+
+? Would you like to register a workers.dev subdomain now?
+🤖 Using fallback value in non-interactive context: no
+
+X [ERROR] You can either deploy your worker to one or more routes by specifying them in your wrangler.toml file, or register a workers.dev subdomain here:
+
+  https://dash.cloudflare.com/<cf-account-id-redacted>/workers/onboarding
+
+
+🪵  Logs were written to "C:\Users\lenovo\AppData\Roaming\xdg.config\.wrangler\logs\wrangler-2026-12-01_02-07-38_425.log"
+
+
+=== 2026-12-01T10:13:49.5868920+08:00 wrangler deploy (conveyor-probe) attempt 2 ===
+
+ ⛅️ wrangler 4.169.1
+────────────────────
+Total Upload: 2.55 KiB / gzip: 1.06 KiB
+Uploaded conveyor-probe (5.92 sec)
+▲ [WARNING] Because your 'workers.dev' route is enabled and your 'preview_urls' setting is not in your wrangler.toml, Preview URLs will be enabled for this deployment by default.
+
+  To override this setting, you can disable Preview URLs by explicitly setting 'preview_urls = false' in your wrangler.toml.
+
+
+Deployed conveyor-probe triggers (2.27 sec)
+  https://conveyor-probe.niu602.workers.dev
+Current Version ID: f5e23b50-011f-45af-bf08-9dbd1c8820b1
+

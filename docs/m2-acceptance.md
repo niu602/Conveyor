@@ -18,11 +18,20 @@
 | ① | 砍 partner（两站最小契约） | 完成 | `1b55d78`；`deploy.json` 的 `partners.guesthouse` / `partners.harborTours` 置 `"removed"`；`pizza-site/agent-manifest.json` 的 `allowed_peers` 只剩 courier |
 | ② | rebuild + 两站测试零回归 | 全绿 | 两站 `build_network.mjs --check` 均 `OK: these files are up to date`；披萨 **43/43**、跑腿 **82/82**；`sync-shared.mjs --check` 四个共享文件全 `same` |
 
-> **一次偶发失败，如实记录**：本段某一轮全量跑出现 `not ok 14 - no personal detail leaves the desk`（跑腿 81/82）。
-> 随后**单独跑该用例通过**，再**连跑 9 轮全量，9 轮均 82/82**，未能复现，也没抓到断言原文。
-> 该用例经 `App.page.refreshJobs()` 读**真实 desk**，失败那轮恰在 desk 重启后不久——
-> 这是**可疑相关性，不是已证实的根因**。不宣称已修复，记此备查；后续若复现须先抓断言原文再定位。
+> **一次偶发失败，如实记录（12-01 已定根因，见段 3 第 0 步 g / `ecd87af`）**：本段某一轮全量跑出现 `not ok 14 - no personal detail leaves the desk`（跑腿 81/82）。
+> 随后**单独跑该用例通过**，再**连跑 9 轮全量，9 轮均 82/82**，当时未能复现。
+> 当时写的"该用例经 `App.page.refreshJobs()` 读真实 desk"**是错的**：该测试文件在 import `script.js` 之前就把
+> `globalThis.fetch` 桩成抛错，`callDesk` 必然回落到本地 store，**从来没读过真实 desk**。
+> 真因是 **id 生成器**：`crypto.randomUUID()` 是十六进制，而用例里的假门牌 `4417`、假电话片段 `8877` 也是十六进制串，
+> 随机 id 里可能恰好含其中之一，逐词断言就把 **id 片段**当成泄漏。
+> 已用强制 id（含 `4417`）复现，断言原文正是 `A result carried "4417".`；改为确定性 id 后连跑 6 轮 90/90。
 | ③ | 硬门槛重跑 | 两档各一次通过 | `d9580f6`；`docs/raw-m2-hardgate.txt`、`docs/m2-acc-glm4plus-dispatch.png`、`docs/m2-acc-flash-quote.png` |
+
+> **③ 的证据口径更正（12-01 主 agent 审查 F-06）**：`docs/raw-m2-hardgate.txt` 里 **glm-5.3-flash 那一档只跑到 `POST /api/quote`**，
+> 没有 `POST /api/dispatch`——它证明的是"flash 能完成跨站报价"，**不是"flash 能完成跨站派单"**。
+> 真正跑完整链路并落库的是**段 2 录像那一轮**，工单 `J-089bc699-f38b-42fb-b413-c3d63a4fa253`（`pizzaOrderRef=DEMO-1796097335528`，已签名）。
+> 另按用户要求，已在 `c8c0731` 之后**补跑一次 flash 硬门槛**并抓到 `POST /api/dispatch => 201`：
+> 见 `docs/raw-m3-flash-hardgate.txt` 与 `docs/m3-flash-hardgate.png`，工单 `J-88e22f18-36ca-4784-912f-54199ec3d396`。
 | ④ | 四段原始屏录 | 三段合格，第四段部分缺口 | 第 3 节 |
 
 **当前守卫状态（实跑，非记忆）**
@@ -154,12 +163,14 @@ unknown 面板的可见窗口极短，正好落在停止产帧的区间里。
 **当前交付口径（降级，待用户裁定）**：第四段以「主页面 unknown 报告（DOM 已核验）+ 弹窗确认中过程 + 段 1 已入库静态截图 `docs/m2-unknown-unknown.png`」共同留证，
 **视频本身未拍到 unknown 面板这一事实不作掩饰**。用户原话要求四段原始屏录且不剪辑，此项是否接受降级**尚未表态**。
 
-### 3.4 本段发现、尚未修的两个模型保真度问题
+### 3.4 本段发现、尚未修的模型保真度问题（12-01 审查后只剩一条）
 
 - rec14 模型**编造报价号 `Q-CC-88215`**（非真实 `Q-<uuid>` 格式），该轮已判污染、素材作废。
-- rec11 模型把访客电话 `555-0170` 说成"desk 的电话"，属话术错误，未影响写链路。
 
-两者都属模型侧输出保真度，不是站点代码缺陷，但会影响演示可信度，记此备查。
+**原第二条已撤回**（12-01 主 agent 审查 F-03）：rec11 里模型把 `555-0170` 说成"desk 的电话"**是对的**。
+`555-0170` 是跑腿站自己公示的联系电话，写在披萨站 `index.html` 的邻居链接里
+（`<a href="http://localhost:8085/">Conveyor Courier</a> (555-0170)`），不是访客电话。
+原判"话术错误"属误判，此处更正并撤回，不再计入问题清单。
 
 ---
 
@@ -227,14 +238,21 @@ desk 启动前须把 `.env` 的键赋给 `$env:`。
 ## 6. 未收口（不做掩饰）
 
 1. **第四段 unknown 面板未入帧**，降级交付是否接受**用户未表态**（§3.3）。
-2. **两站 manifest 的 `llm_router` 仍指 `https://api.otari.ai/api/v1`**，与 12-01「Otari 全部取消」裁定不符，**未改**。
+   → 12-01 用户已裁定：**临时收口**（DOM 核验 + 静态补证），补录挪到段 3 第 0 步 d，**M5 剧本成稿前必成**。
+2. ~~两站 manifest 的 `llm_router` 仍指 Otari~~ → **已改**，段 3 第 0 步 a / `9a2fbca`：
+   `base_url` 指本地 dev 反代（上线换 Pages Function 网关）、`publisher_funded: true`、
+   `byok_router` 指书生直连端点，两 URL 不同，两站各加一条用例断言非 Otari。
 3. `docs/stage1-checklist.md` 前置 B 的"两端点"表述未按 Discussions #54 改为单端点。
 4. `tools/deploy-origins.mjs` 未覆盖 `wrangler.toml` 的 `database_id`（真实 D1 id 已存在可填）；`wrangler.toml` 仍是占位。
-5. `deploy.json` 三个 origin 键仍占位；11 项本地 origin 待域名。
-6. 顶层 README 与两站 README 的本地口径未随 M3 更新（守卫 DOCS 组：根 2 处、courier 6 处、pizza 5 处）。
-7. `.local/cf-dryrun/raw-m3-*.txt` 未复制进 `docs/` 提交。
+5. `deploy.json` 三个 origin 键仍占位；`routers.publisher_base_url` 亦占位（网关放同项目还是独立项目未选定）。
+6. 顶层 README 与两站 README 的本地口径未随 M3 更新（守卫 DOCS 组：根 2 处、courier 6 处、pizza **3** 处——原写 5 有误，pizza 的 Otari 段已在 0a 改掉）。
+7. ~~`.local/cf-dryrun/raw-m3-*.txt` 未复制进 `docs/` 提交~~ → **已复制**（段 3 第 0 步 f）：
+   六个文件 `docs/raw-m3-{d1-remote,health,pages,probe-deploy,reach,sse}.txt`，
+   其中 dashboard URL 里的 Cloudflare account id 已替换为 `<cf-account-id-redacted>`。
 8. Stage 1 §6 第 7 条的 invalid network 与 composition cycle 两个子情况仍无证据。
-9. **8087 这个"LLM 专用第二实例"是录像期为绕开同进程耦合临时引入的**，是否保留进正式文档口径未定。它不是生产结构。
+9. ~~8087 这个"LLM 专用第二实例"是临时引入的，是否保留进正式文档口径未定~~ → **已定为正式录制口径**（段 3 第 0 步 f）：
+   `local-server.mjs` 新增 `--llm-only` 旗标，desk 端点一律 404，用例覆盖；见 `docs/evidence-rules.md`。
+   它仍**不是生产结构**——生产只有一个 Pages Function。
 10. 官方清单 PR 与 Devpost 草稿未开始（用户定在上线当天）。
 
 ## 7. 环境插曲（影响证据完整性，记录备查）

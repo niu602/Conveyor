@@ -1,0 +1,37 @@
+=== 2026-12-01T10:06:36.2284808+08:00 reachability from user's PC via curl.exe (direct, no proxy env) ===
+proxy env: HTTP_PROXY='' HTTPS_PROXY='' ALL_PROXY=''
+windows system proxy: enable=1 server='127.0.0.1:7897'
+dns A conveyor-dryrun.pages.dev: 172.66.47.199,172.66.44.57
+https://conveyor-dryrun.pages.dev/  #1 : 200 dns=0.044828 tcp=2.371632 tls=3.216826 ttfb=3.775814 total=3.775886
+https://conveyor-dryrun.pages.dev/  #2 : 200 dns=0.010036 tcp=0.357880 tls=0.705133 ttfb=3.035863 total=3.035931
+https://conveyor-dryrun.pages.dev/  #3 : 200 dns=0.031078 tcp=1.245135 tls=1.485276 ttfb=1.755474 total=1.755533
+https://57f9bc38.conveyor-dryrun.pages.dev/  #1 : curl: (35) schannel: next InitializeSecurityContext failed: SEC_E_ILLEGAL_MESSAGE (0x80090326) - This error usually occurs when a fatal SSL/TLS alert is received (e.g. handshake failed). More detail may be available in the Windows System event log. 000 dns=1.092639 tcp=1.318448 tls=0.000000 ttfb=0.000000 total=1.549684
+https://57f9bc38.conveyor-dryrun.pages.dev/  #2 : curl: (35) schannel: next InitializeSecurityContext failed: SEC_E_ILLEGAL_MESSAGE (0x80090326) - This error usually occurs when a fatal SSL/TLS alert is received (e.g. handshake failed). More detail may be available in the Windows System event log. 000 dns=0.009117 tcp=0.268503 tls=0.000000 ttfb=0.000000 total=0.559354
+https://57f9bc38.conveyor-dryrun.pages.dev/  #3 : curl: (35) schannel: next InitializeSecurityContext failed: SEC_E_ILLEGAL_MESSAGE (0x80090326) - This error usually occurs when a fatal SSL/TLS alert is received (e.g. handshake failed). More detail may be available in the Windows System event log. 000 dns=0.010048 tcp=0.302894 tls=0.000000 ttfb=0.000000 total=0.596781
+--- body (production) ---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Conveyor dry-run</title>
+</head>
+<body>
+  <h1>Conveyor dry-run</h1>
+  <p>Static shell deployed on 2026-12-01 to check Pages reachability. Not a project site.</p>
+</body>
+</html>
+=== 2026-12-01T10:07:17.9085203+08:00 proxy comparison ===
+proxy client listening on 127.0.0.1:7897 : True
+VIA-PROXY https://conveyor-dryrun.pages.dev/  #1 : 200 tcp=0.025076 tls=0.552659 ttfb=1.067883 total=1.067958
+VIA-PROXY https://conveyor-dryrun.pages.dev/  #2 : 200 tcp=0.000891 tls=0.311575 ttfb=0.453630 total=0.453763
+VIA-PROXY https://conveyor-dryrun.pages.dev/  #3 : 200 tcp=0.012774 tls=0.330818 ttfb=0.462582 total=0.462672
+VIA-PROXY https://57f9bc38.conveyor-dryrun.pages.dev/  #1 : curl: (35) schannel: next InitializeSecurityContext failed: SEC_E_ILLEGAL_MESSAGE (0x80090326) - This error usually occurs when a fatal SSL/TLS alert is received (e.g. handshake failed). More detail may be available in the Windows System event log. 000 tcp=0.012637 tls=0.000000 ttfb=0.000000 total=0.431690
+VIA-PROXY https://57f9bc38.conveyor-dryrun.pages.dev/  #2 : curl: (35) schannel: next InitializeSecurityContext failed: SEC_E_ILLEGAL_MESSAGE (0x80090326) - This error usually occurs when a fatal SSL/TLS alert is received (e.g. handshake failed). More detail may be available in the Windows System event log. 000 tcp=0.000957 tls=0.000000 ttfb=0.000000 total=0.275741
+VIA-PROXY https://57f9bc38.conveyor-dryrun.pages.dev/  #3 : curl: (35) schannel: next InitializeSecurityContext failed: SEC_E_ILLEGAL_MESSAGE (0x80090326) - This error usually occurs when a fatal SSL/TLS alert is received (e.g. handshake failed). More detail may be available in the Windows System event log. 000 tcp=0.000851 tls=0.000000 ttfb=0.000000 total=0.275759
+DIRECT-RETRY https://57f9bc38.conveyor-dryrun.pages.dev/  #1 : curl: (35) schannel: next InitializeSecurityContext failed: SEC_E_ILLEGAL_MESSAGE (0x80090326) - This error usually occurs when a fatal SSL/TLS alert is received (e.g. handshake failed). More detail may be available in the Windows System event log. 000 ttfb=0.000000 total=0.654983
+DIRECT-RETRY https://57f9bc38.conveyor-dryrun.pages.dev/  #2 : curl: (35) schannel: next InitializeSecurityContext failed: SEC_E_ILLEGAL_MESSAGE (0x80090326) - This error usually occurs when a fatal SSL/TLS alert is received (e.g. handshake failed). More detail may be available in the Windows System event log. 000 ttfb=0.000000 total=0.447639
+
+=== 2026-12-01T10:16:40.5622345+08:00 preview recheck ===
+PREVIEW VIA PROXY: 200 ttfb=0.975803 total=0.978034
+PREVIEW DIRECT: 200 ttfb=3.487757 total=3.487830
+PRODUCTION DIRECT: 200 ttfb=0.949289 total=0.949362

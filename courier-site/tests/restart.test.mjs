@@ -22,8 +22,8 @@ const CALLER = "http://127.0.0.1:8084";
  * :param dataFile: The file the desk keeps its data in.
  * :return: A promise of the child process and its base URL.
  */
-async function startDesk(dataFile) {
-  const child = spawn(process.execPath, [SERVER, "--port", "0", "--data", dataFile], { stdio: ["ignore", "pipe", "pipe"] });
+async function startDesk(dataFile, extraArgs = [], env = process.env) {
+  const child = spawn(process.execPath, [SERVER, "--port", "0", "--data", dataFile, ...extraArgs], { stdio: ["ignore", "pipe", "pipe"], env });
   let seen = "";
   const base = await new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error(`The desk did not start. Output so far: ${seen}`)), 20000);
@@ -156,4 +156,35 @@ test("the demo job the desk seeds belongs to nobody", async () => {
   assert.match(demo.phone, /^555-01\d\d$/);
   assert.match(demo.address, /Demo Quay/);
   assert.equal(await seedDemoJob(store), null, "Seeding twice must not make a second demo job.");
+});
+
+// Recordings run two instances: the desk on one port, the model proxy on another, so cutting
+// the desk for the "unknown" branch does not also cut the model. --llm-only declares that
+// second instance. It must refuse desk work rather than quietly become a second desk.
+test("an --llm-only instance refuses every desk endpoint", { timeout: 60000 }, async () => {
+  const local = fileURLToPath(new URL("../.local/", import.meta.url));
+  await mkdir(local, { recursive: true });
+  const directory = await mkdtemp(join(local, "llmonly-"));
+  // No provider key for this child, so the proxy refuses locally and the test reaches no
+  // network even on a machine that has ZHIPU_API_KEY set.
+  const desk = await startDesk(join(directory, "desk.json"), ["--llm-only"], { ...process.env, ZHIPU_API_KEY: "" });
+  try {
+    for (const [method, path] of [["GET", "/api/health"], ["GET", "/api/jobs?limit=5"], ["POST", "/api/quote"]]) {
+      const answered = await call(desk.base, method, path, method === "POST" ? { dropZone: "north", parcelSize: "small", itemCount: 2 } : null);
+      assert.equal(answered.status, 404, `${method} ${path} should be refused on an LLM-only instance.`);
+      assert.match(answered.body.reason, /LLM proxy only/);
+    }
+    // The proxy route is still routed here: it answers on its own terms, not with the
+    // LLM-only refusal. This child has no provider key, so it refuses the call itself.
+    const proxied = await fetch(`${desk.base}/llm-proxy/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: "x", messages: [] }),
+    });
+    const proxiedBody = await proxied.json();
+    assert.ok(!/LLM proxy only/.test(JSON.stringify(proxiedBody)), "The proxy route must still be served.");
+  } finally {
+    await killDesk(desk.child);
+    await rm(directory, { recursive: true, force: true });
+  }
 });

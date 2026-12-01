@@ -1,0 +1,60 @@
+=== 2026-12-01T10:06:02.4287006+08:00 pages project create ===
+
+ ⛅️ wrangler 4.169.1
+────────────────────
+✨ Successfully created the 'conveyor-dryrun' project. It will be available at https://conveyor-dryrun.pages.dev/ once you create your first deployment.
+To deploy a folder of assets, run 'wrangler pages deploy [directory]'.
+
+=== 2026-12-01T10:06:02.4334878+08:00 pages deploy ===
+
+X [ERROR] Unknown arguments: commit-dirty-first, commitDirtyFirst
+
+
+wrangler pages deploy [directory]
+
+Deploy a directory of static assets as a Pages deployment
+
+POSITIONALS
+  directory  The directory of static files to upload  [string]
+
+GLOBAL FLAGS
+      --cwd             Run as if Wrangler was started in the specified directory instead of the current working directory  [string]
+      --env-file        Path to an .env file to load - can be specified multiple times - values from earlier files are overridden by values in later files  [array]
+  -h, --help            Show help  [boolean]
+      --install-skills  Install Cloudflare skills for detected AI coding agents before running the command  [boolean] [default: false]
+      --profile         Use a specific auth profile  [string]
+  -v, --version         Show version number  [boolean]
+
+OPTIONS
+      --project-name        The name of the project you want to deploy to  [string]
+      --branch              The name of the branch you want to deploy to  [string]
+      --commit-hash         The SHA to attach to this deployment  [string]
+      --commit-message      The commit message to attach to this deployment  [string]
+      --commit-dirty        Whether or not the workspace should be considered dirty for this deployment  [boolean]
+      --skip-caching        Skip asset caching which speeds up builds  [boolean]
+      --no-bundle           Whether to run bundling on `_worker.js` before deploying  [boolean]
+      --upload-source-maps  Whether to upload any server-side sourcemaps with this deployment  [boolean] [default: false]
+🪵  Logs were written to "C:\Users\lenovo\AppData\Roaming\xdg.config\.wrangler\logs\wrangler-2026-12-01_02-06-02_314.log"
+
+
+=== 2026-12-01T10:06:23.2792496+08:00 pages deploy (retry, --commit-dirty) ===
+
+ ⛅️ wrangler 4.169.1
+────────────────────
+warning: could not open directory 'Application Data/': Permission denied
+warning: could not open directory 'Cookies/': Permission denied
+warning: could not open directory 'Local Settings/': Permission denied
+warning: could not open directory 'My Documents/': Permission denied
+warning: could not open directory 'NetHood/': Permission denied
+warning: could not open directory 'PrintHood/': Permission denied
+warning: could not open directory 'Recent/': Permission denied
+warning: could not open directory 'SendTo/': Permission denied
+warning: could not open directory 'Templates/': Permission denied
+warning: could not open directory '「开始」菜单/': Permission denied
+Uploading... (0/1)
+Uploading... (1/1)
+✨ Success! Uploaded 1 files (1.01 sec)
+
+🌎 Deploying...
+✨ Deployment complete! Take a peek over at https://57f9bc38.conveyor-dryrun.pages.dev
+

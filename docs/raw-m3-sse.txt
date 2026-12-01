@@ -1,0 +1,17 @@
+=== 2026-12-01T10:14:00.5569162+08:00 GET /sse DIRECT (no proxy) ===
+curl: (28) Failed to connect to conveyor-probe.niu602.workers.dev port 443 after 21109 ms: Could not connect to server
+
+@@SSE ttfb=0.000000 total=21.109252 http=000
+=== 2026-12-01T10:14:48.5141000+08:00 GET /sse VIA PROXY 127.0.0.1:7897 ===
+data: {"choices":[{"delta":{"content":"tok0"}}],"i":0,"server_ms":1796091289421}
+
+data: {"choices":[{"delta":{"content":"tok1"}}],"i":1,"server_ms":1796091289721}
+
+data: {"choices":[{"delta":{"content":"tok2"}}],"i":2,"server_ms":1796091290021}
+
+data: {"choices":[{"delta":{"content":"tok3"}}],"i":3,"server_ms":1796091290321}
+
+data: {"choices":[{"delta":{"content":"tok4"}}],"i":4,"server_ms":1796091290621}
+
+
+@@SSE ttfb=0.443096 total=2.034710 http=200

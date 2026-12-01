@@ -24,6 +24,13 @@
 // /llm-proxy is a development-only LLM reverse proxy on this same port (see
 // llm-proxy.mjs). It is routed before the desk handler and shares nothing with it.
 // Set ZHIPU_API_KEY in the environment to let the proxy hold the provider key.
+//
+// --llm-only serves that proxy and nothing else: every desk endpoint answers 404. Recordings
+// use two instances on purpose — the desk on one port, the model proxy on another — so cutting
+// the desk to show the "unknown" branch does not also cut the model. This flag makes that
+// second instance a declared mode instead of an accident of which port was started:
+//   node courier-site/worker/local-server.mjs --port 8087 --llm-only --data D:/tmp/llm.json
+// Development only, like --drill. The Worker has neither.
 import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 import { handle } from "./index.js";
@@ -40,6 +47,7 @@ const dataIndex = args.indexOf("--data");
 const dataFile = dataIndex >= 0 ? args[dataIndex + 1] : fileURLToPath(new URL("../.local/desk.json", import.meta.url));
 const drillIndex = args.indexOf("--drill");
 const drill = drillIndex >= 0 ? args[drillIndex + 1] : "";
+const llmOnly = args.includes("--llm-only");
 let armed = drill === "drop-response" || drill === "reject-write" || drill === "fail-write";
 const store = await FileStore.open(dataFile);
 await seedDemoJob(store);
@@ -52,6 +60,13 @@ const server = createServer(async (req, res) => {
   // desk sees anything. It never reaches handle(), and the Worker has no such route.
   if (isLlmProxyPath(path)) {
     handleLlmProxy(req, res);
+    return;
+  }
+  if (llmOnly) {
+    // Declared LLM-only instance: it must not quietly act as a second desk, or a recording
+    // could write to the wrong store and the evidence would name the wrong port.
+    res.writeHead(404, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ ok: false, reason: "This instance runs the LLM proxy only. Start the desk on its own port." }));
     return;
   }
   // One shot: the mode is taken off the shelf for this request only.
@@ -97,6 +112,9 @@ const server = createServer(async (req, res) => {
 server.listen(port, "127.0.0.1", () => {
   console.log(`Courier desk (local, file-backed) on http://127.0.0.1:${server.address().port}`);
   console.log(`Data: ${dataFile}`);
+  if (llmOnly) {
+    console.log("Mode: --llm-only. Desk endpoints answer 404; only /llm-proxy is served.");
+  }
   if (drill) {
     console.log(`Drill armed: ${drill} (one shot, on the next POST /api/dispatch)`);
   }

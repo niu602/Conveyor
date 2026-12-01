@@ -1,0 +1,16 @@
+=== 2026-12-01T10:14:00.5569162+08:00 GET /health DIRECT (no proxy) ===
+curl: (28) Failed to connect to conveyor-probe.niu602.workers.dev port 443 after 21104 ms: Could not connect to server
+
+http=000 total=21.104443
+=== 2026-12-01T10:14:25.2727667+08:00 GET /health VIA PROXY 127.0.0.1:7897 ===
+{
+  "zhipu": {
+    "status": 401,
+    "ms": 621
+  },
+  "intern": {
+    "status": 400,
+    "ms": 1844
+  }
+}
+http=200 total=3.468081

@@ -1,0 +1,142 @@
+M3 step 0e - glm-5.3-flash hard gate RE-RUN, raw evidence - 2026-12-01
+Repo HEAD at run: ecd87af (after c8c0731, as required). Working tree clean at run start.
+
+Why this file exists
+--------------------
+Review F-06: docs/raw-m2-hardgate.txt showed the flash tier reaching only POST /api/quote.
+That proved "flash can get a cross-site quote", NOT "flash can complete a cross-site dispatch".
+This run closes that gap: POST /api/dispatch => 201, with a non-empty pizzaOrderRef, signed.
+
+=== ports measured before and after the run (not from memory) ===
+LISTEN 8084 : True   pizza   serve_site.mjs --open-as 127.0.0.1
+LISTEN 8085 : True   courier serve_site.mjs --open-as localhost
+LISTEN 8086 : True   desk    worker/local-server.mjs --port 8086
+LISTEN 8087 : True   LLM-only desk instance --port 8087 --data .local/desk-llm-only.json
+
+=== logs for this round, named per round (step 0f) ===
+courier-site/.local/desk-rec18-1201-2128.log   (desk intake + signing; gitignored)
+courier-site/.local/llm-rec18-1201-2128.log    (LLM-only proxy 8087; gitignored)
+LLM_PROXY_MIN_GAP_MS = 3000 for this run (8000 is the everyday setting).
+
+=== desk startup (key presence only, no values) ===
+Courier desk (local, file-backed) on http://127.0.0.1:8086
+Data: D:\Conveyor\courier-site\.local\desk.json
+Endpoints: POST /api/quote, POST /api/dispatch/check, POST /api/dispatch,
+           GET /api/dispatch/outcome?key=..., GET /api/jobs, GET /api/jobs/:id,
+           POST /api/jobs/:id/cancel, POST /api/jobs/:id/advance, GET /api/health
+Dev LLM proxy: POST /llm-proxy/chat/completions (server key present)
+Receipt signing: on, kid e9tenikxahzfu45m
+Public keys: GET /api/pubkey
+
+=== run conditions, stated plainly (do not read this as an unattended production run) ===
+1. Model: glm-5.3-flash, router http://127.0.0.1:8087/llm-proxy, key mode "env".
+   The dev proxy uses the SERVER key when the browser sends no Authorization - i.e. the
+   publisher-funded path. The runtime's own execution log labels this "key: local BYOK
+   (not shown)"; that label is the runtime's wording for the env key mode, not a visitor key.
+2. The pizza page clock was PINNED with the page's own test hook, App.fixedNow, because the
+   run happened at 21:29-21:52 local and the demo kitchen closes at 21:00. First attempt
+   without pinning was correctly refused by the model ("the kitchen is closed right now").
+   Pinned to 2026-12-01T18:30:00, then 18:45:00 to get a fresh order number (the order id is
+   derived from the page clock, so a pinned clock reuses the same id).
+   The desk kept the REAL clock throughout; quote expiry and job timestamps below are real.
+3. Visitor actions (consent Allow, the mandate dialog, opening the courier window, typing the
+   three details, Submit) were driven by Playwright, not by hand. They are the same clicks a
+   visitor makes; scripting them only removes human latency from the 90-second turn budget.
+4. Console stamped at run time:
+   "Conveyor evidence run rec19 | git HEAD ecd87af | model glm-5.3-flash via
+    127.0.0.1:8087/llm-proxy | pizza clock pinned to 2026-12-01T18:30:00 (kitchen hours)"
+
+=== THE WIRE LOG - browser requests to the desk, this session (recorder on the context) ===
+POST http://127.0.0.1:8086/api/quote          => 200
+POST http://127.0.0.1:8086/api/quote          => 200
+POST http://127.0.0.1:8086/api/quote          => 200
+POST http://127.0.0.1:8086/api/quote          => 200
+POST http://127.0.0.1:8086/api/dispatch/check => 200
+POST http://127.0.0.1:8086/api/dispatch       => 201      <-- the gate
+(plus repeated GET http://localhost:8085/bridge/action-bridge.html for the write window)
+
+=== the successful dispatch turn, timed (t0 = turn start) ===
+1424ms  open clicked
+3425ms  dispatch turn sent
+5579ms  page event http://localhost:8085/bridge/action-bridge.html
+5800ms  form ready
+5914ms  details typed
+5947ms  submitted
+26422ms job number in chat
+
+=== chat transcript, verbatim from #ns-msgs (final turn) ===
+"Book the courier delivery for my order DEMO-1796121900000: ask courier_dispatch for a small bag quote to North town, then authorize the fee and dispatch it.
+🔗 Contact Conveyor Courier on your behalf?
+localhost:8085 · est. ~208 tokens
+“Quote a courier delivery from Little Oven Pizza's kitchen to North town: parcel size small bag, 2 items (2 pizzas).”
+✓ Allowed
+🔗 Contact Conveyor Courier on your behalf?
+localhost:8085 · est. ~208 tokens
+“Dispatch DEMO-1796121900000, quote Q-20431274-d4f9-49fb-a7ae-13b5e8163649: North town, Small bag, 2 items, fee $4.50.”
+✓ Allowed
+...
+Yes, send the dispatch request again now.
+🔗 Contact Conveyor Courier on your behalf?
+localhost:8085 · est. ~208 tokens
+“Dispatch DEMO-1796121900000, quote Q-20431274-d4f9-49fb-a7ae-13b5e8163649: North town, Small bag, 2 items, fee $4.50.”
+✓ Allowed
+Conveyor Courier will open its own window, so you can check and finish this there.
+Opens on localhost:8085
+✓ Opened Conveyor Courier
+
+Your delivery is dispatched! ✅
+
+Job number: J-88e22f18-36ca-4784-912f-54199ec3d396
+Status: assigned
+Route: North town, small bag with your 2 items (2× Margherita)
+Fee: $4.50 — same terms as the fee you authorized
+
+One note from Conveyor Courier: the original quote reference had expired on their side, so they priced a fresh quote at identical terms ($4.50) and dispatched against that. Nothing changed on the fee you agreed to.
+
+They confirmed your name, phone and address in their own window during dispatch. You can track the run anytime with the job number above — or reach Conveyor Courier directly at 555-0170."
+
+=== the recorded job, verbatim from GET /api/jobs/J-88e22f18-... ===
+{"ok":true,"jobId":"J-88e22f18-36ca-4784-912f-54199ec3d396","status":"assigned","dropZone":"north","parcelSize":"small","itemCount":2,"itemSummary":"2 items","pizzaOrderRef":"DEMO-1796121900000","feeCents":450,"feeText":"$4.50","etaMinutes":18,"createdAt":"2026-12-01T13:51:56.503Z","updatedAt":"2026-12-01T13:51:56.503Z","kid":"e9tenikxahzfu45m","alg":"ECDSA-P256-SHA256","signature":"V5oY87dGSgWv-KSi-AQ5sZl9ofwiRvru98PKjJ6zWBDDvm2dQTw0ebPA-wkte0FDtu0NO2pyifVcTZGzSwjKLA","events":[{"jobId":"J-88e22f18-36ca-4784-912f-54199ec3d396","type":"assigned","at":"2026-12-01T13:51:56.503Z","detail":"north, 2 items"}]}
+
+pizzaOrderRef is NON-EMPTY ("DEMO-1796121900000") and itemSummary is NON-EMPTY ("2 items").
+This is the shape step 0c now requires; the old empty-ref row J-682520e5-... could no longer
+be created through the write window.
+
+=== a second job from the same session, also non-empty ref (earlier attempt) ===
+{"jobId":"J-d084a360-0a59-41dc-8b8e-c57c8211b678","status":"assigned","dropZone":"north","parcelSize":"small","itemCount":2,"itemSummary":"2 items","pizzaOrderRef":"DEMO-1796121000000","feeCents":450,"feeText":"$4.50","etaMinutes":18,"createdAt":"2026-12-01T13:38:23.285Z","kid":"e9tenikxahzfu45m","alg":"ECDSA-P256-SHA256"}
+That one landed too, but the recorder was not yet attached, so it has no wire line here.
+It is listed for completeness, not as the gate evidence.
+
+=== step 0b observed live, not just in unit tests ===
+The write window opened with all four detail fields EMPTY:
+  write-customerName "", write-phone "", write-address "", write-note ""
+The cross-site request text carried only "North town, Small bag, 2 items, fee $4.50" and the
+order number - no name, no phone, no address. The visitor's details were typed into the
+courier's own window. Before 0b the model had the whole order and could have carried them.
+
+=== upstream calls this round (llm-rec18-1201-2128.log) ===
+57 calls, 57 x 200, 0 upstream error, 947,936 request bytes.
+Tail of the proxy log around the successful dispatch:
+LLM proxy 2026-12-01T13:50:49.416Z: POST 16371B -> bigmodel (key: server)
+LLM proxy: <- 200 after 5343ms
+LLM proxy 2026-12-01T13:51:56.520Z: POST 17411B -> bigmodel (key: server)
+LLM proxy: <- 200 after 4217ms
+LLM proxy 2026-12-01T13:52:07.045Z: POST 19747B -> bigmodel (key: server)
+LLM proxy: <- 200 after 3987ms
+Bytes prove how many calls and how large, NOT tokens or money. Real spend is the Zhipu console.
+
+=== what did NOT work, recorded so the next run is cheaper ===
+- Several turns hit the runtime's 90-second single-turn deadline and ended with
+  "the courier's desk skipped the handover at the deadline". The mandate survived; a fresh
+  turn saying "send the dispatch request again" completed the leg in 26 seconds.
+- Clicking "Open Conveyor Courier" from page.evaluate() does NOT open the window: no user
+  activation, so the popup is blocked. A real Playwright click is required.
+- Filling the window from a polling loop was too slow (the runtime closes the window at the
+  deadline). Filling from the context's 'page' event, as soon as #write-customerName exists,
+  is fast enough.
+- With the clock pinned, a "new" order reuses the same order id, and the model then correctly
+  refuses to duplicate an existing booking. Move the pinned clock to get a fresh order.
+
+=== screenshot ===
+docs/m3-flash-hardgate.png - final chat with the job number, and the runtime execution log
+showing "LLM glm-5.3-flash via 127.0.0.1:8087".
