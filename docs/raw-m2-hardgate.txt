@@ -1,0 +1,276 @@
+M2 hard gate re-run after the partner cut - 2026-12-01 (raw)
+Repo HEAD at run: 71398fb. Pizza network serves ONE partner tool: http://localhost:8085/courier_dispatch
+
+=== ports measured before the run ===
+LISTEN 8084
+LISTEN 8085
+LISTEN 8086
+
+=== desk startup (key presence only, no values) ===
+Courier desk (local, file-backed) on http://127.0.0.1:8086
+Data: D:\Conveyor\courier-site\.local\desk.json
+Endpoints: POST /api/quote, POST /api/dispatch/check, POST /api/dispatch,
+           GET /api/dispatch/outcome?key=..., GET /api/jobs, GET /api/jobs/:id,
+           POST /api/jobs/:id/cancel, POST /api/jobs/:id/advance, GET /api/health
+Dev LLM proxy: POST /llm-proxy/chat/completions (server key present)
+Receipt signing: on, kid e9tenikxahzfu45m
+Public keys: GET /api/pubkey
+LLM proxy 2026-12-01T03:09:48.198Z: POST 13935B -> bigmodel (key: server)
+
+=== upstream LLM calls, whole session (dev proxy log) ===
+Dev LLM proxy: POST /llm-proxy/chat/completions (server key present)
+LLM proxy 2026-12-01T03:09:48.198Z: POST 13935B -> bigmodel (key: server)
+LLM proxy: <- 200 after 968ms
+LLM proxy 2026-12-01T03:09:57.729Z: POST 17374B -> bigmodel (key: server)
+LLM proxy: <- 200 after 593ms
+LLM proxy 2026-12-01T03:10:06.723Z: POST 18003B -> bigmodel (key: server)
+LLM proxy: <- 200 after 549ms
+LLM proxy 2026-12-01T03:10:15.368Z: POST 21366B -> bigmodel (key: server)
+LLM proxy: <- 200 after 601ms
+LLM proxy 2026-12-01T03:10:24.418Z: POST 21803B -> bigmodel (key: server)
+LLM proxy: <- 200 after 578ms
+LLM proxy 2026-12-01T03:10:40.218Z: POST 14233B -> bigmodel (key: server)
+LLM proxy: <- 200 after 503ms
+LLM proxy 2026-12-01T03:10:48.827Z: POST 17596B -> bigmodel (key: server)
+LLM proxy: <- 200 after 570ms
+LLM proxy 2026-12-01T03:11:27.321Z: POST 18591B -> bigmodel (key: server)
+LLM proxy: <- 200 after 542ms
+LLM proxy 2026-12-01T03:12:22.552Z: POST 19081B -> bigmodel (key: server)
+LLM proxy: <- 200 after 539ms
+LLM proxy 2026-12-01T03:14:45.264Z: POST 14773B -> bigmodel (key: server)
+LLM proxy: <- 200 after 509ms
+LLM proxy 2026-12-01T03:14:54.008Z: POST 11403B -> bigmodel (key: server)
+LLM proxy: <- 200 after 752ms
+LLM proxy 2026-12-01T03:15:03.227Z: POST 12429B -> bigmodel (key: server)
+LLM proxy: <- 200 after 451ms
+LLM proxy 2026-12-01T03:15:13.882Z: POST 15854B -> bigmodel (key: server)
+LLM proxy: <- 200 after 523ms
+LLM proxy 2026-12-01T03:16:12.154Z: POST 15472B -> bigmodel (key: server)
+LLM proxy: <- 200 after 580ms
+LLM proxy 2026-12-01T03:16:22.063Z: POST 16200B -> bigmodel (key: server)
+LLM proxy: <- 200 after 504ms
+LLM proxy 2026-12-01T03:16:30.872Z: POST 19922B -> bigmodel (key: server)
+LLM proxy: <- 200 after 579ms
+LLM proxy 2026-12-01T03:17:38.447Z: POST 21294B -> bigmodel (key: server)
+LLM proxy: <- 200 after 514ms
+LLM proxy 2026-12-01T03:17:47.750Z: POST 21809B -> bigmodel (key: server)
+LLM proxy: <- 200 after 18187ms
+LLM proxy 2026-12-01T03:18:23.741Z: POST 16228B -> bigmodel (key: server)
+LLM proxy: <- 200 after 628ms
+LLM proxy 2026-12-01T03:19:30.106Z: POST 13898B -> bigmodel (key: server)
+LLM proxy: <- 200 after 651ms
+LLM proxy 2026-12-01T03:19:39.138Z: POST 18135B -> bigmodel (key: server)
+LLM proxy: <- 200 after 679ms
+LLM proxy 2026-12-01T03:19:48.886Z: POST 18809B -> bigmodel (key: server)
+LLM proxy: <- 200 after 464ms
+LLM proxy 2026-12-01T03:19:57.849Z: POST 19520B -> bigmodel (key: server)
+LLM proxy: <- 200 after 563ms
+LLM proxy 2026-12-01T03:20:42.380Z: POST 20515B -> bigmodel (key: server)
+LLM proxy: <- 200 after 814ms
+LLM proxy 2026-12-01T03:20:52.740Z: POST 14687B -> bigmodel (key: server)
+LLM proxy: <- 200 after 521ms
+LLM proxy 2026-12-01T03:22:04.731Z: POST 11400B -> bigmodel (key: server)
+LLM proxy: <- 200 after 727ms
+LLM proxy 2026-12-01T03:22:14.346Z: POST 12422B -> bigmodel (key: server)
+LLM proxy: <- 200 after 878ms
+LLM proxy 2026-12-01T03:22:24.619Z: POST 15667B -> bigmodel (key: server)
+LLM proxy: <- 200 after 514ms
+LLM proxy 2026-12-01T03:22:39.787Z: POST 15223B -> bigmodel (key: server)
+LLM proxy: <- 200 after 510ms
+LLM proxy 2026-12-01T03:22:49.419Z: POST 15877B -> bigmodel (key: server)
+LLM proxy: <- 200 after 554ms
+LLM proxy 2026-12-01T03:22:58.098Z: POST 19490B -> bigmodel (key: server)
+LLM proxy: <- 200 after 648ms
+LLM proxy 2026-12-01T03:23:07.671Z: POST 20615B -> bigmodel (key: server)
+LLM proxy: <- 200 after 506ms
+LLM proxy 2026-12-01T03:23:17.057Z: POST 11468B -> bigmodel (key: server)
+LLM proxy: <- 200 after 431ms
+LLM proxy 2026-12-01T03:23:27.305Z: POST 13677B -> bigmodel (key: server)
+LLM proxy: <- 200 after 758ms
+LLM proxy 2026-12-01T03:23:36.349Z: POST 14228B -> bigmodel (key: server)
+LLM proxy: <- 200 after 699ms
+LLM proxy 2026-12-01T03:23:46.554Z: POST 21668B -> bigmodel (key: server)
+LLM proxy: <- 200 after 482ms
+LLM proxy 2026-12-01T03:24:21.499Z: POST 16267B -> bigmodel (key: server)
+LLM proxy: <- 200 after 526ms
+LLM proxy 2026-12-01T03:24:31.059Z: POST 16921B -> bigmodel (key: server)
+LLM proxy: <- 200 after 482ms
+LLM proxy 2026-12-01T03:24:39.643Z: POST 20973B -> bigmodel (key: server)
+LLM proxy: <- 200 after 642ms
+LLM proxy 2026-12-01T03:24:49.055Z: POST 11468B -> bigmodel (key: server)
+LLM proxy: <- 200 after 479ms
+LLM proxy 2026-12-01T03:24:57.813Z: POST 13626B -> bigmodel (key: server)
+LLM proxy: <- 200 after 815ms
+LLM proxy 2026-12-01T03:25:06.934Z: POST 14561B -> bigmodel (key: server)
+LLM proxy: <- 200 after 747ms
+LLM proxy 2026-12-01T03:25:45.041Z: POST 15532B -> bigmodel (key: server)
+LLM proxy: <- 200 after 591ms
+LLM proxy 2026-12-01T03:25:55.691Z: POST 22073B -> bigmodel (key: server)
+LLM proxy: <- 200 after 644ms
+LLM proxy 2026-12-01T03:26:38.221Z: POST 13892B -> bigmodel (key: server)
+LLM proxy: <- 200 after 4650ms
+LLM proxy 2026-12-01T03:27:40.243Z: POST 11525B -> bigmodel (key: server)
+LLM proxy: <- 200 after 1313ms
+LLM proxy 2026-12-01T03:27:54.183Z: POST 13566B -> bigmodel (key: server)
+LLM proxy: <- 200 after 4522ms
+LLM proxy 2026-12-01T03:28:07.679Z: POST 14501B -> bigmodel (key: server)
+LLM proxy: <- 200 after 4232ms
+LLM proxy 2026-12-01T03:28:23.606Z: POST 15066B -> bigmodel (key: server)
+LLM proxy: <- 200 after 4149ms
+
+=== glm-5.3-flash cross-site chat transcript (verbatim from #ns-msgs) ===
+"I can tell you about our pizzas, allergens, address and opening hours, fill your cart and place a demo order for you. I can also ask Conveyor Courier what a delivery costs and hand it to their desk once you agree to the fee. For rooms or boat trips I can only point you at the neighbors on this page.\nAsk the courier what it costs to run a small bag of 2 items to North town, and how long it takes.\n🔗 Contact Conveyor Courier on your behalf?\nlocalhost:8085 · est. ~236 tokens\n“Quote a delivery for Little Oven Pizza: parcel size small bag, 2 items, drop-off zone North town. What is the fee in cents, the quote refere”\n✓ Allowed\n\nThe courier quoted for a small bag with 2 items to North town:\n\nDetail\tValue\nFee\t$4.50 (450 cents)\nTrip time\t18 minutes\nQuote reference\tQ-959a42f9-248f-4cdc-a730-d54eb4f5ee9d\nQuote valid\t15 minutes\n\nIf you'd like to go ahead with that fee, just say so — it would be bound to your placed order before dispatch (a delivery fee, separate from the pizza price)."
+
+=== browser requests to the partner origin and the desk, flash run ===
+10. [GET] http://127.0.0.1:8086/api/pubkey => [200] OK
+20. [GET] http://127.0.0.1:8086/api/jobs?limit=20 => [200] OK
+60. [GET] http://localhost:8085/agent-manifest.json => [200] OK
+61. [GET] http://localhost:8085/courier_dispatch.network.json => [200] OK
+62. [GET] http://localhost:8085/links.json => [200] OK
+63. [GET] http://localhost:8085/bridge/action-bridge.html => [200] OK
+64. [GET] http://localhost:8085/runtime/action-bridge.js => [200] OK
+65. [GET] http://localhost:8085/runtime/action-transport.js => [200] OK
+66. [GET] http://localhost:8085/runtime/actions.js => [200] OK
+67. [GET] http://localhost:8085/runtime/form-actions.js => [200] OK
+68. [GET] http://localhost:8085/runtime/discovered-actions.js => [200] OK
+69. [GET] http://localhost:8085/runtime/web-crypto.js => [200] OK
+70. [GET] http://localhost:8085/runtime/trusted-types.js => [200] OK
+71. [GET] http://localhost:8085/bridge/agent-manifest.json => [200] OK
+72. [GET] http://localhost:8085/bridge/bridge-actions.js => [200] OK
+73. [GET] http://localhost:8085/courier-data.js => [200] OK
+74. [GET] http://localhost:8085/desk-client.js => [200] OK
+75. [GET] http://localhost:8085/bridge/dispatch-window.js => [200] OK
+77. [GET] http://localhost:8085/bridge/action-bridge.html => [200] OK
+78. [GET] http://localhost:8085/runtime/action-bridge.js => [200] OK
+79. [GET] http://localhost:8085/runtime/action-transport.js => [200] OK
+80. [GET] http://localhost:8085/runtime/actions.js => [200] OK
+81. [GET] http://localhost:8085/runtime/form-actions.js => [200] OK
+82. [GET] http://localhost:8085/runtime/discovered-actions.js => [200] OK
+83. [GET] http://localhost:8085/runtime/web-crypto.js => [200] OK
+84. [GET] http://localhost:8085/runtime/trusted-types.js => [200] OK
+85. [GET] http://localhost:8085/bridge/agent-manifest.json => [200] OK
+86. [GET] http://localhost:8085/bridge/bridge-actions.js => [200] OK
+87. [GET] http://localhost:8085/courier-data.js => [200] OK
+88. [GET] http://localhost:8085/desk-client.js => [200] OK
+89. [GET] http://localhost:8085/bridge/dispatch-window.js => [200] OK
+90. [POST] http://127.0.0.1:8086/api/quote => [200] OK
+110. [GET] http://localhost:8085/bridge/action-bridge.html => [200] OK
+111. [GET] http://localhost:8085/runtime/action-bridge.js => [200] OK
+112. [GET] http://localhost:8085/runtime/action-transport.js => [200] OK
+113. [GET] http://localhost:8085/runtime/actions.js => [200] OK
+114. [GET] http://localhost:8085/runtime/form-actions.js => [200] OK
+115. [GET] http://localhost:8085/runtime/discovered-actions.js => [200] OK
+116. [GET] http://localhost:8085/runtime/web-crypto.js => [200] OK
+117. [GET] http://localhost:8085/runtime/trusted-types.js => [200] OK
+118. [GET] http://localhost:8085/bridge/agent-manifest.json => [200] OK
+119. [GET] http://localhost:8085/bridge/bridge-actions.js => [200] OK
+120. [GET] http://localhost:8085/courier-data.js => [200] OK
+121. [GET] http://localhost:8085/desk-client.js => [200] OK
+122. [GET] http://localhost:8085/bridge/dispatch-window.js => [200] OK
+123. [POST] http://127.0.0.1:8086/api/quote => [200] OK
+132. [GET] http://localhost:8085/bridge/action-bridge.html => [200] OK
+133. [GET] http://localhost:8085/runtime/action-bridge.js => [200] OK
+134. [GET] http://localhost:8085/runtime/action-transport.js => [200] OK
+135. [GET] http://localhost:8085/runtime/actions.js => [200] OK
+136. [GET] http://localhost:8085/runtime/form-actions.js => [200] OK
+137. [GET] http://localhost:8085/runtime/discovered-actions.js => [200] OK
+138. [GET] http://localhost:8085/runtime/web-crypto.js => [200] OK
+139. [GET] http://localhost:8085/runtime/trusted-types.js => [200] OK
+140. [GET] http://localhost:8085/bridge/agent-manifest.json => [200] OK
+141. [GET] http://localhost:8085/bridge/bridge-actions.js => [200] OK
+142. [GET] http://localhost:8085/courier-data.js => [200] OK
+143. [GET] http://localhost:8085/desk-client.js => [200] OK
+144. [GET] http://localhost:8085/bridge/dispatch-window.js => [200] OK
+145. [GET] http://localhost:8085/index.html => [200] OK
+147. [GET] http://localhost:8085/bridge/action-bridge.html => [200] OK
+148. [GET] http://localhost:8085/runtime/action-bridge.js => [200] OK
+149. [GET] http://localhost:8085/runtime/action-transport.js => [200] OK
+150. [GET] http://localhost:8085/runtime/actions.js => [200] OK
+151. [GET] http://localhost:8085/runtime/form-actions.js => [200] OK
+152. [GET] http://localhost:8085/runtime/discovered-actions.js => [200] OK
+153. [GET] http://localhost:8085/runtime/trusted-types.js => [200] OK
+154. [GET] http://localhost:8085/runtime/web-crypto.js => [200] OK
+155. [GET] http://localhost:8085/bridge/agent-manifest.json => [200] OK
+156. [GET] http://localhost:8085/bridge/bridge-actions.js => [200] OK
+157. [GET] http://localhost:8085/courier-data.js => [200] OK
+158. [GET] http://localhost:8085/desk-client.js => [200] OK
+159. [GET] http://localhost:8085/bridge/dispatch-window.js => [200] OK
+160. [GET] http://127.0.0.1:8086/api/jobs/DEMO-1796095242366 => [404] Not Found
+168. [GET] http://localhost:8085/bridge/action-bridge.html => [200] OK
+169. [GET] http://localhost:8085/runtime/action-bridge.js => [200] OK
+170. [GET] http://localhost:8085/runtime/action-transport.js => [200] OK
+171. [GET] http://localhost:8085/runtime/actions.js => [200] OK
+172. [GET] http://localhost:8085/runtime/form-actions.js => [200] OK
+173. [GET] http://localhost:8085/runtime/discovered-actions.js => [200] OK
+174. [GET] http://localhost:8085/runtime/web-crypto.js => [200] OK
+175. [GET] http://localhost:8085/runtime/trusted-types.js => [200] OK
+176. [GET] http://localhost:8085/bridge/agent-manifest.json => [200] OK
+177. [GET] http://localhost:8085/bridge/bridge-actions.js => [200] OK
+178. [GET] http://localhost:8085/courier-data.js => [200] OK
+179. [GET] http://localhost:8085/desk-client.js => [200] OK
+180. [GET] http://localhost:8085/bridge/dispatch-window.js => [200] OK
+181. [GET] http://localhost:8085/index.html => [200] OK
+183. [GET] http://localhost:8085/bridge/action-bridge.html => [200] OK
+184. [GET] http://localhost:8085/runtime/action-bridge.js => [200] OK
+185. [GET] http://localhost:8085/runtime/action-transport.js => [200] OK
+186. [GET] http://localhost:8085/runtime/actions.js => [200] OK
+187. [GET] http://localhost:8085/runtime/form-actions.js => [200] OK
+188. [GET] http://localhost:8085/runtime/discovered-actions.js => [200] OK
+189. [GET] http://localhost:8085/runtime/web-crypto.js => [200] OK
+190. [GET] http://localhost:8085/runtime/trusted-types.js => [200] OK
+191. [GET] http://localhost:8085/bridge/agent-manifest.json => [200] OK
+192. [GET] http://localhost:8085/bridge/bridge-actions.js => [200] OK
+193. [GET] http://localhost:8085/courier-data.js => [200] OK
+194. [GET] http://localhost:8085/desk-client.js => [200] OK
+195. [GET] http://localhost:8085/bridge/dispatch-window.js => [200] OK
+196. [POST] http://127.0.0.1:8086/api/quote => [200] OK
+219. [GET] http://127.0.0.1:8086/api/pubkey => [200] OK
+238. [GET] http://127.0.0.1:8086/api/jobs?limit=20 => [200] OK
+249. [GET] http://localhost:8085/agent-manifest.json => [200] OK
+250. [GET] http://localhost:8085/courier_dispatch.network.json => [200] OK
+251. [GET] http://localhost:8085/links.json => [200] OK
+252. [GET] http://localhost:8085/bridge/action-bridge.html => [200] OK
+253. [GET] http://localhost:8085/runtime/action-bridge.js => [200] OK
+254. [GET] http://localhost:8085/runtime/action-transport.js => [200] OK
+255. [GET] http://localhost:8085/runtime/actions.js => [200] OK
+256. [GET] http://localhost:8085/runtime/form-actions.js => [200] OK
+257. [GET] http://localhost:8085/runtime/discovered-actions.js => [200] OK
+258. [GET] http://localhost:8085/runtime/trusted-types.js => [200] OK
+259. [GET] http://localhost:8085/runtime/web-crypto.js => [200] OK
+260. [GET] http://localhost:8085/bridge/agent-manifest.json => [200] OK
+261. [GET] http://localhost:8085/bridge/bridge-actions.js => [200] OK
+262. [GET] http://localhost:8085/courier-data.js => [200] OK
+263. [GET] http://localhost:8085/desk-client.js => [200] OK
+264. [GET] http://localhost:8085/bridge/dispatch-window.js => [200] OK
+266. [GET] http://localhost:8085/bridge/action-bridge.html => [200] OK
+267. [GET] http://localhost:8085/runtime/action-bridge.js => [200] OK
+268. [GET] http://localhost:8085/runtime/action-transport.js => [200] OK
+269. [GET] http://localhost:8085/runtime/actions.js => [200] OK
+270. [GET] http://localhost:8085/runtime/form-actions.js => [200] OK
+271. [GET] http://localhost:8085/runtime/discovered-actions.js => [200] OK
+272. [GET] http://localhost:8085/runtime/trusted-types.js => [200] OK
+273. [GET] http://localhost:8085/runtime/web-crypto.js => [200] OK
+274. [GET] http://localhost:8085/bridge/agent-manifest.json => [200] OK
+275. [GET] http://localhost:8085/bridge/bridge-actions.js => [200] OK
+276. [GET] http://localhost:8085/courier-data.js => [200] OK
+277. [GET] http://localhost:8085/desk-client.js => [200] OK
+278. [GET] http://localhost:8085/bridge/dispatch-window.js => [200] OK
+279. [GET] http://localhost:8085/index.html => [200] OK
+281. [GET] http://localhost:8085/bridge/action-bridge.html => [200] OK
+282. [GET] http://localhost:8085/runtime/action-bridge.js => [200] OK
+283. [GET] http://localhost:8085/runtime/action-transport.js => [200] OK
+284. [GET] http://localhost:8085/runtime/actions.js => [200] OK
+285. [GET] http://localhost:8085/runtime/form-actions.js => [200] OK
+286. [GET] http://localhost:8085/runtime/discovered-actions.js => [200] OK
+287. [GET] http://localhost:8085/runtime/web-crypto.js => [200] OK
+288. [GET] http://localhost:8085/runtime/trusted-types.js => [200] OK
+289. [GET] http://localhost:8085/bridge/agent-manifest.json => [200] OK
+290. [GET] http://localhost:8085/bridge/bridge-actions.js => [200] OK
+291. [GET] http://localhost:8085/courier-data.js => [200] OK
+292. [GET] http://localhost:8085/desk-client.js => [200] OK
+293. [GET] http://localhost:8085/bridge/dispatch-window.js => [200] OK
+294. [POST] http://127.0.0.1:8086/api/quote => [200] OK
+
+=== desk jobs after the glm-4-plus full dispatch ===
+{"ok":true,"jobs":[{"jobId":"J-682520e5-9a14-489c-90b2-db7f52a8f7cc","status":"assigned","dropZone":"north","parcelSize":"small","itemCount":2,"itemSummary":"","pizzaOrderRef":"","feeCents":450,"feeText":"$4.50","etaMinutes":18,"createdAt":"2026-12-01T03:25:44.963Z","updatedAt":"2026-12-01T03:25:44.963Z","kid":"e9tenikxahzfu45m","alg":"ECDSA-P256-SHA256","signature":"EMA50RNcZAzaHllDznzrFcaS_MLPXdHiALMl2bDtrA_-y0tLLi7Wwxmhiv1h39xHNOOLQ-2jbM_abVLjCZrJ_w"},{"jobId":"J-aa26b9b5-12bc-4fab-b0b7-e811d4a58846","status":"assigned","dropZone":"north","parcelSize":"small","itemCount":2,"itemSummary":"2x Margherita","pizzaOrderRef":"LO-SIGN-1795869504169","feeCents":450,"feeText":"$4.50","etaMinutes":18,"createdAt":"2026-11-28T12:38:24.173Z","updatedAt":"2026-11-28T12:38:24.173Z","kid":"e9tenikxahzfu45m","alg":"ECDSA-P256-SHA256","signature":"PwII28Q-WdPqX0lzMdzLudH6QAmwXwpfzKRhKtSU7JE4app4Xxa0yAAdpErebEakJdTdNWYHZ6m7_NwuqHAexw"},{"jobId":"J-bcc1decd-027c-499b-b160-5250b98ba5ef","status":"assigned","dropZone":"north","parcelSize":"small","itemCount":2,"itemSummary":"2x Margherita","pizzaOrderRef":"LO-SIGN-1795869493288","feeCents":450,"feeText":"$4.50","etaMinutes":18,"createdAt":"2026-11-28T12:38:13.292Z","updatedAt":"2026-11-28T12:38:13.292Z","kid":"e9tenikxahzfu45m","alg":"ECDSA-P256-SHA256","signature":"4qxV5w2AK-QfbT278ADAeNGGWii2owIQhfUC-2P7jtTB-QvGB-Vy57bXWMVYOsphWUohtk983ACzrADvPGhWXg"},{"jobId":"J-e4493ae7-6406-4b5f-bc17-b003aed2ff3f","status":"assigned","dropZone":"north","parcelSize":"small","itemCount":2,"itemSummary":"2 items (small bag)","pizzaOrderRef":"DEMO-1795834058207","feeCents":450,"feeText":"$4.50","etaMinutes":18,"createdAt":"2026-11-28T02:49:54.958Z","updatedAt":"2026-11-28T02:49:54.958Z"},{"jobId":"J-64babb88-bb7e-493c-a70f-114e7c53e104","status":"assigned","dropZone":"north","parcelSize":"small","itemCount":2,"itemSummary":"2 items","pizzaOrderRef":"DEMO-1795833808034","feeCents":450,"feeText":"$4.50","etaMinutes":18,"createdAt":"2026-11-28T02:44:58.950Z","updatedAt":"2026-11-28T02:44:58.950Z"},{"jobId":"J-fca4dbd6-b3c8-41ae-9c24-970ef6a026e4","status":"assigned","dropZone":"north","parcelSize":"small","itemCount":2,"itemSummary":"2 items","pizzaOrderRef":"DEMO-1795792674045","feeCents":450,"feeText":"$4.50","etaMinutes":18,"createdAt":"2026-11-27T15:24:13.796Z","updatedAt":"2026-11-27T15:24:13.796Z"},{"jobId":"J-DEMO-1","status":"assigned","dropZone":"harbor","parcelSize":"small","itemCount":2,"itemSummary":"2x Margherita","pizzaOrderRef":"DEMO-ORDER","feeCents":300,"feeText":"$3.00","etaMinutes":14,"createdAt":"2026-11-20T14:00:00.000Z","updatedAt":"2026-11-20T14:00:00.000Z"}]}
+
