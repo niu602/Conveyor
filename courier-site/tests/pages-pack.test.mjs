@@ -82,6 +82,12 @@ test("the generated Pages entry sends /api/* to the desk and the rest to the ass
     assert.equal(pubkey.status, 200);
     assert.equal(pubkey.headers.get("Access-Control-Allow-Origin"), "*", "The public key stays readable from any origin.");
 
+    // The gateway shares this deployment on its own prefix. It must reach the worker, not
+    // the asset server: falling through to assets answers 405 with an HTML page.
+    const gateway = await entry.fetch(new Request("https://example.pages.dev/llm-gateway/models"), env, ctx);
+    assert.equal(gateway.status, 200, "the gateway prefix fell through to the static bundle");
+    assert.ok((await gateway.json()).data.length > 0);
+
     // Everything else falls through to the static bundle.
     for (const path of ["/", "/index.html", "/styles.css", "/agent-manifest.json", "/bridge/action-bridge.html"]) {
       const answered = await entry.fetch(new Request(`https://example.pages.dev${path}`), env, ctx);
@@ -102,7 +108,7 @@ test("the packed desk modules are byte-for-byte the ones the tests cover", { tim
       const b = await readFile(join(p.courier.to, "_worker.js", file), "utf8");
       assert.equal(a, b, `${file} drifted in the bundle`);
     }
-    for (const file of ["index.js", "d1-store.js", "receipt-signer.mjs"]) {
+    for (const file of ["index.js", "d1-store.js", "receipt-signer.mjs", "llm-gateway.mjs"]) {
       const a = await readFile(join(site, "worker", file), "utf8");
       const b = await readFile(join(p.courier.to, "_worker.js", "worker", file), "utf8");
       assert.equal(a, b, `worker/${file} drifted in the bundle`);
