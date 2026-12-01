@@ -739,6 +739,22 @@ class AgentifiedSiteTest {
   }
 
   /**
+   * The partner rules name every visitor detail the model must keep out of a request,
+   * including the street address. A live run on 2026-12-01 put the delivery address on a
+   * consent card, which the earlier wording did not forbid: it listed names, emails,
+   * phone numbers and booking codes only.
+   */
+  static async testPartnerRulesForbidVisitorDetails() {
+    const loaded = await AgentifiedSiteTest.load();
+    const spec = loaded.network.getAgentSpec(loaded.network.findFrontMan());
+    for (const word of ["name", "email", "phone number", "street address", "booking code"]) {
+      assert.ok(spec.instructions.includes(word), `The partner rules do not forbid sending the visitor's ${word}.`);
+    }
+    assert.ok(spec.instructions.includes("never say where they live"), "The partner rules do not rule out describing the visitor's address in other words.");
+    assert.ok(spec.instructions.includes("only the drop zone, the parcel size and the item count"), "The partner rules do not say what a delivery request may carry instead.");
+  }
+
+  /**
    * The front agent can call the read tool and gets a succeeded receipt back, and one
    * model call stays within the budget.
    *
@@ -2353,6 +2369,7 @@ test("the shared order keeps the visitor's name and address in the window", Agen
 test("the shared state read matches the page's, without the cart and the order", AgentifiedSiteTest.testSharedStateMatchesThePage);
 test("agentTools are local-only page actions or shared bridge actions, with no TODO left", AgentifiedSiteTest.testActionsMatchManifest);
 test("the front agent is offered the courier network only, and the cut partners stay cut", AgentifiedSiteTest.testPartnersAreOffered);
+test("the partner rules forbid every visitor detail, the street address included", AgentifiedSiteTest.testPartnerRulesForbidVisitorDetails);
 test("front agent reads page state through a website tool", AgentifiedSiteTest.testReadActionRunsAsTool);
 // This one checks that no order exists yet, so it runs before any order.
 test("the read action gives today, the menu, the page facts and the cart", AgentifiedSiteTest.testReadStateContent);
