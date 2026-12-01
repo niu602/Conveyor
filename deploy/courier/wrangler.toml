@@ -1,0 +1,36 @@
+# The courier Pages project, as deployed.
+#
+# Pages Functions do not read worker/wrangler.toml — that one is for `wrangler dev` on the
+# local desk. This file is the deployment's own configuration: it binds D1 and sets the
+# non-secret variables, so a deploy from a clean checkout reproduces the same wiring.
+#
+#   node tools/pack-pages.mjs --check
+#   npx wrangler@4 pages deploy --config deploy/courier/wrangler.toml
+#
+# Secrets are NOT here and never go in this repository. They are set once, by hand, in the
+# project's Variables and Secrets: UPSTREAM_API_KEY (the model provider's key) and
+# RECEIPT_PRIVATE_KEY (the desk's receipt signing key). A deploy leaves them untouched.
+#
+# Changing model provider is a change to the two UPSTREAM_ variables below plus the secret,
+# not a change to any manifest: the published base_url stays /llm-gateway.
+
+name = "conveyor-courier"
+pages_build_output_dir = "../../.local/pages/courier-site"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "conveyor-courier"
+database_id = "5113744e-213b-49fd-8658-a8091cdf0367"
+
+[vars]
+UPSTREAM_BASE_URL = "https://open.bigmodel.cn/api/paas/v4"
+UPSTREAM_MODEL = "glm-5.3-flash"
+# Output tokens the gateway sets because the runtime sends none. Large enough that a
+# tool call's arguments are not cut off mid-JSON.
+UPSTREAM_MAX_TOKENS = "4096"
+# Guardrails. These are the everyday caps; they are raised for the judging window and the
+# change is recorded in docs/usage-log.md.
+GATEWAY_PER_MINUTE = "40"
+GATEWAY_DAILY_VISITOR = "400"
+GATEWAY_DAILY_TOTAL = "4000"
