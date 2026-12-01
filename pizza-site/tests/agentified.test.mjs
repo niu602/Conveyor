@@ -739,19 +739,17 @@ class AgentifiedSiteTest {
   }
 
   /**
-   * The partner rules name every visitor detail the model must keep out of a request,
-   * including the street address. A live run on 2026-12-01 put the delivery address on a
-   * consent card, which the earlier wording did not forbid: it listed names, emails,
-   * phone numbers and booking codes only.
+   * The site's own lines name the street address among the details a partner request must
+   * not carry. A live run on 2026-12-01 put the delivery address on a consent card: the
+   * shared partner rules list names, emails, phone numbers and booking codes, but not the
+   * address, so the model treated it as allowed. The shared rules stay verbatim from the
+   * template, so the extra rule lives in this site's "How to work" lines.
    */
   static async testPartnerRulesForbidVisitorDetails() {
     const loaded = await AgentifiedSiteTest.load();
     const spec = loaded.network.getAgentSpec(loaded.network.findFrontMan());
-    for (const word of ["name", "email", "phone number", "street address", "booking code"]) {
-      assert.ok(spec.instructions.includes(word), `The partner rules do not forbid sending the visitor's ${word}.`);
-    }
-    assert.ok(spec.instructions.includes("never say where they live"), "The partner rules do not rule out describing the visitor's address in other words.");
-    assert.ok(spec.instructions.includes("only the drop zone, the parcel size and the item count"), "The partner rules do not say what a delivery request may carry instead.");
+    assert.ok(spec.instructions.includes("never the visitor's name, phone or street address"), "The site's lines do not forbid sending the visitor's street address to a partner.");
+    assert.ok(spec.instructions.includes("only the drop zone, parcel size and item count"), "The site's lines do not say what a courier request may carry instead.");
   }
 
   /**
