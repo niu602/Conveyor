@@ -165,8 +165,20 @@ quoteId / orderRef / dropZone / parcelSize / itemCount / feeCents（见 `docs/ra
 **线上已证**：over-budget 的 90 秒 peer 预算拒绝已在线上真实发生并被记录——2026-12-04 HEAD `7cc1a3d` 轮
 派单被拒 "the network was already consulted for this query"（`docs/raw-m3-dispatch-live.txt` 同日轮次），
 最终版脚本以等待 95 秒窗口过期规避（HEAD `7503f2e` 轮成功）。
-**缺口**：invalid network 与 composition cycle **仍无专门线上证据**，需在线上各造一次并截图。
-**状态**：over-budget / denied origin 已证；invalid network 与 composition cycle 两项待补。
+**缺口**：~~invalid network 与 composition cycle 仍无专门线上证据~~ —— **已于 2026-12-04 补齐线上证据**
+（HEAD `6ca4796`，见 `docs/m3-badcase-evidence.md`）：
+invalid network 两项均触发——(a1) 不存在网络引用被 fail-closed 拒绝
+（"No published network named 'no_such_network' … refusing to run a different network"，线上跑腿站，零夹具）；
+(a2) 损坏网络（本地坏夹具、线上 runtime 真实校验）被拒
+（"Network 'broken_net' … failed validation: Network must have a 'tools' array.; No front-man agent found."）；
+composition cycle 构造两站互指成环的 chain，环守卫在任何抓取之前触发
+（`COMPOSITION_CYCLE`："composition cycle detected: …pizza::little_oven_pizza -> …courier::courier_dispatch -> …courier::courier_dispatch"，无无限递归）。
+拒绝后页面完好（聊天容器、动作目录、状态栏均在）；D1 网关计数前后一致（538/16），**无模型调用**。
+证据：`docs/raw-m3-badcase-live.txt`、`docs/m3-badcase-invalid-network.png`、
+`docs/m3-badcase-composition-cycle.png`、`docs/m3-badcase-page-usable.png`，
+可复跑脚本 `tools/m3-badcase-probe.mjs`。
+**状态**：**四种坏情况全部有线上证据**——invalid network / composition cycle（本轮新证）、
+over-budget（线上真实拒绝记录 + 规避验证）、denied origin（自动化用例 + bridge 403）。
 
 ---
 

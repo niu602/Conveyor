@@ -1,0 +1,43 @@
+# M3 bad-case live evidence run
+# HEAD: 6ca4796
+# Runtime: live conveyor-pizza.pages.dev, driven via window.__nsweb.engine
+# Fixture: https://127.0.0.1:55637 (local, self-signed, CORS-open; broken hocon: no tools array, no front-man)
+[2026-12-04T12:26:24.386Z] broken-network fixture listening on https://127.0.0.1:55637 (self-signed, CORS-open)
+[2026-12-04T12:26:24.910Z] opening live pizza site https://conveyor-pizza.pages.dev/ (HEAD 6ca4796)
+[2026-12-04T12:26:26.302Z] runtime booted; window.__nsweb.engine available
+[2026-12-04T12:26:26.302Z] probe (a1): resolve a network name that does not exist at the live courier origin
+[2026-12-04T12:26:26.439Z] (a1) result: {"fired":true,"code":null,"message":"No published network named 'no_such_network' at conveyor-courier.pages.dev; refusing to run a different network."}
+[2026-12-04T12:26:26.439Z] probe (a2): live runtime compiles a deliberately broken network from the local fixture
+[2026-12-04T12:26:26.453Z] (a2) result: {"fired":true,"code":null,"message":"Network 'broken_net' (127.0.0.1:55637) failed validation: Network must have a 'tools' array.; No front-man agent found."}
+[2026-12-04T12:26:26.521Z] screenshot saved: docs/m3-badcase-invalid-network.png
+[2026-12-04T12:26:26.521Z] probe (b): resolve the courier network with a chain that already contains it
+[2026-12-04T12:26:26.524Z] (b) result: {"fired":true,"code":"COMPOSITION_CYCLE","message":"composition cycle detected: https://conveyor-pizza.pages.dev::little_oven_pizza -> https://conveyor-courier.pages.dev::courier_dispatch -> https://conveyor-courier.pages.dev::courier_dispatch"}
+[2026-12-04T12:26:26.569Z] screenshot saved: docs/m3-badcase-composition-cycle.png
+[2026-12-04T12:26:26.569Z] probe: page still usable after the refusals (no model call involved)
+[2026-12-04T12:26:26.571Z] usability: {"topNetwork":"little_oven_pizza","actionCount":5,"chatMounted":true,"actionStatusMounted":true}
+[2026-12-04T12:26:26.611Z] screenshot saved: docs/m3-badcase-page-usable.png
+
+# RESULTS
+{
+  "a1": {
+    "fired": true,
+    "code": null,
+    "message": "No published network named 'no_such_network' at conveyor-courier.pages.dev; refusing to run a different network."
+  },
+  "a2": {
+    "fired": true,
+    "code": null,
+    "message": "Network 'broken_net' (127.0.0.1:55637) failed validation: Network must have a 'tools' array.; No front-man agent found."
+  },
+  "b": {
+    "fired": true,
+    "code": "COMPOSITION_CYCLE",
+    "message": "composition cycle detected: https://conveyor-pizza.pages.dev::little_oven_pizza -> https://conveyor-courier.pages.dev::courier_dispatch -> https://conveyor-courier.pages.dev::courier_dispatch"
+  },
+  "usable": {
+    "topNetwork": "little_oven_pizza",
+    "actionCount": 5,
+    "chatMounted": true,
+    "actionStatusMounted": true
+  }
+}
