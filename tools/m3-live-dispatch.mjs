@@ -237,6 +237,17 @@ try {
   }
   await waitForQuote(10000);
   log(`quote recorded: ${quoteRecorded()}`);
+  const quoteRecordedAt = Date.now();
+
+  // The runtime allows ONE call to a given peer per 90-second composition, and a new
+  // composition starts only with the next user message. The quote in Phase A consumed
+  // this composition's courier quota, so the dispatch call in Phase B is refused while
+  // the window is still open. Wait out the window before sending the hand-over message.
+  const budgetWait = 95000 - (Date.now() - quoteRecordedAt);
+  if (budgetWait > 0) {
+    log(`waiting ${budgetWait}ms for the peer budget window to expire`);
+    await page.waitForTimeout(budgetWait);
+  }
 
   // The dispatch prompt must name a quote the desk is actually holding. The model's
   // reply and the wire body are both unreliable here (the reply may not name the id, and
