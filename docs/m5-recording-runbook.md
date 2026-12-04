@@ -12,6 +12,13 @@
 若某轮报 `render_cruse: Invalid info component`（CRUSE 的 info 组件要求 `fields` 为 label→value 对象，模型给了别的形状），
 **该轮**按方案 A 临时切 `glm-4-plus`（只改变量、重部署），跑通后切回 flash。两轮消耗都记 `docs/usage-log.md`。
 
+> **消息与预算（录屏全程遵守）**：每条消息（每个回合）只能联系跑腿站**一次**——运行期对同一伙伴每 90 秒组合限一次调用。
+> **询价（镜头 ②/③）与派单（镜头 ④）必须分两条消息发**，不能在同一句里既询价又派单，否则第二次调用会被预算拒绝。
+> 两条消息之间若间隔不足 90 秒，派单消息会被拒（"the network was already consulted for this query"），**等满 90 秒再发下一条**。
+>
+> **"Authorize this fee" 确认框由人点**：派单链路中披萨站的 `Authorize this fee` 助手审查确认框，**由人亲手点击确认**，
+> 不经模型、不自动通过；录屏时要拍到人点确认的动作。
+
 ---
 
 ## 0. 制前检查（开录前逐项过，全部通过才动手）
@@ -34,11 +41,13 @@
 
 - **入口页面**：https://conveyor-pizza.pages.dev ，直接进 `#assistant`（Ask us）。
 - **要说的那句话**（一句话一回合，别拆）：
-  > "place the demo order now: customer Sam Lee, pickup, one Margherita."
+  > "place the demo delivery order now: customer Sam Lee, delivery to 12 Ropewalk, Marrow Point, one Margherita."
 - **画面上应出现**：助手确认落单，回一句订单已下的话，带订单号（`DEMO-…` 开头）。
 - **时长预算**：30–45 秒。
-- **失败重试说法**：若助手反问姓名/地址，**这正是 schema 必填 customerName 的正常行为**，
-  再发一句同样的话术补全占位值即可，不算失败。若模型报错或跑偏，**New chat** 重来（模型会复述上轮失败结论）。
+- **失败重试说法**：若助手反问姓名/地址，**这正是 schema 必填 customerName / address 的正常行为**，
+  再发一句同样的话术补全占位值即可，不算失败。**必须下 delivery 单并给地址**——下成 pickup 会被正确拒绝
+  （派单要求 delivery 与地址，pickup 单没有可派送的地址），不算失败、重下即可。若模型报错或跑偏，
+  **New chat** 重来（模型会复述上轮失败结论）。
 
 ## 镜头 ② · consent 卡
 
@@ -63,11 +72,11 @@
 ## 镜头 ④ · 跑腿站自己 origin 的写窗口（**最敏感，≤30 秒**）
 
 - **入口页面**：consent 通过后，跑腿站的**写窗口**会在**跑腿站自己的 origin**
-  （`https://conveyor-courier.pages.dev`，不是披萨页内的弹窗）打开。若未自动弹出，手动开
-  https://conveyor-courier.pages.dev 并在 `#assistant` 里触发派单。
+  （`https://conveyor-courier.pages.dev`，不是披萨页内的弹窗）打开。**若未自动弹出，兜底是在披萨站的
+  action-window 里点 **Open** 按钮打开**——不要手动另开跑腿站页面去触发派单。
 - **要说的那句话**（打开 → 填三字段 → 提交，一气呵成）：
   > "open the dispatch window, fill the three fields, and submit."
-- **画面上应出现**：写窗口表单，**三个 PII 字段由人在弹窗里手填**（如 Sam Lee / 555-0170 / 12 Harbor Rd），
+- **画面上应出现**：写窗口表单，**三个 PII 字段由人在弹窗里手填**（如 Sam Lee / 555-0142 / 12 Ropewalk），
   不经 agent 通道；提交后落工单，显示 `Your delivery is booked`。
 - **时长预算**：**≤30 秒**（runtime 单轮 90 秒预算含人在弹窗上的时间，手动久了会超时）。
 - **失败重试说法**：**超时或表单没提交成功，第二轮只说一句**：
@@ -91,16 +100,16 @@
 - **时长预算**：15–30 秒。
 - **失败重试说法**：账本为空就回镜头 ④ 补一单；账本有但全 not signed，检查跑腿 desk 的签名 key 是否发布。
 
-## 镜头 ⑦ · 掐网 unknown（用 8.1 的补录）
+## 镜头 ⑦ · 掐网 unknown
 
 - **入口页面**：跑腿站 `#assistant`，触发一次会走写链路的请求。
 - **要说的那句话**：
   > "place the dispatch request."
 - **画面上应出现**：**掐断跑腿 desk 的网络后**，页面**诚实报告 unknown**——不编造、不假装成功，
   说明可能是网络问题、建议去跑腿站自己的 jobs 页核对、且未扣费。
-  **unknown 面板入帧 ≥2 秒**（8.1 补录已解决末帧冻结问题，见 `docs/m5-recording-runbook.md` 的 8.1 说明）。
+  **unknown 面板入帧 ≥2 秒**（末帧冻结问题按 8.1 的补录口径处理，**8.1 尚未做**，开录前先确认该镜头可用）。
 - **时长预算**：30–60 秒。
-- **失败重试说法**：若仍停在 "Confirming with the desk" 或未到 unknown，按 8.1 的 headless 补录口径重来；
+- **失败重试说法**：若仍停在 "Confirming with the desk" 或未到 unknown，重掐重录，保证掐网时机正确；
   掐网必须落在"表单已显示且已填、尚未提交"之间，早于写窗口打开会直接 refusal、表单不显示。
 
 ---

@@ -2,14 +2,14 @@
 
 总长 **<2 分钟**，按镜头给时间码。每个镜头一段中文讲解 + 一一对应的英文字幕行（每行不宜过长）。
 讲清两点：**「读是入口、跨站写才是差异」**；**「回披萨站的只有不含 PII 的签名收据」**。
-画面与解说**不得出现第三方商标、未授权音乐或素材**；可用一句话带 #127 维护者答复作社区互动（可选）。
+画面与解说**不得出现第三方商标、未授权音乐或素材**。
 
 ---
 
 ## 镜头 ① · 披萨站下单 · 00:00–00:12
 
 **中文讲解**
-在披萨站的助手里，一句话下一张演示单。读，是这个网络的入口。
+在披萨站的助手里，一句话下一张演示配送单，并填好送餐地址。读，是这个网络的入口。
 
 **英文字幕**
 One line in the pizza site's assistant places a demo order. Reading is the entry point.
@@ -61,14 +61,6 @@ The ledger checks every signature, so neither side takes the other's word for it
 
 **英文字幕**
 Cut the network, and the page honestly reports unknown — no fabrication, no charge. Reading is the entry; cross-site write is the difference.
-
----
-
-## 可选社区互动（插入镜头 ⑥ 或片尾，一句）
-
-**中文**：正如 #127 维护者所答复，签名让两个互不信任的站点也能对账。
-
-**英文**：As the maintainer answered in #127, signatures let two distrustful sites still reconcile.
 
 ---
 
