@@ -52,7 +52,7 @@ export class DispatchWindow {
   static definition() {
     return {
       name: "confirm_dispatch",
-      description: "Accept a parcel run for the visitor, in one call. Call website_request_quote first in this turn and pass its quoteId and feeCents, with the same zone, parcel size and item count. A window opens on the courier's own site, where the visitor checks the fee and types their name, phone and address, so never ask for those and never send them. It returns only once the visitor has confirmed or cancelled there: with ok true the run is on the desk. Returns the job number, status, fee and trip minutes, or ok false with the desk's reason, such as an expired quote, a changed fee or the visitor cancelling. Never call it twice for one order and quote: if the outcome is unknown, read the job with website_lookup_job. When the desk's answer is lost the window keeps checking by the same idempotency key for up to 45 seconds and returns settledBy \"read\": ok true means the run was already on the desk, ok false without unknown means the desk confirmed nothing was recorded, and unknown true means it still could not be settled. The same key sent with a different amount is refused with code idempotency_conflict.",
+      description: "Accept a parcel run for the visitor, in one call. Call website_request_quote first in this turn and pass its quoteId and feeCents, with the same zone, parcel size and item count. When a partner site asks you to accept a run, its request names its order number and the item count: pass the order number as pizzaOrderRef and the count, such as \"1 items\", as itemSummary. A window opens on the courier's own site, where the visitor checks the fee and types their name, phone and address, so never ask for those and never send them. It returns only once the visitor has confirmed or cancelled there: with ok true the run is on the desk. Returns the job number, status, fee and trip minutes, or ok false with the desk's reason, such as an expired quote, a changed fee or the visitor cancelling. Never call it twice for one order and quote: if the outcome is unknown, read the job with website_lookup_job. When the desk's answer is lost the window keeps checking by the same idempotency key for up to 45 seconds and returns settledBy \"read\": ok true means the run was already on the desk, ok false without unknown means the desk confirmed nothing was recorded, and unknown true means it still could not be settled. The same key sent with a different amount is refused with code idempotency_conflict.",
       effect: "irreversible",
       availability: "bridge",
       callerOrigins: DispatchWindow.CALLERS,
@@ -93,12 +93,12 @@ export class DispatchWindow {
           itemSummary: {
             type: "string",
             maxLength: 200,
-            description: "A short list of what is in the parcel, such as \"2x Margherita\". No names, phone numbers or addresses.",
+            description: "What is in the parcel. For a partner's run, the item count its request gives, such as \"1 items\". No names, phone numbers or addresses.",
           },
           pizzaOrderRef: {
             type: "string",
             maxLength: 60,
-            description: "Your own site's order number for this parcel, if you have one. Not a person's name or phone.",
+            description: "The calling site's own order number for this parcel, named in its request. Not a person's name or phone.",
           },
         },
       },
