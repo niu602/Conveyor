@@ -42,7 +42,8 @@ for (const evt of ["request", "response"]) {
         try { entry.postData = r.postData(); dispatchBodies.push(entry); } catch { /* ignore */ }
       }
       if (evt === "response" && url.includes("/api/quote") && r.status() === 200) {
-        r.json().then((body) => { if (body && typeof body === "object") quoteResult = body; }).catch(() => {});
+        // Take the text and parse it: the body may not survive a direct json() read.
+        r.text().then((text) => { try { const body = JSON.parse(text); if (body && typeof body === "object") quoteResult = body; } catch { /* ignore */ } }).catch(() => {});
       }
       recorder.push(entry);
     }
@@ -237,8 +238,15 @@ try {
   log(`quote recorded: ${quoteRecorded()}`);
 
   // Read the quote id back from the model's own reply (the wire body is not reliably
-  // readable), so the dispatch prompt can name the exact quote.
-  const chatAfterQuote = await readChatText();
+  // readable), so the dispatch prompt can name the exact quote. The reply may not have
+  // rendered yet when the quote POST lands, so poll the chat until the quote id appears.
+  let chatAfterQuote = "";
+  const quoteDeadline = Date.now() + 30000;
+  while (Date.now() < quoteDeadline) {
+    chatAfterQuote = await readChatText();
+    if (extractQuoteId(chatAfterQuote)) break;
+    await page.waitForTimeout(2000);
+  }
   const qId = extractQuoteId(chatAfterQuote) || quoteResult?.quoteId || "the quote you just received";
   log(`quote id for dispatch: ${qId}`);
 
