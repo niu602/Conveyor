@@ -72,7 +72,7 @@ export class DispatchWindow {
             type: "integer",
             minimum: 0,
             maximum: 100000,
-            description: "The feeCents website_request_quote returned, so a changed fee is refused.",
+            description: "The fee in cents, so a changed fee is refused. For a partner's request, its fee in dollars times 100: $4.50 is 450. Never 0.",
           },
           dropZone: {
             type: "string",
