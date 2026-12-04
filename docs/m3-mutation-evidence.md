@@ -71,3 +71,87 @@ node --test "courier-site/tests/*.test.mjs"
 
 两项守护测试均**真实拒绝**变异（非构造性通过）：(a) 单次受理句被篡改即失败；
 (b) 必填字段被移除即失败。还原后 116/116 全绿。
+
+---
+
+## 独立复核（审查 F-01，2026-12-04 第二轮新鲜证据）
+
+主 agent 审查 F-01 要求：**不得沿用旧记录，本轮实际重跑**。以下为 2026-12-04
+（UTC 12:05–12:1x）独立复核的全部命令与观察，与上一轮记录相互独立、结论一致。
+
+### 三组测试复跑
+
+```
+$ node --test "courier-site/tests/*.test.mjs"
+# tests 116 / # pass 116 / # fail 0          （UTC 12:05:46Z）
+
+$ node --test "pizza-site/tests/*.test.mjs"
+# tests 46  / # pass 46  / # fail 0
+
+$ node --test tools/m3-live-dispatch.test.mjs
+# tests 3   / # pass 3   / # fail 0
+```
+
+### 变异 (a) 重做：篡改 hocon 单次受理句
+
+操作与上轮相同、逐命令重做：
+
+1. 备份 `courier-site/courier_dispatch.hocon`（/tmp/hocon-backup-r2.hocon）。
+2. 篡改源文件：`Call website_confirm_dispatch once, copying each value`
+   → `Call website_confirm_dispatch twice, copying each value`。
+3. 从源重建产物，变异句确认进入 `courier_dispatch.network.json`
+   （`grep -c "Call website_confirm_dispatch twice"` → **1**）。
+4. 跑目标测试：
+
+```
+$ node --test --test-name-pattern="the network and its source both carry the one-call accept instruction" "courier-site/tests/agentified.test.mjs"
+not ok 1 - the network and its source both carry the one-call accept instruction
+  error: 'The published network lost the one-call accept instruction.'
+  name: 'AssertionError'
+# pass 0 / # fail 1
+```
+
+→ **变异 (a) 被真实拒绝**。
+
+5. 还原：从备份恢复 hocon，重新构建，产物恢复含
+   `Call website_confirm_dispatch once`（grep 计数 **1**），`git status` 无残留。
+
+### 变异 (b) 重做：移除 pizzaOrderRef 必填
+
+1. 备份 `courier-site/bridge/dispatch-window.js`（/tmp/dw-backup-r2.js）。
+2. 篡改 `confirm_dispatch` 的 schema 必填清单，移除 `"pizzaOrderRef"`。
+3. 跑目标测试：
+
+```
+$ node --test --test-name-pattern="the bridge write refuses a missing partner field at validation" "courier-site/tests/agentified.test.mjs"
+not ok 1 - the bridge write refuses a missing partner field at validation
+  name: 'AssertionError'
+# pass 0 / # fail 1
+```
+
+→ **变异 (b) 被真实拒绝**。
+
+4. 还原：从备份恢复 `dispatch-window.js`，`required` 行确认完整含
+   `pizzaOrderRef`，`git status` 无残留。
+
+### 还原后全量确认
+
+```
+$ node --test "courier-site/tests/*.test.mjs"
+# tests 116 / # pass 116 / # fail 0
+```
+
+### 本轮门禁
+
+```
+$ node build_network.mjs courier-site/courier_dispatch.hocon --manifest courier-site/agent-manifest.json --check
+exit=0，grep -icE "warn|out of date|error" 计数 0（零 warning）
+
+$ node tools/pack-pages.mjs --check
+OK: 132 files packed, origins settled, nothing private among them.  exit=0
+```
+
+### 复核结论
+
+本轮独立复核与首轮结论一致：两项守护测试对各自变异**真实失败**、还原后全绿；
+三组测试、build 与 pack 门禁全部通过。无旧记录冒充、无构造性通过。
