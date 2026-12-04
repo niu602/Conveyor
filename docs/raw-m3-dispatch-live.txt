@@ -1,141 +1,141 @@
 M3 step 7.1 - live dispatch 201 capture (v2), raw evidence - 2026-12-04
-Repo HEAD at run: bdb76ca. Model: glm-4-plus via live gateway (publisher_funded).
+Repo HEAD at run: 7503f2e. Model: glm-5.3-flash via live gateway (publisher_funded).
 Browser: Playwright + system Chrome, headless. Order placed via the page checkout UI (DEMO-...); model drove the cross-site dispatch leg.
 Visitor actions (consent, window open, typing, submit) driven by Playwright.
-Order id: DEMO-1796375490545. Outcome: dispatch-submitted
+Order id: DEMO-1796379570798. Outcome: dispatch-submitted
+Quote for dispatch: Q-79b4788d-d195-45d1-8ace-504b81351589 | fee: 450 cents | source: desk-probe
 
 === dispatch responses (recorder) ===
-POST https://conveyor-courier.pages.dev/api/dispatch/check => 200  @ 2026-12-04T09:13:34.677Z
-POST https://conveyor-courier.pages.dev/api/dispatch => 201  @ 2026-12-04T09:13:36.270Z
+POST https://conveyor-courier.pages.dev/api/dispatch/check => 200  @ 2026-12-04T10:22:26.630Z
+POST https://conveyor-courier.pages.dev/api/dispatch => 201  @ 2026-12-04T10:22:28.095Z
 
 === all desk/gateway responses (path only) ===
-GET / => 200  @ 2026-12-04T09:11:29.003Z
-GET /site.js => 200  @ 2026-12-04T09:11:29.075Z
-GET /receipt-ledger.css => 200  @ 2026-12-04T09:11:29.088Z
-GET /receipt-page.js => 200  @ 2026-12-04T09:11:29.088Z
-GET /script.js => 200  @ 2026-12-04T09:11:29.098Z
-GET /styles.css => 200  @ 2026-12-04T09:11:29.101Z
-GET /receipt-ledger.js => 200  @ 2026-12-04T09:11:29.149Z
-GET /runtime/index.js => 200  @ 2026-12-04T09:11:29.213Z
-GET /receipt-crypto.js => 200  @ 2026-12-04T09:11:29.231Z
-GET /runtime/kernel.js => 200  @ 2026-12-04T09:11:29.276Z
-GET /runtime/ui.js => 200  @ 2026-12-04T09:11:29.293Z
-GET /runtime/engine.js => 200  @ 2026-12-04T09:11:29.298Z
-GET /runtime/actions.js => 200  @ 2026-12-04T09:11:29.300Z
-GET /runtime/byok.js => 200  @ 2026-12-04T09:11:29.303Z
-GET /runtime/otari-connect.js => 200  @ 2026-12-04T09:11:29.303Z
-GET /runtime/trace.js => 200  @ 2026-12-04T09:11:29.314Z
-GET /runtime/openrouter-connect.js => 200  @ 2026-12-04T09:11:29.317Z
-GET /runtime/hocon.js => 200  @ 2026-12-04T09:11:29.317Z
-GET /runtime/generated/graph.gen.mjs => 200  @ 2026-12-04T09:11:29.339Z
-GET /runtime/model.js => 200  @ 2026-12-04T09:11:29.339Z
-GET /runtime/generated/validation.gen.mjs => 200  @ 2026-12-04T09:11:29.343Z
-GET /runtime/turn-status.js => 200  @ 2026-12-04T09:11:29.353Z
-GET /runtime/in-use-line.js => 200  @ 2026-12-04T09:11:29.353Z
-GET /runtime/enter-key.js => 200  @ 2026-12-04T09:11:29.361Z
-GET /runtime/trusted-types.js => 200  @ 2026-12-04T09:11:29.362Z
-GET /runtime/mcp.js => 200  @ 2026-12-04T09:11:29.362Z
-GET /runtime/remote.js => 200  @ 2026-12-04T09:11:29.362Z
-GET /runtime/cruse.js => 200  @ 2026-12-04T09:11:29.363Z
-GET /runtime/web-crypto.js => 200  @ 2026-12-04T09:11:29.363Z
-GET /runtime/runner.js => 200  @ 2026-12-04T09:11:29.365Z
-GET /runtime/sandbox.js => 200  @ 2026-12-04T09:11:29.366Z
-GET /runtime/execution-stream.js => 200  @ 2026-12-04T09:11:29.369Z
-GET /runtime/llm.js => 200  @ 2026-12-04T09:11:29.369Z
-GET /runtime/turn-control.js => 200  @ 2026-12-04T09:11:29.372Z
-GET /runtime/cruse-render.js => 200  @ 2026-12-04T09:11:29.372Z
-GET /runtime/provider-error.js => 200  @ 2026-12-04T09:11:29.442Z
-GET /runtime/action-transport.js => 200  @ 2026-12-04T09:11:29.461Z
-GET /api/pubkey => 200  @ 2026-12-04T09:11:29.496Z
-GET /runtime/discovered-actions.js => 200  @ 2026-12-04T09:11:29.522Z
-GET /runtime/form-actions.js => 200  @ 2026-12-04T09:11:29.533Z
-GET /agent-manifest.json => 200  @ 2026-12-04T09:11:29.603Z
-GET /little_oven_pizza.network.json => 200  @ 2026-12-04T09:11:29.691Z
-GET /links.json => 200  @ 2026-12-04T09:11:29.764Z
-GET /site-actions.js => 200  @ 2026-12-04T09:11:29.830Z
-GET /api/jobs => 200  @ 2026-12-04T09:11:30.045Z
-POST /llm-gateway/chat/completions => 200  @ 2026-12-04T09:11:33.336Z
-GET /agent-manifest.json => 200  @ 2026-12-04T09:11:34.566Z
-GET /courier_dispatch.network.json => 200  @ 2026-12-04T09:11:34.646Z
-GET /links.json => 200  @ 2026-12-04T09:11:34.745Z
-GET /bridge/action-bridge.html => 308  @ 2026-12-04T09:11:35.025Z
-GET /bridge/action-bridge => 200  @ 2026-12-04T09:11:35.121Z
-GET /runtime/action-bridge.js => 200  @ 2026-12-04T09:11:35.199Z
-GET /runtime/action-transport.js => 200  @ 2026-12-04T09:11:35.341Z
-GET /runtime/form-actions.js => 200  @ 2026-12-04T09:11:35.413Z
-GET /runtime/discovered-actions.js => 200  @ 2026-12-04T09:11:35.428Z
-GET /runtime/actions.js => 200  @ 2026-12-04T09:11:35.433Z
-GET /runtime/trusted-types.js => 200  @ 2026-12-04T09:11:35.519Z
-GET /runtime/web-crypto.js => 200  @ 2026-12-04T09:11:35.520Z
-GET /bridge/agent-manifest.json => 200  @ 2026-12-04T09:11:35.659Z
-GET /bridge/bridge-actions.js => 200  @ 2026-12-04T09:11:35.748Z
-GET /courier-data.js => 200  @ 2026-12-04T09:11:35.842Z
-GET /desk-client.js => 200  @ 2026-12-04T09:11:35.855Z
-GET /bridge/dispatch-window.js => 200  @ 2026-12-04T09:11:35.866Z
-POST /llm-gateway/chat/completions => 200  @ 2026-12-04T09:11:37.406Z
-GET /bridge/action-bridge.html => 308  @ 2026-12-04T09:11:37.432Z
-GET /bridge/action-bridge => 200  @ 2026-12-04T09:11:37.542Z
-GET /runtime/action-bridge.js => 304  @ 2026-12-04T09:11:37.620Z
-GET /runtime/action-transport.js => 304  @ 2026-12-04T09:11:37.684Z
-GET /runtime/actions.js => 304  @ 2026-12-04T09:11:37.749Z
-GET /runtime/discovered-actions.js => 304  @ 2026-12-04T09:11:37.762Z
-GET /runtime/form-actions.js => 304  @ 2026-12-04T09:11:37.769Z
-GET /runtime/web-crypto.js => 304  @ 2026-12-04T09:11:37.825Z
-GET /runtime/trusted-types.js => 304  @ 2026-12-04T09:11:37.827Z
-GET /bridge/agent-manifest.json => 200  @ 2026-12-04T09:11:37.894Z
-GET /bridge/bridge-actions.js => 304  @ 2026-12-04T09:11:37.960Z
-GET /courier-data.js => 304  @ 2026-12-04T09:11:38.027Z
-GET /bridge/dispatch-window.js => 304  @ 2026-12-04T09:11:38.028Z
-GET /desk-client.js => 304  @ 2026-12-04T09:11:38.029Z
-GET /index.html => 308  @ 2026-12-04T09:11:38.099Z
-GET / => 200  @ 2026-12-04T09:11:38.183Z
-POST /llm-gateway/chat/completions => 200  @ 2026-12-04T09:11:39.542Z
-GET /bridge/action-bridge.html => 308  @ 2026-12-04T09:11:39.566Z
-GET /bridge/action-bridge => 200  @ 2026-12-04T09:11:39.648Z
-GET /runtime/action-bridge.js => 304  @ 2026-12-04T09:11:39.967Z
-GET /runtime/action-transport.js => 304  @ 2026-12-04T09:11:40.033Z
-GET /runtime/discovered-actions.js => 304  @ 2026-12-04T09:11:40.106Z
-GET /runtime/form-actions.js => 304  @ 2026-12-04T09:11:40.107Z
-GET /runtime/actions.js => 304  @ 2026-12-04T09:11:40.110Z
-GET /runtime/trusted-types.js => 304  @ 2026-12-04T09:11:40.169Z
-GET /runtime/web-crypto.js => 304  @ 2026-12-04T09:11:40.170Z
-GET /bridge/agent-manifest.json => 200  @ 2026-12-04T09:11:40.241Z
-GET /bridge/bridge-actions.js => 304  @ 2026-12-04T09:11:40.304Z
-GET /bridge/dispatch-window.js => 304  @ 2026-12-04T09:11:40.367Z
-GET /desk-client.js => 304  @ 2026-12-04T09:11:40.369Z
-GET /courier-data.js => 304  @ 2026-12-04T09:11:40.372Z
-POST /api/quote => 200  @ 2026-12-04T09:11:40.974Z
-POST /llm-gateway/chat/completions => 200  @ 2026-12-04T09:11:42.227Z
-POST /llm-gateway/chat/completions => 200  @ 2026-12-04T09:11:44.610Z
-POST /llm-gateway/chat/completions => 200  @ 2026-12-04T09:13:18.815Z
-POST /llm-gateway/chat/completions => 200  @ 2026-12-04T09:13:20.444Z
-POST /llm-gateway/chat/completions => 200  @ 2026-12-04T09:13:27.968Z
-POST /llm-gateway/chat/completions => 200  @ 2026-12-04T09:13:30.945Z
-GET /bridge/action-bridge.html => 308  @ 2026-12-04T09:13:33.243Z
-GET /bridge/action-bridge => 200  @ 2026-12-04T09:13:33.371Z
-GET /runtime/action-bridge.js => 200  @ 2026-12-04T09:13:33.481Z
-GET /runtime/action-transport.js => 200  @ 2026-12-04T09:13:33.577Z
-GET /runtime/discovered-actions.js => 200  @ 2026-12-04T09:13:33.697Z
-GET /runtime/form-actions.js => 200  @ 2026-12-04T09:13:33.705Z
-GET /runtime/actions.js => 200  @ 2026-12-04T09:13:33.720Z
-GET /runtime/web-crypto.js => 200  @ 2026-12-04T09:13:33.798Z
-GET /runtime/trusted-types.js => 200  @ 2026-12-04T09:13:33.798Z
-GET /bridge/agent-manifest.json => 200  @ 2026-12-04T09:13:33.892Z
-GET /bridge/bridge-actions.js => 200  @ 2026-12-04T09:13:34.013Z
-GET /desk-client.js => 200  @ 2026-12-04T09:13:34.095Z
-GET /courier-data.js => 200  @ 2026-12-04T09:13:34.099Z
-GET /bridge/dispatch-window.js => 200  @ 2026-12-04T09:13:34.152Z
-POST /api/dispatch/check => 200  @ 2026-12-04T09:13:34.677Z
-GET /styles.css => 200  @ 2026-12-04T09:13:34.786Z
-POST /api/dispatch => 201  @ 2026-12-04T09:13:36.270Z
-POST /llm-gateway/chat/completions => 200  @ 2026-12-04T09:13:37.570Z
-POST /llm-gateway/chat/completions => 200  @ 2026-12-04T09:13:39.863Z
+GET / => 200  @ 2026-12-04T10:19:29.263Z
+GET /styles.css => 200  @ 2026-12-04T10:19:29.353Z
+GET /site.js => 200  @ 2026-12-04T10:19:29.358Z
+GET /receipt-page.js => 200  @ 2026-12-04T10:19:29.359Z
+GET /script.js => 200  @ 2026-12-04T10:19:29.365Z
+GET /receipt-ledger.css => 200  @ 2026-12-04T10:19:29.368Z
+GET /receipt-ledger.js => 200  @ 2026-12-04T10:19:29.419Z
+GET /receipt-crypto.js => 200  @ 2026-12-04T10:19:29.481Z
+GET /runtime/index.js => 200  @ 2026-12-04T10:19:29.580Z
+GET /runtime/actions.js => 200  @ 2026-12-04T10:19:29.645Z
+GET /runtime/kernel.js => 200  @ 2026-12-04T10:19:29.652Z
+GET /runtime/byok.js => 200  @ 2026-12-04T10:19:29.653Z
+GET /runtime/hocon.js => 200  @ 2026-12-04T10:19:29.654Z
+GET /runtime/trace.js => 200  @ 2026-12-04T10:19:29.659Z
+GET /runtime/engine.js => 200  @ 2026-12-04T10:19:29.668Z
+GET /runtime/otari-connect.js => 200  @ 2026-12-04T10:19:29.676Z
+GET /runtime/openrouter-connect.js => 200  @ 2026-12-04T10:19:29.684Z
+GET /runtime/ui.js => 200  @ 2026-12-04T10:19:29.726Z
+GET /runtime/model.js => 200  @ 2026-12-04T10:19:29.727Z
+GET /runtime/generated/validation.gen.mjs => 200  @ 2026-12-04T10:19:29.727Z
+GET /runtime/sandbox.js => 200  @ 2026-12-04T10:19:29.730Z
+GET /api/pubkey => 200  @ 2026-12-04T10:19:29.733Z
+GET /runtime/remote.js => 200  @ 2026-12-04T10:19:29.735Z
+GET /runtime/mcp.js => 200  @ 2026-12-04T10:19:29.735Z
+GET /runtime/cruse.js => 200  @ 2026-12-04T10:19:29.735Z
+GET /runtime/web-crypto.js => 200  @ 2026-12-04T10:19:29.737Z
+GET /runtime/execution-stream.js => 200  @ 2026-12-04T10:19:29.739Z
+GET /runtime/llm.js => 200  @ 2026-12-04T10:19:29.743Z
+GET /runtime/generated/graph.gen.mjs => 200  @ 2026-12-04T10:19:29.743Z
+GET /runtime/turn-control.js => 200  @ 2026-12-04T10:19:29.743Z
+GET /runtime/action-transport.js => 200  @ 2026-12-04T10:19:29.760Z
+GET /runtime/runner.js => 200  @ 2026-12-04T10:19:29.768Z
+GET /runtime/in-use-line.js => 200  @ 2026-12-04T10:19:29.792Z
+GET /runtime/turn-status.js => 200  @ 2026-12-04T10:19:29.793Z
+GET /runtime/trusted-types.js => 200  @ 2026-12-04T10:19:29.795Z
+GET /runtime/cruse-render.js => 200  @ 2026-12-04T10:19:29.797Z
+GET /runtime/enter-key.js => 200  @ 2026-12-04T10:19:29.815Z
+GET /runtime/discovered-actions.js => 200  @ 2026-12-04T10:19:29.825Z
+GET /runtime/form-actions.js => 200  @ 2026-12-04T10:19:29.826Z
+GET /runtime/provider-error.js => 200  @ 2026-12-04T10:19:29.875Z
+GET /agent-manifest.json => 200  @ 2026-12-04T10:19:29.944Z
+GET /little_oven_pizza.network.json => 200  @ 2026-12-04T10:19:30.004Z
+GET /links.json => 200  @ 2026-12-04T10:19:30.068Z
+GET /site-actions.js => 200  @ 2026-12-04T10:19:30.128Z
+GET /api/jobs => 200  @ 2026-12-04T10:19:30.168Z
+POST /llm-gateway/chat/completions => 200  @ 2026-12-04T10:19:33.808Z
+GET /agent-manifest.json => 200  @ 2026-12-04T10:19:40.826Z
+GET /courier_dispatch.network.json => 200  @ 2026-12-04T10:19:40.902Z
+GET /links.json => 200  @ 2026-12-04T10:19:40.984Z
+GET /bridge/action-bridge.html => 308  @ 2026-12-04T10:19:41.243Z
+GET /bridge/action-bridge => 200  @ 2026-12-04T10:19:41.357Z
+GET /runtime/action-bridge.js => 200  @ 2026-12-04T10:19:41.447Z
+GET /runtime/action-transport.js => 200  @ 2026-12-04T10:19:41.517Z
+GET /runtime/form-actions.js => 200  @ 2026-12-04T10:19:41.585Z
+GET /runtime/discovered-actions.js => 200  @ 2026-12-04T10:19:41.597Z
+GET /runtime/actions.js => 200  @ 2026-12-04T10:19:41.601Z
+GET /runtime/trusted-types.js => 200  @ 2026-12-04T10:19:41.672Z
+GET /runtime/web-crypto.js => 200  @ 2026-12-04T10:19:41.685Z
+GET /bridge/agent-manifest.json => 200  @ 2026-12-04T10:19:41.757Z
+GET /bridge/bridge-actions.js => 200  @ 2026-12-04T10:19:41.829Z
+GET /bridge/dispatch-window.js => 200  @ 2026-12-04T10:19:41.914Z
+GET /desk-client.js => 200  @ 2026-12-04T10:19:41.915Z
+GET /courier-data.js => 200  @ 2026-12-04T10:19:41.922Z
+POST /llm-gateway/chat/completions => 200  @ 2026-12-04T10:19:43.674Z
+GET /bridge/action-bridge.html => 308  @ 2026-12-04T10:19:47.381Z
+GET /bridge/action-bridge => 200  @ 2026-12-04T10:19:47.864Z
+GET /runtime/action-bridge.js => 304  @ 2026-12-04T10:19:47.927Z
+GET /runtime/action-transport.js => 304  @ 2026-12-04T10:19:47.985Z
+GET /runtime/actions.js => 304  @ 2026-12-04T10:19:48.045Z
+GET /runtime/form-actions.js => 304  @ 2026-12-04T10:19:48.047Z
+GET /runtime/discovered-actions.js => 304  @ 2026-12-04T10:19:48.050Z
+GET /runtime/web-crypto.js => 304  @ 2026-12-04T10:19:48.120Z
+GET /runtime/trusted-types.js => 304  @ 2026-12-04T10:19:48.135Z
+GET /bridge/agent-manifest.json => 200  @ 2026-12-04T10:19:48.199Z
+GET /bridge/bridge-actions.js => 304  @ 2026-12-04T10:19:48.260Z
+GET /bridge/dispatch-window.js => 304  @ 2026-12-04T10:19:48.321Z
+GET /courier-data.js => 304  @ 2026-12-04T10:19:48.326Z
+GET /desk-client.js => 304  @ 2026-12-04T10:19:48.338Z
+GET /index.html => 308  @ 2026-12-04T10:19:48.402Z
+GET / => 200  @ 2026-12-04T10:19:48.476Z
+POST /llm-gateway/chat/completions => 200  @ 2026-12-04T10:19:50.643Z
+GET /bridge/action-bridge.html => 308  @ 2026-12-04T10:19:51.060Z
+GET /bridge/action-bridge => 200  @ 2026-12-04T10:19:51.131Z
+GET /runtime/action-bridge.js => 304  @ 2026-12-04T10:19:51.202Z
+GET /runtime/action-transport.js => 304  @ 2026-12-04T10:19:51.259Z
+GET /runtime/actions.js => 304  @ 2026-12-04T10:19:51.318Z
+GET /runtime/form-actions.js => 304  @ 2026-12-04T10:19:51.319Z
+GET /runtime/discovered-actions.js => 304  @ 2026-12-04T10:19:51.319Z
+GET /runtime/trusted-types.js => 304  @ 2026-12-04T10:19:51.378Z
+GET /runtime/web-crypto.js => 304  @ 2026-12-04T10:19:51.379Z
+GET /bridge/agent-manifest.json => 200  @ 2026-12-04T10:19:51.440Z
+GET /bridge/bridge-actions.js => 304  @ 2026-12-04T10:19:51.499Z
+GET /courier-data.js => 304  @ 2026-12-04T10:19:51.562Z
+GET /desk-client.js => 304  @ 2026-12-04T10:19:51.562Z
+GET /bridge/dispatch-window.js => 304  @ 2026-12-04T10:19:51.563Z
+POST /api/quote => 200  @ 2026-12-04T10:19:52.104Z
+POST /llm-gateway/chat/completions => 200  @ 2026-12-04T10:19:53.839Z
+POST /llm-gateway/chat/completions => 200  @ 2026-12-04T10:19:59.348Z
+POST /llm-gateway/chat/completions => 200  @ 2026-12-04T10:21:32.263Z
+POST /llm-gateway/chat/completions => 200  @ 2026-12-04T10:21:59.493Z
+POST /llm-gateway/chat/completions => 200  @ 2026-12-04T10:22:14.617Z
+POST /llm-gateway/chat/completions => 200  @ 2026-12-04T10:22:20.565Z
+GET /bridge/action-bridge.html => 308  @ 2026-12-04T10:22:25.256Z
+GET /bridge/action-bridge => 200  @ 2026-12-04T10:22:25.352Z
+GET /runtime/action-bridge.js => 200  @ 2026-12-04T10:22:25.437Z
+GET /runtime/action-transport.js => 200  @ 2026-12-04T10:22:25.522Z
+GET /runtime/discovered-actions.js => 200  @ 2026-12-04T10:22:25.589Z
+GET /runtime/actions.js => 200  @ 2026-12-04T10:22:25.612Z
+GET /runtime/form-actions.js => 200  @ 2026-12-04T10:22:25.616Z
+GET /runtime/web-crypto.js => 200  @ 2026-12-04T10:22:25.664Z
+GET /runtime/trusted-types.js => 200  @ 2026-12-04T10:22:25.668Z
+GET /bridge/agent-manifest.json => 200  @ 2026-12-04T10:22:26.002Z
+GET /bridge/bridge-actions.js => 200  @ 2026-12-04T10:22:26.080Z
+GET /bridge/dispatch-window.js => 200  @ 2026-12-04T10:22:26.153Z
+GET /desk-client.js => 200  @ 2026-12-04T10:22:26.154Z
+GET /courier-data.js => 200  @ 2026-12-04T10:22:26.159Z
+POST /api/dispatch/check => 200  @ 2026-12-04T10:22:26.630Z
+GET /styles.css => 200  @ 2026-12-04T10:22:26.691Z
+POST /api/dispatch => 201  @ 2026-12-04T10:22:28.095Z
+POST /llm-gateway/chat/completions => 200  @ 2026-12-04T10:22:30.010Z
 
 === dispatch request bodies (what the courier bridge received) ===
-POST https://conveyor-courier.pages.dev/api/dispatch/check @ 2026-12-04T09:13:34.162Z
-  postData: {"quoteId":"Q-79f2fc3e-777d-4c41-babf-00dc8296a743","expectedFeeCents":450,"dropZone":"north","parcelSize":"small","itemCount":1,"pizzaOrderRef":"DEMO-1796375490545","itemSummary":"1 items","source":"partner"}
-POST https://conveyor-courier.pages.dev/api/dispatch @ 2026-12-04T09:13:35.009Z
-  postData: {"quoteId":"Q-79f2fc3e-777d-4c41-babf-00dc8296a743","expectedFeeCents":450,"dropZone":"north","parcelSize":"small","itemCount":1,"pizzaOrderRef":"DEMO-1796375490545","itemSummary":"1 items","source":"partner","idempotencyKey":"dispatch:DEMO-1796375490545:Q-79f2fc3e-777d-4c41-babf-00dc8296a743","customerName":"Sam Lee","phone":"555-0142","address":"12 Ropewalk, Marrow Point","note":""}
+POST https://conveyor-courier.pages.dev/api/dispatch/check @ 2026-12-04T10:22:26.163Z
+  postData: {"dropZone":"north","expectedFeeCents":450,"itemCount":1,"itemSummary":"1 items","parcelSize":"small","pizzaOrderRef":"DEMO-1796379570798","quoteId":"Q-79b4788d-d195-45d1-8ace-504b81351589","source":"partner"}
+POST https://conveyor-courier.pages.dev/api/dispatch @ 2026-12-04T10:22:26.896Z
+  postData: {"dropZone":"north","expectedFeeCents":450,"itemCount":1,"itemSummary":"1 items","parcelSize":"small","pizzaOrderRef":"DEMO-1796379570798","quoteId":"Q-79b4788d-d195-45d1-8ace-504b81351589","source":"partner","idempotencyKey":"dispatch:DEMO-1796379570798:Q-79b4788d-d195-45d1-8ace-504b81351589","customerName":"Sam Lee","phone":"555-0142","address":"12 Ropewalk, Marrow Point","note":""}
 
 === quote result (captured from /api/quote) ===
 null
@@ -144,43 +144,31 @@ null
 Ask about our pizzas, allergens, address and opening hours, fill your cart, place a demo order and hand a delivery to Conveyor Courier.
 
 Ask me anything to see the web of agents in action.
-Request a courier delivery quote for order DEMO-1796375490545: small bag parcel, drop zone North town, 1 item. Just request the quote.
+Request a courier delivery quote for order DEMO-1796379570798: small bag parcel, drop zone North town, 1 item. Just request the quote.
 🔗 Contact Conveyor Courier on your behalf?
-conveyor-courier.pages.dev · est. ~192 tokens
-“Quote for order DEMO-1796375490545: small bag parcel, drop zone North town, 1 item”
+conveyor-courier.pages.dev · est. ~200 tokens
+“Please provide a courier delivery quote: drop zone North town, parcel size small bag, item count 1.”
 ✓ Allowed
 
-I've successfully retrieved a quote for your order DEMO-1796375490545:
+Here's the courier quote for order DEMO-1796379570798:
 
-Quote Details:
+	
+Drop zone	North town
+Parcel	Small bag (up to 2 items)
+Items	1
+Fee	$4.50
+Trip time	18 minutes
 
-Quote ID: Q-79f2fc3e-777d-4c41-babf-00dc8296a743
-Drop Zone: North town
-Parcel Size: Small bag (up to 2 items)
-Item Count: 1
-Fee: $4.50
-Delivery Time: 18 minutes
-Quote Expires: At 09:26:41 on Dec 4, 2026 (15 minutes from now)
+Quote reference: Q-9fbafd4c-0a00-4be6-bdcf-0e4ad02300ef — valid for 15 minutes (until 10:34 AM).
 
-This quote is valid for 15 minutes. If you'd like to proceed with this delivery, please let me know and I can confirm the dispatch for you.
+If you'd like to go ahead at that fee, just say so and I'll bind it to the order and hand it to the courier — you'll then enter your delivery details in the courier's own window.
 
-Now complete the delivery hand-over for order DEMO-1796375490545. First call website_get_restaurant_state to read the current cart version, then call website_authorize_delivery with orderId=DEMO-1796375490545, quoteId=Q-79f2fc3e-777d-4c41-babf-00dc8296a743, dropZone="north", parcelSize="small", itemCount=1, feeCents=450 and that version. Then send the mandate's request to courier_dispatch verbatim to dispatch the run. Do NOT request a new quote.
+Now complete the delivery hand-over for order DEMO-1796379570798. First call website_get_restaurant_state to read the current cart version, then call website_authorize_delivery with orderId=DEMO-1796379570798, quoteId=Q-79b4788d-d195-45d1-8ace-504b81351589, dropZone="north", parcelSize="small", itemCount=1, feeCents=450 and that version. Then send the mandate's request to courier_dispatch verbatim to dispatch the run. Do NOT request a new quote.
+Courier Dispatch finished; reviewing the result…
 🔗 Contact Conveyor Courier on your behalf?
 conveyor-courier.pages.dev · est. ~210 tokens
-“Dispatch DEMO-1796375490545, quote Q-79f2fc3e-777d-4c41-babf-00dc8296a743: north, small, 1 items, fee $4.50 (450 cents).”
+“Dispatch DEMO-1796379570798, quote Q-79b4788d-d195-45d1-8ace-504b81351589: north, small, 1 items, fee $4.50 (450 cents).”
 ✓ Allowed
 Conveyor Courier will open its own window, so you can check and finish this there.
 Opens on conveyor-courier.pages.dev
 ✓ Opened Conveyor Courier
-
-Your delivery has been successfully dispatched! Here are the details:
-
-Job Number: J-c66758fa-2b29-4efb-8286-d0cfdb095b4e
-Status: Assigned
-Destination: North zone
-Parcel Size: Small
-Items: 1 item
-Fee: $4.50
-Estimated Delivery Time: 18 minutes
-
-The visitor has confirmed the delivery and entered their details in the courier's window. You can track the progress of this delivery using the job number provided.
