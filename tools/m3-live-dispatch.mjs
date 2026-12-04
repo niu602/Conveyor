@@ -280,8 +280,16 @@ try {
   if (wp) {
     await wp.waitForLoadState("domcontentloaded", { timeout: 20000 }).catch(() => {});
     log(`write window popup at: ${wp.url()}`);
-    await fillWriteWindow(wp, "write-window");
-    outcome = "dispatch-submitted";
+    try {
+      await fillWriteWindow(wp, "write-window");
+      outcome = "dispatch-submitted";
+    } catch (err) {
+      // A refused check (e.g. a fee or zone that does not match the quote) closes the
+      // window at once, before the visitor details can be typed. Record it as its own
+      // outcome instead of failing the run with a selector timeout.
+      log(`ERROR: the write window closed before it could be filled: ${err.message}`);
+      outcome = "window-closed";
+    }
   } else {
     outcome = "no-window";
   }
