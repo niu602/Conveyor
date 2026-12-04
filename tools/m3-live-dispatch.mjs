@@ -228,6 +228,11 @@ async function fillWriteWindow(p, label) {
 }
 
 let outcome = "unknown";
+// Scope the quote reference outside the try block: the raw evidence written after the
+// try/catch reports which source supplied it.
+let qId = null;
+let qFeeCents = 450;
+let quoteSource = "none";
 try {
   // Phase A (message 1): request the courier quote ONLY. The runtime allows one call to
   // a peer per 90-second composition (maxCallsPerPeer=1), so the quote and the dispatch
@@ -259,9 +264,6 @@ try {
   // the quote it returns. The chat transcript is only a fallback for when the probe
   // fails (the model's reply may or may not name the id). Whichever source supplied the
   // id is logged here and recorded in the raw evidence.
-  let qId = null;
-  let qFeeCents = 450;
-  let quoteSource = "none";
   try {
     const probe = await context.request.post(`${COURIER}/api/quote`, {
       data: { dropZone: "north", parcelSize: "small", itemCount: 1 },
