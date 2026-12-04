@@ -1,4 +1,9 @@
 // M3 step 7.1 - live dispatch 201 capture (v2).
+//
+// Dependencies: playwright-core (not the full playwright package) driving the system
+// Chrome at CHROME below. Install with: npm install playwright-core
+// (no browser download is needed; the executablePath below points at the installed
+// Chrome, so this script never fetches a bundled Chromium).
 // The order is placed deterministically through the page's own checkout UI (verified
 // live by the main agent: DEMO-1796169849032). The model is then given that order number
 // and drives only the cross-site dispatch leg - the actual M3 gate. Visitor actions

@@ -1,0 +1,17 @@
+# The pizza Pages project, as deployed.
+#
+# This file pins the deployment's own configuration: it fixes the compatibility date so a
+# deploy from a clean checkout reproduces the same runtime, exactly as deploy/courier does
+# for the courier site. Without it, the pizza project runs on Cloudflare's auto-advancing
+# default date and the two sites can drift onto different runtimes.
+#
+#   node tools/pack-pages.mjs --check
+#   npx wrangler@4 pages deploy --cwd deploy/pizza
+#
+# The pizza site is pure static assets (no functions, no D1, no gateway): it needs no
+# [vars] and no secrets. The courier site's deploy/courier/wrangler.toml is the one carrying
+# the model wiring; changing model provider there is a change to that file plus a redeploy.
+
+name = "conveyor-pizza"
+pages_build_output_dir = "../../.local/pages/pizza-site"
+compatibility_date = "2026-11-01"

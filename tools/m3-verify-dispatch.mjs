@@ -1,4 +1,9 @@
 // M3 step 7.1 - post-dispatch acceptance checks in a real browser.
+//
+// Dependencies: playwright-core (not the full playwright package) driving the system
+// Chrome at CHROME below. Install with: npm install playwright-core
+// (no browser download is needed; the executablePath below points at the installed
+// Chrome, so this script never fetches a bundled Chromium).
 // After a live dispatch returned 201, verify the two remaining acceptance items:
 //   1. the job is visible on the courier's own jobs page (#jobs-list),
 //   2. the pizza site's receipts ledger verifies that job's signature in-browser

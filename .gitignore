@@ -2,6 +2,7 @@ node_modules/
 _baseline/
 .wrangler/
 .local/
+.workbuddy/
 .env
 .env.*
 !.env.example
