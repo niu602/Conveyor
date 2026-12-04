@@ -125,6 +125,10 @@ function refuse(status, message, origins, origin) {
  */
 async function count(db, day, visitor, refused) {
   if (!db) return;
+  // A refusal is a guardrail signal, not a quota: one row per visitor per isolate per
+  // minute, so a caller that trips refusals repeatedly cannot amplify D1 writes. A call
+  // is real spend and is always counted in full.
+  if (refused && !refusalAllowed(visitor, Date.now())) return;
   const column = refused ? "refusals" : "calls";
   const other = refused ? "calls" : "refusals";
   try {
@@ -161,6 +165,27 @@ async function readCount(db, day, bucket) {
 // A coarse per-isolate minute window. D1 holds the durable daily caps; this only smooths
 // bursts, so it does not need to be shared between isolates.
 const minuteWindow = new Map();
+
+// A refusal throttle, so a caller that trips a refusal repeatedly cannot write to D1 on
+// every one. A refusal row is a guardrail signal, not a quota, so one per visitor per
+// isolate per minute is enough; the durable call count is never throttled.
+const refusalThrottle = new Map();
+
+/**
+ * Whether this visitor may write a refusal counter row this minute.
+ *
+ * :param visitor: The caller's pseudonym.
+ * :param now: The current time in milliseconds.
+ * :return: True when the refusal may be counted in D1.
+ */
+function refusalAllowed(visitor, now) {
+  const minute = Math.floor(now / 60000);
+  const seen = refusalThrottle.get(visitor);
+  if (seen && seen.minute === minute) return false;
+  refusalThrottle.set(visitor, { minute });
+  if (refusalThrottle.size > 5000) refusalThrottle.clear();
+  return true;
+}
 
 /**
  * Whether this caller is over the per-minute rate.
@@ -286,10 +311,14 @@ export async function handleGateway(request, env, origins) {
   };
   let upstream;
   try {
+    // A streamed call is bounded here: 120 seconds is far above any normal turn, and a
+    // provider that hangs past it is reported as unreachable rather than left open. The
+    // abort lands in the catch below on the same upstream-unreachable path.
     upstream = await fetch(`${base}/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
       body: JSON.stringify(outbound),
+      signal: AbortSignal.timeout(120000),
     });
   } catch (error) {
     await count(env.DB, day, visitor, true);

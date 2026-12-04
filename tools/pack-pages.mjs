@@ -10,7 +10,7 @@
 // root; here it is a DIRECTORY whose index.js is the entry, so the desk's own modules keep
 // their relative imports and are bundled by Pages rather than rewritten by hand.
 //
-//   _worker.js/index.js          the Pages entry: /api/* to the desk, everything else to ASSETS
+//   _worker.js/index.js          the Pages entry: /api/* to the desk, /llm-gateway/* to the gateway, the rest to ASSETS
 //   _worker.js/worker/index.js   the desk handler, byte-for-byte the file the Worker uses
 //   _worker.js/courier-desk.js   the shared rules, byte-for-byte the file the page uses
 //

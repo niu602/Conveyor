@@ -5,7 +5,7 @@
 # non-secret variables, so a deploy from a clean checkout reproduces the same wiring.
 #
 #   node tools/pack-pages.mjs --check
-#   npx wrangler@4 pages deploy --config deploy/courier/wrangler.toml
+#   npx wrangler@4 pages deploy --cwd deploy/courier
 #
 # Secrets are NOT here and never go in this repository. They are set once, by hand, in the
 # project's Variables and Secrets: UPSTREAM_API_KEY (the model provider's key) and

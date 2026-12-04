@@ -235,8 +235,11 @@ test("the daily caps refuse with the site's own wording, and are configurable", 
 
 test("refusals are counted separately from calls", async () => {
   const env = envWith();
-  await withUpstream(new Response("ok", { status: 200 }), () => handleGateway(chat(GOOD), env, ALLOWED_ORIGINS));
-  await handleGateway(chat({ ...GOOD, model: "not-allowed" }), env, ALLOWED_ORIGINS);
+  // A dedicated caller, so this refusal is the visitor's first of the minute and is counted
+  // in full rather than throttled by an earlier test that already spent this visitor.
+  const req = (body) => chat(body, SITE, { "X-Forwarded-For": "192.0.2.55" });
+  await withUpstream(new Response("ok", { status: 200 }), () => handleGateway(req(GOOD), env, ALLOWED_ORIGINS));
+  await handleGateway(req({ ...GOOD, model: "not-allowed" }), env, ALLOWED_ORIGINS);
   const day = new Date().toISOString().slice(0, 10);
   assert.deepEqual(env.DB.rows.get(`${day}|TOTAL`), { calls: 1, refusals: 1 });
   const buckets = [...env.DB.rows.keys()].filter((key) => !key.endsWith("|TOTAL"));
@@ -256,4 +259,66 @@ test("the deployed entry routes the gateway before it builds the desk", async ()
   const reply = await desk.fetch(new Request("https://x/llm-gateway/models", { headers: { Origin: SITE } }), envWith());
   assert.equal(reply.status, 200);
   assert.deepEqual((await reply.json()).data.map((entry) => entry.id), ALLOWED_MODELS);
+});
+
+test("an upstream that hangs past the timeout is reported as unreachable and counted", async () => {
+  // Make the gateway's 120-second bound fire immediately, without waiting for it, and
+  // let the fetch itself never answer: the abort is what rejects it, exactly as a hung
+  // provider would once the bound fires.
+  const realTimeout = AbortSignal.timeout;
+  AbortSignal.timeout = () => {
+    const ctrl = new AbortController();
+    ctrl.abort(new Error("The operation timed out."));
+    return ctrl.signal;
+  };
+  const real = globalThis.fetch;
+  let seenSignal;
+  globalThis.fetch = async (url, init) => {
+    seenSignal = init.signal;
+    // The bound may already have fired before fetch is called, so check the state first:
+    // an aborted signal's abort event will not dispatch a second time.
+    if (init.signal.aborted) return Promise.reject(init.signal.reason);
+    return new Promise((_, reject) => {
+      init.signal.addEventListener("abort", () => reject(init.signal.reason));
+    });
+  };
+  try {
+    const env = envWith();
+    // A dedicated caller, so the refusal throttle below is not already spent.
+    const reply = await handleGateway(chat(GOOD, SITE, { "X-Forwarded-For": "203.0.113.7" }), env, ALLOWED_ORIGINS);
+    assert.equal(reply.status, 502, "a timed-out upstream is the upstream-unreachable path");
+    assert.equal(reply.headers.get("Access-Control-Allow-Origin"), SITE);
+    assert.ok(!(await reply.text()).includes("timed out"), "the visitor sees a sentence, not the abort reason");
+    const day = new Date().toISOString().slice(0, 10);
+    assert.equal(env.DB.rows.get(`${day}|TOTAL`).refusals, 1, "a timeout is counted as a refusal");
+    assert.equal(env.DB.rows.get(`${day}|TOTAL`).calls, 0, "a timeout must not count as a call");
+    assert.ok(seenSignal && typeof seenSignal === "object", "the upstream call carries a signal bound");
+  } finally {
+    AbortSignal.timeout = realTimeout;
+    globalThis.fetch = real;
+  }
+});
+
+test("a repeated refusal from one visitor writes to D1 at most once per minute", async () => {
+  const env = envWith();
+  // A dedicated caller, so the throttle is exercised on its own rather than after other
+  // tests have already spent this visitor's minute.
+  const req = (body) => chat(body, SITE, { "X-Forwarded-For": "198.51.100.9" });
+  const day = new Date().toISOString().slice(0, 10);
+
+  await handleGateway(req({ ...GOOD, model: "not-allowed" }), env, ALLOWED_ORIGINS);
+  // The rows are keyed by `<day>|<visitor>`; hold the visitor row's full key, not just the
+  // pseudonym, so the lookups below match exactly.
+  const bucketKey = [...env.DB.rows.keys()].find((key) => !key.endsWith("|TOTAL"));
+  assert.equal(env.DB.rows.get(bucketKey).refusals, 1, "the first refusal is counted");
+
+  // Two more refusals from the same visitor in the same minute: the throttle holds, so
+  // neither writes to D1 again. The refusal itself is still refused.
+  await handleGateway(req({ ...GOOD, model: "not-allowed-again" }), env, ALLOWED_ORIGINS);
+  await handleGateway(chat("{not json", SITE, { "X-Forwarded-For": "198.51.100.9" }), env, ALLOWED_ORIGINS);
+  assert.equal(env.DB.rows.get(bucketKey).refusals, 1, "a second refusal in the same minute must not write to D1 again");
+  assert.equal(env.DB.rows.get(`${day}|TOTAL`).refusals, 1, "the site total is throttled along with the visitor");
+
+  const stillRefused = await handleGateway(req({ ...GOOD, model: "not-allowed-third" }), env, ALLOWED_ORIGINS);
+  assert.equal(stillRefused.status, 400, "the throttle changes counting, not the refusal status");
 });
