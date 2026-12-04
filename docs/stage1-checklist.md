@@ -66,8 +66,9 @@ MUST NOT 替换成站方自己的 provider key**；另有一个**独立的 defau
 3. `node SKILL_DIR/scripts/check_partner.mjs <线上 network URL>`（不带 `--origin`）通过。
 
 **判据**：两站六个公开文件均 200 且带 `Access-Control-Allow-Origin: *`；`_headers` 已就位（`b03045f`）。
-**证据位**：`docs/m3-*.png` + `raw-m3-*.txt`（待取）。
-**状态**：待上线。two-agent 口径见前置 A。
+**证据位**：`docs/m3-*.png` + `raw-m3-*.txt`。
+**状态**：**线上已证（2026-12-04，HEAD `893a5e0`）**：`docs/raw-m3-deploy.txt` §5.1 探活 13 checked / 0 failed；
+第三方视角海外可达性已实测；`node SKILL_DIR/scripts/check_partner.mjs` 线上 URL 通过。two-agent 口径见前置 A。
 
 ### 第 2 条 · 用已发布的默认 router 与 model 在浏览器里跑起来；若提供 BYOK 也要证
 
@@ -82,8 +83,12 @@ MUST NOT 替换成站方自己的 provider key**；另有一个**独立的 defau
 **判据**：默认路径依赖 publisher_funded 网关上线（前置 C）；网关须满足 `bundle_and_hosting.md:353-380`
 的三条必做 + 五条自保（origin 白名单、按访客限流、花费上限、model 白名单、不记访客内容），
 且 **`base_url` ≠ `byok_router`**（build 会拒相等的 manifest）。
-**本地已证**：套 A deepseek 直连（BYOK）、套 B glm-4-plus 经反代，见 `m2-unknown.md` §9。
-**状态**：待上线 + 网关未建。
+**线上已证**：`docs/raw-m3-deploy.txt` §5.2（网关外部自检 9 项全过）与 §5.3（真浏览器跨站，settings 面板
+逐字显示 "paid for by this site, no key needed"，截图 `docs/m3-live-settings.png` / `docs/m3-live-crosssite.png`）；
+默认 flash 派单写链路已实测 `201`（2026-12-04，HEAD `893a5e0`，工单 `J-7bcef323-…`，
+见 `docs/raw-m3-dispatch-live.txt`）。
+**BYOK 路径**：字段可编辑与预填已实测（`disabled=false / readOnly=false`），**端到端改 URL 实跑未做**（任务 7.2，待书生 key），如实保留缺口。
+**状态**：默认路径**线上已证**；BYOK 路径待 7.2。
 
 ### 第 3 条 · 调用内部 agent 与至少一个 grounded capability
 
@@ -95,8 +100,9 @@ trace 里应出现 `website_request_quote`（注册本地 site action）并返�
 
 **判据**：答案数字必须来自 tool result，不是模型编的。跑腿计价可手算核对：
 north 450 / 18min，medium +200，超过 2 件每件 +50。
-**本地已证**：`m1-real-llm.md`、`m2-mandate.md`。
-**状态**：本地已证，线上待复现。
+**线上已证**：`docs/raw-m3-deploy.txt` §5.3——真浏览器跨站 trace 逐字 `RESULT website_request_quote ×3`，
+报价 200 应答，截图 `docs/m3-live-crosssite.png`。
+**状态**：线上已证（2026-12-04，HEAD `893a5e0`）。
 
 ### 第 4 条 · 用户批准后，从第二个 origin 加载指名网络并在调用方浏览器里本地运行
 
@@ -108,8 +114,9 @@ north 450 / 18min，medium +200，超过 2 件每件 +50。
 **判据**：allow 之前 Network 面板对跑腿 origin **零请求**；卡片文案与 `link_labels` 一致。
 **依赖**：披萨 manifest 的 `allowed_peers` 与 HOCON 的 partner URL 必须换成线上域名
 （`tools/deploy-origins.mjs --check` 会把未换的列出来并 exit 1）。
-**本地已证**：`m2-mandate-panel.png`、四分支演练。
-**状态**：本地已证，线上待复现。
+**线上已证**：`docs/raw-m3-deploy.txt` §5.3（consent 卡先出现、点 allow 后才发请求，卡片指名线上域名）；
+派单写链路线上 201（HEAD `893a5e0`，`docs/raw-m3-dispatch-live.txt`）。
+**状态**：线上已证（2026-12-04）。
 
 ### 第 5 条 · 访客 key 生效时，第二站永远拿不到它，也改不了调用方的 router
 
@@ -121,8 +128,9 @@ north 450 / 18min，medium +200，超过 2 件每件 +50。
 **判据**：§4「Credential handling」列的禁止位置全部为空——URL、manifest、网络文件、prompt、
 action 参数、trace、analytics、peer 请求。
 **注意**：这正是前置 B 要求网关拆端点的原因；BYOK 转发端点若注入站方 key 就违反 §4。
-**本地已证**：`m1-real-llm.md` 的 CORS/凭据段。
-**状态**：本地已证，线上待复现（线上必须重抓，不能引用本地抓包）。
+**状态**：**缺口保留，待 7.2**——BYOK 模式端到端线上抓包未做（需要书生 key 后按 7.2 实跑），
+不能引用本地抓包顶替线上证据。网关拆端点的形状已按前置 B 落地（`/byok/v1` 透传 + `/llm-gateway` 默认推断），
+默认路径（无访客 key）线上已证（见第 2 条）。
 
 ### 第 6 条 · 私有上下文在 peer 侧缺席，除非显式放行某个命名字段
 
@@ -134,8 +142,10 @@ action 参数、trace、analytics、peer 请求。
 
 **判据**：`requestDigest` 故意排除 PII（`courier-desk.js`），收据 `SIGNED_FIELDS` 亦排除；
 段 2 已有用例锁死「四个 PII 字段不在收据里」与「页面不画 PII」。
-**本地已证**：`m2-receipts.md` §7、`raw-m2-receipt-sign.txt`（`PII in receipt: []`）。
-**状态**：本地已证，线上待复现。
+**线上已证**：2026-12-04 HEAD `893a5e0` 线上派单轮——跑腿站 `/api/jobs` 返回的工单仅含
+quoteId / orderRef / dropZone / parcelSize / itemCount / feeCents（见 `docs/raw-m3-dispatch-live.txt`），
+无姓名/电话/地址；披萨站 `#receipts` 对账页收据验签 VERIFIED 且无 PII（截图 `docs/m3-receipts-verified-7503f2e.png`）。
+**状态**：线上已证（2026-12-04）。
 
 ### 第 7 条 · 四种坏情况都要被拦住并有可见错误
 
@@ -152,8 +162,11 @@ action 参数、trace、analytics、peer 请求。
 
 **本地已证**：over-budget 有 D 证据（`AGENT 181564ms` / `LLM 111803ms` / `COMPOSITION_LIMIT` /
 `Skipped Conveyor Courier`，`m2-unknown-deadline.png`）；denied origin 有自动化用例（陌生 origin 403 无 ACAO）。
-**缺口**：invalid network 与 composition cycle **尚无专门证据**，需在线上各造一次并截图。
-**状态**：部分本地已证，两项待补。
+**线上已证**：over-budget 的 90 秒 peer 预算拒绝已在线上真实发生并被记录——2026-12-04 HEAD `7cc1a3d` 轮
+派单被拒 "the network was already consulted for this query"（`docs/raw-m3-dispatch-live.txt` 同日轮次），
+最终版脚本以等待 95 秒窗口过期规避（HEAD `7503f2e` 轮成功）。
+**缺口**：invalid network 与 composition cycle **仍无专门线上证据**，需在线上各造一次并截图。
+**状态**：over-budget / denied origin 已证；invalid network 与 composition cycle 两项待补。
 
 ---
 
