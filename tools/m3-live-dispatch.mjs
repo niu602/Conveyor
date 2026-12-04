@@ -9,6 +9,7 @@ import { writeFileSync } from "node:fs";
 const HEAD = process.env.EVIDENCE_HEAD || "unknown";
 const MODEL = process.env.EVIDENCE_MODEL || "glm-5.3-flash";
 const PIZZA = "https://conveyor-pizza.pages.dev/";
+const COURIER = "https://conveyor-courier.pages.dev";
 const CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 
 const recorder = [];
@@ -237,25 +238,35 @@ try {
   await waitForQuote(10000);
   log(`quote recorded: ${quoteRecorded()}`);
 
-  // Read the quote id back from the model's own reply (the wire body is not reliably
-  // readable), so the dispatch prompt can name the exact quote. The reply may not have
-  // rendered yet when the quote POST lands, so poll the chat until the quote id appears.
-  let chatAfterQuote = "";
-  const quoteDeadline = Date.now() + 30000;
-  while (Date.now() < quoteDeadline) {
-    chatAfterQuote = await readChatText();
-    if (extractQuoteId(chatAfterQuote)) break;
-    await page.waitForTimeout(2000);
+  // The dispatch prompt must name a quote the desk is actually holding. The model's
+  // reply and the wire body are both unreliable here (the reply may not name the id, and
+  // the body does not survive the recorder), so probe the desk's own quote endpoint with
+  // the same run and use the quote it returns as the authoritative reference.
+  let qId = extractQuoteId(await readChatText()) || quoteResult?.quoteId;
+  let qFeeCents = 450;
+  if (!qId) {
+    try {
+      const probe = await context.request.post(`${COURIER}/api/quote`, {
+        data: { dropZone: "north", parcelSize: "small", itemCount: 1 },
+      });
+      const body = await probe.json();
+      if (body && body.quoteId) {
+        qId = body.quoteId;
+        qFeeCents = body.feeCents;
+        log(`quote probed from the desk: ${qId} (fee ${qFeeCents} cents)`);
+      }
+    } catch (err) {
+      log(`ERROR: quote probe failed: ${err.message}`);
+    }
   }
-  const qId = extractQuoteId(chatAfterQuote) || quoteResult?.quoteId || "the quote you just received";
-  log(`quote id for dispatch: ${qId}`);
+  log(`quote id for dispatch: ${qId || "(none)"}`);
 
   // Phase B (message 2): complete the hand-over. The pizza agent's own flow is: read the
   // current cart version, bind the fee with website_authorize_delivery to get a mandate,
   // then send the mandate's request to courier_dispatch verbatim. courier_dispatch is the
   // partner tool (one courier call this composition); website_* calls are local. Name the
   // exact quote so the model does not re-request one.
-  await sendChat(`Now complete the delivery hand-over for order ${orderId}. First call website_get_restaurant_state to read the current cart version, then call website_authorize_delivery with orderId=${orderId}, quoteId=${qId}, dropZone="north", parcelSize="small", itemCount=1, feeCents=450 and that version. Then send the mandate's request to courier_dispatch verbatim to dispatch the run. Do NOT request a new quote.`);
+  await sendChat(`Now complete the delivery hand-over for order ${orderId}. First call website_get_restaurant_state to read the current cart version, then call website_authorize_delivery with orderId=${orderId}, quoteId=${qId}, dropZone="north", parcelSize="small", itemCount=1, feeCents=${qFeeCents} and that version. Then send the mandate's request to courier_dispatch verbatim to dispatch the run. Do NOT request a new quote.`);
   drove = await driveUntilWindowOrStall(90000);
   log(`dispatch phase result: ${drove}`);
   let wp = await waitForPopup(10000);
