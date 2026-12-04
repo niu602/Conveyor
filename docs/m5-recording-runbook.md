@@ -9,8 +9,17 @@
 - **跑腿站（被调方）**：https://conveyor-courier.pages.dev
 
 模型默认 **flash**（`glm-5.3-flash`，站方付费、无需 key）。
-若某轮报 `render_cruse: Invalid info component`（CRUSE 的 info 组件要求 `fields` 为 label→value 对象，模型给了别的形状），
-**该轮**按方案 A 临时切 `glm-4-plus`（只改变量、重部署），跑通后切回 flash。两轮消耗都记 `docs/usage-log.md`。
+**最终结论（2026-12-04，HEAD `7503f2e` 线上实测）**：默认 flash 路径**已验证可用**——
+用最终版捕获脚本在线上完整跑通：询价 → 90 秒预算等待 → 派单，`POST /api/dispatch => 201`，
+工单字段、jobs 页可见、收据独立验签四项验收全过。**录屏按 flash 默认档进行，无需切模型**。
+
+降级预案（**仅当**录屏中模型链路出现 flash 行为缺陷——如反复触发 `render_cruse: Invalid info component`、
+工具调用停滞或派单不落地——才启用）：临时切 **`glm-4-plus`**。操作步骤：
+**只修改 `deploy/courier/wrangler.toml`** 的 `UPSTREAM_MODEL = "glm-4-plus"`，
+**然后重新部署**（`npx --yes wrangler@4 pages deploy --cwd deploy/courier --project-name conveyor-courier --branch main`），
+**不要直接改 Cloudflare 控制台的生产环境变量**（会让仓库与线上漂移）。
+跑通后切回 flash（同一文件改回 `glm-5.3-flash` 再重新部署）。
+两轮消耗都记 `docs/usage-log.md`。
 
 > **消息与预算（录屏全程遵守）**：每条消息（每个回合）只能联系跑腿站**一次**——运行期对同一伙伴每 90 秒组合限一次调用。
 > **询价（镜头 ②/③）与派单（镜头 ④）必须分两条消息发**，不能在同一句里既询价又派单，否则第二次调用会被预算拒绝。
@@ -120,6 +129,7 @@
 2. 镜头 ④ 写窗口提交后，跑腿站 `#jobs` 可见工单；披萨站 `#receipts` 收据 **verified**。
 3. 镜头 ⑦ unknown 面板**入帧 ≥2 秒**，DOM 文本与 rec11 一致。
 4. 画面里**无第三方商标、无未授权音乐/素材**；无浏览器个人信息（账号头像、书签栏）。
-5. 若中途切过 `glm-4-plus`，两轮消耗已记 `docs/usage-log.md`，并已切回 flash。
+5. 若中途按降级预案切过 `glm-4-plus`：确认是通过**修改 `deploy/courier/wrangler.toml` 后重新部署**完成的、
+   未直接改控制台变量，两轮消耗已记 `docs/usage-log.md`，并已切回 flash 重新部署。
 
 **哪一步不稳就改本手册或剧本，不带着问题交片。**
