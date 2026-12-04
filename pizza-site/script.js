@@ -860,7 +860,7 @@ export class App {
   static courierRequest(bound) {
     return `Dispatch ${bound.orderId}, quote ${bound.quoteId}: `
       + `${bound.dropZone}, ${bound.parcelSize}, ${bound.itemCount} items, `
-      + `fee ${App.money(bound.feeCents)}.`;
+      + `fee ${App.money(bound.feeCents)} (${bound.feeCents} cents).`;
   }
 
   /**
