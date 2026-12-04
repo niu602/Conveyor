@@ -10,8 +10,13 @@ payment is taken.
 
 ## Run it
 
-From the repository root, with the official repository checked out at `D:\OpenAgenticWeb`
-(the commands below assume that path; change `SKILL_DIR` if yours differs):
+The site is live at **https://conveyor-courier.pages.dev**. Open it to get a quote,
+refresh the desk, look up a job, cancel one, and ask the assistant — the assistant runs
+on the site's paid model gateway, so no key is needed.
+
+To develop locally, from the repository root with the official repository checked out at
+`D:\OpenAgenticWeb` (the commands below assume that path; change `SKILL_DIR` if yours
+differs):
 
 ```powershell
 $SKILL_DIR = "D:\OpenAgenticWeb\skills\agentify-website"
@@ -23,8 +28,8 @@ node D:\Conveyor\courier-site\worker\local-server.mjs --port 8086
 node "$SKILL_DIR\scripts\serve_site.mjs" D:\Conveyor\courier-site --port 8085 --open-as localhost
 ```
 
-Open <http://localhost:8085/>. The page works without the assistant: get a quote, refresh
-the desk, look up a job and cancel one.
+Open <http://localhost:8085/> locally (the deployed site is the Pages URL above). The page
+works without the assistant: get a quote, refresh the desk, look up a job and cancel one.
 
 To talk to the assistant, expand **⚙ AI model settings**, paste a key for the provider you
 choose, and select **Save and start**. Afterwards select **Delete setup** under
@@ -106,8 +111,10 @@ Every dispatch carries an `idempotency_key`. A replay of a key returns the first
 unchanged, even when the second call carries different details. A call whose outcome is
 unknown is settled by reading the job, never by dispatching again.
 
-CORS is limited to `http://localhost:8085` and `http://127.0.0.1:8084`. Business endpoints
-never send `*`; a stranger gets 403 and no CORS header.
+CORS is limited to the two deployed origins, `https://conveyor-courier.pages.dev` and
+`https://conveyor-pizza.pages.dev` (locally `http://localhost:8085` and
+`http://127.0.0.1:8084`). Business endpoints never send `*`; a stranger gets 403 and no
+CORS header.
 
 To deploy, create a D1 database, put its id in `worker/wrangler.toml`, apply
 `worker/schema.sql`, and set `DeskClient.LOCAL_BASE` in `desk-client.js` to the deployed
@@ -116,13 +123,14 @@ Worker's origin. Add that origin to `ALLOWED_ORIGINS` in `worker/index.js` if it
 ## Calling this site
 
 The network URL is the folder that holds `agent-manifest.json`, then the network name:
+`https://conveyor-courier.pages.dev/courier_dispatch` online, or
 `http://localhost:8085/courier_dispatch` on this machine.
 
 A calling site adds:
 
-- `allowed_peers`: `"http://localhost:8085"`
-- the calling agent's `tools`: `"http://localhost:8085/courier_dispatch"`
-- `link_labels`: `"http://localhost:8085/courier_dispatch": "Conveyor Courier"`
+- `allowed_peers`: `"https://conveyor-courier.pages.dev"` (locally `"http://localhost:8085"`)
+- the calling agent's `tools`: `"https://conveyor-courier.pages.dev/courier_dispatch"`
+- `link_labels`: `"https://conveyor-courier.pages.dev/courier_dispatch": "Conveyor Courier"`
 
 The caller's visitor sees a consent card naming this site before anything is fetched.
 **Always allow** skips the card for that host until the page is reloaded. The card shows

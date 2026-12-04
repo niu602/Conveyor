@@ -19,17 +19,23 @@ official example. The additions are: the `courier_dispatch` partner tool, its
 `#courier-note` paragraph under **Find us** and its `courier` page fact, the greeting and
 sample query, and the third entry in the tests' `PARTNERS` table.
 
-Run it with the official repository checked out at `D:\OpenAgenticWeb`:
+## Run it
+
+The site is live at **https://conveyor-pizza.pages.dev**. Open it to browse the menu,
+fill the cart, place a demo order, and ask the assistant — the site pays for the model,
+so no key is needed. The public files carry the CORS header, so other agent sites can
+call this one.
+
+To develop locally, with the official repository checked out at `D:\OpenAgenticWeb`:
 
 ```powershell
 $SKILL_DIR = "D:\OpenAgenticWeb\skills\agentify-website"
 node "$SKILL_DIR\scripts\serve_site.mjs" D:\Conveyor\pizza-site --port 8084 --open-as 127.0.0.1
 ```
 
-Open http://127.0.0.1:8084/, the address it prints. The skill's server sends the
-CORS header on the public files, so other agent sites can call this one. Use
-the local server rather than opening `index.html` from disk: browsers don't run
-JavaScript modules from `file://` pages.
+Open http://127.0.0.1:8084/, the address it prints (local only; the deployed site is the
+Pages URL above). Use the local server rather than opening `index.html` from disk:
+browsers don't run JavaScript modules from `file://` pages.
 
 ## Try it
 
@@ -72,8 +78,9 @@ date and the opening hours before it orders.
 The assistant asks one partner site's assistant, at most once per message:
 
 - **Conveyor Courier**, about parcel runs, at the network URL
-  `http://localhost:8085/courier_dispatch`. This one shares a write, so it can
-  accept a delivery for this site's visitor, not just answer questions.
+  `https://conveyor-courier.pages.dev/courier_dispatch` online (`http://localhost:8085/courier_dispatch`
+  locally). This one shares a write, so it can accept a delivery for this site's
+  visitor, not just answer questions.
 
 Tidewhistle Guesthouse and Marrow Point Harbor Tours were partners in the forked
 example and were **cut on 2026-11-29**. They are the skill's example sites, this
@@ -117,7 +124,9 @@ nothing is sent to the partner, and the assistant should say so and give that
 link. It should do the same when a partner is not running.
 
 Other agent sites can call this network at
-`http://127.0.0.1:8084/little_oven_pizza`. It then runs in their visitor's browser.
+`https://conveyor-pizza.pages.dev/little_oven_pizza` online
+(`http://127.0.0.1:8084/little_oven_pizza` locally). It then runs in their visitor's
+browser.
 This site defines one read in `bridge/bridge-actions.js` — the menu, the time and
 the page's facts, such as opening hours and delivery — and one order,
 `place_order` in `bridge/order-window.js`, which opens this site's own window
@@ -135,7 +144,8 @@ them to North town." After the consent card, the courier's assistant reads its o
 table and quotes the run. This site's assistant reports the fee and the trip time, and
 only once you agree to that fee does it ask the courier to accept the delivery.
 
-That acceptance opens **the courier's own window**, on `localhost:8085`, not a dialog on
+That acceptance opens **the courier's own window**, on the courier's origin
+(`https://conveyor-courier.pages.dev` online, `localhost:8085` locally), not a dialog on
 this page. There you see the zone, the parcel, the fee and how long the quote lasts, and
 you type your name, phone number and address. Those go straight to the courier's desk.
 This chat gets back only the job number, the status, the fee and the trip minutes. Press

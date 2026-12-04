@@ -86,10 +86,23 @@ concierge-site/  M6 (optional): third site that convenes peers
 | M5 Materials | 12-21 → 1-3 | English README, screenshots, demo video script and recording, Devpost draft |
 | M6 Optional | 1-4 → 1-8 | `concierge-site` multi-party demo, only if the schedule holds |
 
+## Run it
+
+The two sites are live and free to test:
+
+- **Pizza (caller):** https://conveyor-pizza.pages.dev
+- **Courier (callee):** https://conveyor-courier.pages.dev
+
+Open either URL in a browser. The pizza site's assistant places demo orders and hands a
+delivery to the courier; the courier's desk prices runs, records jobs, and verifies
+receipts on its own origin. Both assistants run on the site's paid model gateway, so no
+key is needed.
+
 ## Develop
 
-Requires Node.js 22 or newer. The base repository must be checked out at the pinned
-commit; the build script is run from there rather than copied here.
+Local URLs below are a development convention only; the deployed sites use the Pages
+origins above. Requires Node.js 22 or newer. The base repository must be checked out at
+the pinned commit; the build script is run from there rather than copied here.
 
 ```shell
 git clone https://github.com/cognizant-ai-labs/agentic-web
