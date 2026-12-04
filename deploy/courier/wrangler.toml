@@ -25,7 +25,7 @@ database_id = "5113744e-213b-49fd-8658-a8091cdf0367"
 
 [vars]
 UPSTREAM_BASE_URL = "https://open.bigmodel.cn/api/paas/v4"
-UPSTREAM_MODEL = "glm-4-plus"
+UPSTREAM_MODEL = "glm-5.3-flash"
 # Output tokens the gateway sets because the runtime sends none. Large enough that a
 # tool call's arguments are not cut off mid-JSON.
 UPSTREAM_MAX_TOKENS = "4096"
