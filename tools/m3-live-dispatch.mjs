@@ -254,28 +254,39 @@ try {
     await page.waitForTimeout(budgetWait);
   }
 
-  // The dispatch prompt must name a quote the desk is actually holding. The model's
-  // reply and the wire body are both unreliable here (the reply may not name the id, and
-  // the body does not survive the recorder), so probe the desk's own quote endpoint with
-  // the same run and use the quote it returns as the authoritative reference.
-  let qId = extractQuoteId(await readChatText()) || quoteResult?.quoteId;
+  // The dispatch prompt must name a quote the desk is actually holding. The desk's own
+  // /api/quote endpoint is the AUTHORITATIVE source: probe it with the same run and use
+  // the quote it returns. The chat transcript is only a fallback for when the probe
+  // fails (the model's reply may or may not name the id). Whichever source supplied the
+  // id is logged here and recorded in the raw evidence.
+  let qId = null;
   let qFeeCents = 450;
+  let quoteSource = "none";
+  try {
+    const probe = await context.request.post(`${COURIER}/api/quote`, {
+      data: { dropZone: "north", parcelSize: "small", itemCount: 1 },
+    });
+    const body = await probe.json();
+    if (body && body.quoteId) {
+      qId = body.quoteId;
+      qFeeCents = body.feeCents;
+      quoteSource = "desk-probe";
+      log(`quote probed from the desk: ${qId} (fee ${qFeeCents} cents)`);
+    } else {
+      log(`ERROR: desk probe returned no quoteId (probe status ${probe.status()})`);
+    }
+  } catch (err) {
+    log(`ERROR: quote probe failed: ${err.message}`);
+  }
   if (!qId) {
-    try {
-      const probe = await context.request.post(`${COURIER}/api/quote`, {
-        data: { dropZone: "north", parcelSize: "small", itemCount: 1 },
-      });
-      const body = await probe.json();
-      if (body && body.quoteId) {
-        qId = body.quoteId;
-        qFeeCents = body.feeCents;
-        log(`quote probed from the desk: ${qId} (fee ${qFeeCents} cents)`);
-      }
-    } catch (err) {
-      log(`ERROR: quote probe failed: ${err.message}`);
+    // Fallback only: the chat transcript. Record that this weaker source was used.
+    qId = extractQuoteId(await readChatText()) || quoteResult?.quoteId;
+    if (qId) {
+      quoteSource = "chat-fallback";
+      log(`quote id recovered from the chat transcript: ${qId} (source: chat-fallback)`);
     }
   }
-  log(`quote id for dispatch: ${qId || "(none)"}`);
+  log(`quote id for dispatch: ${qId || "(none)"} (source: ${quoteSource})`);
 
   // Phase B (message 2): complete the hand-over. The pizza agent's own flow is: read the
   // current cart version, bind the fee with website_authorize_delivery to get a mandate,
@@ -341,6 +352,7 @@ const raw = [
   `Browser: Playwright + system Chrome, headless. Order placed via the page checkout UI (DEMO-...); model drove the cross-site dispatch leg.`,
   `Visitor actions (consent, window open, typing, submit) driven by Playwright.`,
   `Order id: ${orderId || "(not read)"}. Outcome: ${outcome}`,
+  `Quote for dispatch: ${qId || "(none)"} | fee: ${qFeeCents} cents | source: ${quoteSource}`,
   "",
   "=== dispatch responses (recorder) ===",
   ...dispatchLines,
