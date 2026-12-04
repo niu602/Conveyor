@@ -995,6 +995,56 @@ class CourierSiteTest {
   }
 
   /**
+   * The one-call accept instruction is in both the published network and its .hocon
+   * source: the built file must carry it, and the source of truth must carry it too, so
+   * a rebuild keeps it and the build output can never drift from the source.
+   */
+  static async testPublishedNetworkAndSourceCarryTheOneCallAcceptInstruction() {
+    const loaded = await CourierSiteTest.load();
+    const spec = loaded.network.getAgentSpec(loaded.network.findFrontMan());
+    assert.ok(
+      spec.instructions.includes("Call website_confirm_dispatch once"),
+      "The published network lost the one-call accept instruction.",
+    );
+    const source = await readFile(new URL(`../${NETWORK_NAME}.hocon`, import.meta.url), "utf8");
+    assert.ok(
+      source.includes("Call website_confirm_dispatch once"),
+      "The .hocon source lost the one-call accept instruction.",
+    );
+  }
+
+  /**
+   * A partner dispatch missing the order ref or the parcel summary is refused at
+   * argument validation: nothing opens a window and nothing reaches the desk.
+   */
+  static async testBridgeWriteRejectsAMissingPartnerFieldAtValidation() {
+    const shared = await CourierSiteTest.bridgeActions();
+    const write = shared.get(BRIDGE_WRITE);
+    const registry = new ActionRegistry();
+    registry.register(CourierSiteTest.scope(), write, write.execute);
+    const ref = CourierSiteTest.ref(registry, BRIDGE_WRITE);
+    const base = {
+      quoteId: "Q-11112222-3333-4444-5555-666677778888",
+      expectedFeeCents: 450,
+      dropZone: "north",
+      parcelSize: "small",
+      itemCount: 2,
+    };
+    assert.throws(
+      () => registry.prepare({ kind: "action", action: ref, arguments: { ...base, itemSummary: "1 items" } }),
+      /Missing arguments\.pizzaOrderRef/,
+      "A dispatch without the order ref must fail validation.",
+    );
+    assert.throws(
+      () => registry.prepare({ kind: "action", action: ref, arguments: { ...base, pizzaOrderRef: "DEMO-1" } }),
+      /Missing arguments\.itemSummary/,
+      "A dispatch without the parcel summary must fail validation.",
+    );
+    // A complete call passes validation; the window then decides, as it does in the browser.
+    registry.prepare({ kind: "action", action: ref, arguments: { ...base, pizzaOrderRef: "DEMO-1", itemSummary: "1 items" } });
+  }
+
+  /**
    * The build refuses instructions over 5000 characters. This keeps a working margin, so
    * a new site line has somewhere to go without first breaking the build.
    */
@@ -1008,6 +1058,8 @@ class CourierSiteTest {
 test("the network is valid and calls no partner", CourierSiteTest.testNetworkIsValid);
 test("the site pays for the default router, and a visitor's key goes elsewhere", CourierSiteTest.testModelRoutersArePublisherFundedAndDistinct);
 test("the front agent's instructions keep a margin under the build's limit", CourierSiteTest.testInstructionsStayWithinBudget);
+test("the network and its source both carry the one-call accept instruction", CourierSiteTest.testPublishedNetworkAndSourceCarryTheOneCallAcceptInstruction);
+test("the bridge write refuses a missing partner field at validation", CourierSiteTest.testBridgeWriteRejectsAMissingPartnerFieldAtValidation);
 test("every agent tool is registered by the page or the bridge", CourierSiteTest.testActionsMatchManifest);
 test("the read action runs as a model tool within the budget", CourierSiteTest.testReadActionRunsAsTool);
 test("the read gives the fee table, the rules and each page fact", CourierSiteTest.testReadStateGivesTableAndFacts);
