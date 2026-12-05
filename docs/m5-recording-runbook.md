@@ -123,9 +123,15 @@
 - **8.1 补录口径（已做，2026-12-05，HEAD 80477ef）**：M2 的末帧冻结（Chrome 对被遮挡页面停产帧）
   **只影响有头录制**——headless 判真伪成功：写窗口 `POST /api/dispatch/check` 200 → 提交后写与 5 次读回
   全被掐（6×ERR_FAILED）→ 45 秒读回耗尽 → unknown 终态面板渲染，**源码零改动、未加开发旗标**。
-  补录直接用 headless 素材：面板入帧截图 `docs/m5-seg7-panel-80477ef-{1,2,3}.png`（三帧跨 3.2 秒，
-  panel DOM 与 rec11 逐字一致）、主页面诚实报告截图 `docs/m5-seg7-report-80477ef.png`、
-  原始证据 `docs/raw-m5-seg7-live.txt`；探针为 `tools/m5-seg7-probe.mjs`。
+  补录直接用 headless 素材：面板入帧截图 `docs/m5-seg7-panel-80477ef-{1,2,3}.png`、
+  主页面诚实报告截图 `docs/m5-seg7-report-80477ef.png`、原始证据 `docs/raw-m5-seg7-live.txt`；
+  探针为 `tools/m5-seg7-probe.mjs`。
+  **三帧口径**：三张 panel 截图为同一静态终态面板的连续拍摄（MD5 相同：
+  `7626e093020893a0ecbcd122c2869346`），**入帧 ≥2 秒的判据以 `raw-m5-seg7-live.txt` 时间戳为准**
+  （panel 渲染 `00:40:50.140` → 第三帧 `00:40:53.423`，跨 **3.283 秒**），不以图片差异为准。
+  **面板文案口径**：panel DOM 与 `docs/m2-unknown.md` §6.3 演练 C unknown 终态面板**逐字一致**
+  （rec11 在 `m2-acceptance.md` §3.3 的引用措辞是"double-book the run / nothing was charged"，
+  属主页面报告口径，与新 panel DOM 不同，勿混用）。
 - **时长预算**：30–60 秒。
 - **失败重试说法**：若仍停在 "Confirming with the desk" 或未到 unknown，重掐重录，保证掐网时机正确；
   掐网必须落在"表单已显示且已填、尚未提交"之间，早于写窗口打开会直接 refusal、表单不显示。

@@ -71,8 +71,9 @@
 - [ ] **失败重试**：停在 "Confirming with the desk" 或未到 unknown，**重掐重录**；掐网早于写窗口打开会直接 refusal、表单不显示
 - [x] **前置确认**：末帧冻结问题的补录口径（8.1）**已完成（2026-12-05，HEAD 80477ef）**——headless 判真伪成功，
   末帧冻结只影响有头录制，直接用 headless 素材补录，源码零改动、未加开发旗标。证据：
-  `docs/m5-seg7-panel-80477ef-{1,2,3}.png`（面板入帧 ≥2 秒，panel DOM 与 rec11 逐字一致）、
-  `docs/m5-seg7-report-80477ef.png`、原始证据 `docs/raw-m5-seg7-live.txt`
+  `docs/m5-seg7-panel-80477ef-{1,2,3}.png`（面板入帧 ≥2 秒，panel DOM 与 `docs/m2-unknown.md`
+  §6.3 演练 C unknown 终态面板逐字一致）、`docs/m5-seg7-report-80477ef.png`、
+  原始证据 `docs/raw-m5-seg7-live.txt`
 
 ## 录完自检（交片前）
 
