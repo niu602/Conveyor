@@ -63,12 +63,16 @@
 
 ## 镜头 ⑦ · 掐网 unknown
 
-- [ ] **入口**：跑腿站 `#assistant`
+- [ ] **入口**：**披萨站 `#assistant`**（跑腿站 `#assistant` 无法触发写窗口：`confirm_dispatch` 仅 bridge 注册、
+  网关不下发；须走 披萨站 → `courier_dispatch` → bridge → 写窗口 popup 拓扑，实证见 `docs/raw-m5-seg7-diag3.txt`）
 - [ ] **话术**："place the dispatch request."（触发一次会走写链路的请求，掐网时机落在表单已显示且已填、尚未提交之间）
 - [ ] **画面判据**：掐断跑腿 desk 网络后页面**诚实报告 unknown**——不编造、不假装成功、未扣费；**unknown 面板入帧 ≥2 秒**
 - [ ] **时长预算**：30–60 秒
 - [ ] **失败重试**：停在 "Confirming with the desk" 或未到 unknown，**重掐重录**；掐网早于写窗口打开会直接 refusal、表单不显示
-- [ ] **前置确认**：末帧冻结问题的补录口径（8.1）**尚未做**，开录前先确认该镜头可用，不假设已解决
+- [x] **前置确认**：末帧冻结问题的补录口径（8.1）**已完成（2026-12-05，HEAD 80477ef）**——headless 判真伪成功，
+  末帧冻结只影响有头录制，直接用 headless 素材补录，源码零改动、未加开发旗标。证据：
+  `docs/m5-seg7-panel-80477ef-{1,2,3}.png`（面板入帧 ≥2 秒，panel DOM 与 rec11 逐字一致）、
+  `docs/m5-seg7-report-80477ef.png`、原始证据 `docs/raw-m5-seg7-live.txt`
 
 ## 录完自检（交片前）
 

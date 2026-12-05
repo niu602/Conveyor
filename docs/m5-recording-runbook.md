@@ -111,15 +111,26 @@
 
 ## 镜头 ⑦ · 掐网 unknown
 
-- **入口页面**：跑腿站 `#assistant`，触发一次会走写链路的请求。
+- **入口页面**：**披萨站 `#assistant`**（**不是跑腿站**：`confirm_dispatch` 是 bridge 专用工具，网关从不下发到
+  跑腿站页面，跑腿站 `#assistant` 物理上无法打开写窗口——实证见 `docs/raw-m5-seg7-diag3.txt`，其网关下发
+  工具表仅 5 项、无 `confirm_dispatch`）。正确拓扑：**披萨站 `#assistant` → partner 调用 `courier_dispatch` →
+  跑腿站 bridge `confirm_dispatch` → 写窗口 popup**。
 - **要说的那句话**：
   > "place the dispatch request."
 - **画面上应出现**：**掐断跑腿 desk 的网络后**，页面**诚实报告 unknown**——不编造、不假装成功，
   说明可能是网络问题、建议去跑腿站自己的 jobs 页核对、且未扣费。
-  **unknown 面板入帧 ≥2 秒**（末帧冻结问题按 8.1 的补录口径处理，**8.1 尚未做**，开录前先确认该镜头可用）。
+  **unknown 面板入帧 ≥2 秒**。
+- **8.1 补录口径（已做，2026-12-05，HEAD 80477ef）**：M2 的末帧冻结（Chrome 对被遮挡页面停产帧）
+  **只影响有头录制**——headless 判真伪成功：写窗口 `POST /api/dispatch/check` 200 → 提交后写与 5 次读回
+  全被掐（6×ERR_FAILED）→ 45 秒读回耗尽 → unknown 终态面板渲染，**源码零改动、未加开发旗标**。
+  补录直接用 headless 素材：面板入帧截图 `docs/m5-seg7-panel-80477ef-{1,2,3}.png`（三帧跨 3.2 秒，
+  panel DOM 与 rec11 逐字一致）、主页面诚实报告截图 `docs/m5-seg7-report-80477ef.png`、
+  原始证据 `docs/raw-m5-seg7-live.txt`；探针为 `tools/m5-seg7-probe.mjs`。
 - **时长预算**：30–60 秒。
 - **失败重试说法**：若仍停在 "Confirming with the desk" 或未到 unknown，重掐重录，保证掐网时机正确；
   掐网必须落在"表单已显示且已填、尚未提交"之间，早于写窗口打开会直接 refusal、表单不显示。
+  headless 重跑注意：flash 模型派单阶段可能需 1–2 次提醒才调 `courier_dispatch`（探针内置三轮驱动 +
+  递进提醒，见 `tools/m5-seg7-probe.mjs`）。
 
 ---
 
