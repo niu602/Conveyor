@@ -33,10 +33,10 @@ After allow, a read-only quote returns from the courier's pricing. The numbers c
 ## 镜头 ④ · 跑腿站写窗口 · 00:42–01:05
 
 **中文讲解**
-真正不同的是跨站写：写窗口开在跑腿站自己的站点，三个字段由人亲手填，提交后工单落库。
+真正不同的是跨站写：写窗口开在跑腿站自己的站点，三个字段由访客本人在跑腿站的窗口里填写，提交后工单落库。
 
 **英文字幕**
-The difference is cross-site write: the dispatch window opens on the courier's own site, three fields filled by hand, the job recorded.
+The difference is cross-site write: the dispatch window opens on the courier's own site, three fields typed by the visitor in the courier's own window, the job recorded.
 
 ## 镜头 ⑤ · 回披萨站看收据 verified · 01:05–01:20
 
@@ -57,10 +57,10 @@ The ledger checks every signature, so neither side takes the other's word for it
 ## 镜头 ⑦ · 掐网 unknown · 01:35–01:55
 
 **中文讲解**
-掐断网络，页面诚实报告未知，不编造、不假装成功，也不扣费。读是入口，跨站写才是差异。
+掐断网络，页面诚实报告未知，不编造、不假装成功。读是入口，跨站写才是差异。
 
 **英文字幕**
-Cut the network, and the page honestly reports unknown — no fabrication, no charge. Reading is the entry; cross-site write is the difference.
+Cut the network, and the page honestly reports unknown — no fabrication. Reading is the entry; cross-site write is the difference.
 
 ---
 

@@ -91,3 +91,39 @@
 - 每完成一次烧额度的演练或屏录，把**上游次数、200/非 200 分布、请求字节数、raw 日志文件名**追加到第 1 节。
 - 余额与账单数字只从控制台读，读到后单独记一行并注明读取时间。
 - 任何 key 值一律不入本文件、不入 commit；只存 git-ignored 的 `.env`。
+
+---
+
+## 4. 2026-12-06 · M5 参赛视频全镜头重录（线上网关，publisher_funded）
+
+全部镜头从线上站重新录制，无头 1920×1080、真实时钟、全自动无人值守。
+脚本 `tools/m5-seg7-rec.mjs --auto` 与 `tools/m5-shots-rec.mjs --auto`。清单见 `docs/m5-shot-list.md`。
+
+| 轮次 | 网关请求 | 200 | 掐网拦截 | raw 日志 |
+| --- | --- | --- | --- | --- |
+| ⑦ take1（typing 超时失败） | 4 | 4 | 0 | `takes/raw-seg7-take1.txt` |
+| ⑦ take2（round2 报告抓取过早） | 22 | 22 | 12 | `takes/raw-seg7-take2.txt` |
+| ⑦ take3（consent 未续驱动卡死） | 13 | 13 | 6 | `takes/raw-seg7-take3.txt` |
+| ⑦ **最终连贯轮（合格）** | **26** | **26** | **12** | `docs/raw-m5-seg7-rec-6d9fac5.txt` |
+| ①~⑥ pass1（④成功面板未留屏） | 20 | 20 | — | `takes/raw-shots-p1.txt` |
+| ①~⑥ **pass2（合格）** | **11** | **11** | — | `docs/raw-m5-shots-rec-6d9fac5-p2.txt` |
+| 可证据小计 | 96 | 96 | 30 | — |
+
+**D1 当日权威计数（`gateway_usage`，读取于 2026-12-06 18:4x 北京）：`TOTAL calls = 114, refusals = 1`**，
+访客桶 `8874914536c1f089` 同为 114/1。差额 18 次为中途手动停止的那一轮与 `gateway-probe` 探针所耗；
+**该停止轮的逐次计数未落盘，不可追溯，以 D1 总数为准**。
+
+**当日新落工单 2 张，均来自镜头①~⑥**（镜头⑦三张演示单均未落单，已按 `pizzaOrderRef` 逐条核对）：
+
+- `J-9fd73234-7414-45f5-90a6-cd3a3cd048e5` ← DEMO-1796551037898（pass1）
+- `J-d4322270-d7a4-481b-b9d3-bf44bf4a111b` ← DEMO-1796552127153（pass2，成片用）
+
+**本轮新增的三条屏录 checklist**（补第 2 节）：
+
+11. **逐键输入的超时要放开**：370 字符 × 75ms ≈ 28s，会撞 Playwright 默认 30s 动作超时，`pressSequentially` 须传 `timeout: 0`。
+12. **终态面板会随窗口关闭消失**：`finishUnknown()` 与成功分支都是渲染后立刻 `state.resolve(...)`。
+    要让面板入帧，必须**只置空 popup 的 `window.opener`** 切断回传通道（M2 手法），源码不动。
+13. **写窗口关闭后还会再弹 consent**：agent 读回工单是又一次跨站调用。
+    等报告的循环里必须继续驱动 consent/review，否则回合永久卡住、报告永不生成。
+    判"回合结束"用 `#ns-newchat.disabled === false`，且诚实性正则**只比对窗口关闭后新增的文本**，
+    扫全量历史会把旧消息误判成报告。

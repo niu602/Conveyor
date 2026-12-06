@@ -123,9 +123,12 @@
 - **8.1 补录口径（已做，2026-12-05，HEAD 80477ef）**：M2 的末帧冻结（Chrome 对被遮挡页面停产帧）
   **只影响有头录制**——headless 判真伪成功：写窗口 `POST /api/dispatch/check` 200 → 提交后写与 5 次读回
   全被掐（6×ERR_FAILED）→ 45 秒读回耗尽 → unknown 终态面板渲染，**源码零改动、未加开发旗标**。
-  补录直接用 headless 素材：面板入帧截图 `docs/m5-seg7-panel-80477ef-{1,2,3}.png`、
-  主页面诚实报告截图 `docs/m5-seg7-report-80477ef.png`、原始证据 `docs/raw-m5-seg7-live.txt`；
-  探针为 `tools/m5-seg7-probe.mjs`。
+  8.1 的 headless 静帧与原始证据（`docs/m5-seg7-panel-80477ef-{1,2,3}.png`、
+  `docs/m5-seg7-report-80477ef.png`、`docs/raw-m5-seg7-live.txt`，探针 `tools/m5-seg7-probe.mjs`）
+  **只作为历史工程证据保留，不用作参赛视频画面**。
+  **参赛视频的全部镜头一律从线上站重新录制**（2026-12-06 起口径，见 `docs/devpost-rules-excerpt.md` §11）：
+  镜头⑦用 `tools/m5-seg7-rec.mjs --auto`，镜头①~⑥用 `tools/m5-shots-rec.mjs --auto`，
+  均为无头 1920×1080、真实时钟、营业时段内、全自动无人值守。
   **三帧口径**：三张 panel 截图为同一静态终态面板的连续拍摄（MD5 相同：
   `7626e093020893a0ecbcd122c2869346`），**入帧 ≥2 秒的判据以 `raw-m5-seg7-live.txt` 时间戳为准**
   （panel 渲染 `00:40:50.140` → 第三帧 `00:40:53.423`，跨 **3.283 秒**），不以图片差异为准。

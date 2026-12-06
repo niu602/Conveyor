@@ -121,3 +121,17 @@ Verbatim:
 > Optional but encouraged: Entrants who build additional tools or services while creating their Project and share them with the community may describe and link them in their Submission. These may be considered under the Potential Impact criterion.
 
 Conveyor note: this is the clause the `counter-kit` primitive library and its documentation are submitted under.
+
+## 11. Organizer clarification on the video's "not AI generated" clause
+
+Thread: Devpost discussion **45978**, answered by **Olivier Francon (MANAGER)** — https://cognizant-agenticweb.devpost.com/discussions/45978
+
+Verbatim (organizer's reply):
+
+> voice over is fine. Feel free to use a text-to-speech voiceover tool. The "not AI generated" rule applies to the images themselves: we want to see real footage of the project running in a browser, and NOT an AI generated video of a website.
+
+Conveyor note: **配音可以用 AI（含 TTS）；画面必须是真实浏览器录屏**，不得用 AI 生成的"网站视频"冒充运行画面。这条答复把 §4 的 "must include the Entrant explaining the Project (not AI generated)" 的适用范围限定在**图像本身**，不限制旁白。
+
+Provenance: the reply text above is the entrant's transcription of the thread. Automated retrieval of the thread URL is refused by Devpost's robots.txt, so this entry was not machine-verified on the day it was added; the thread ID, author and role are as read by the entrant in a real browser.
+
+Conveyor note (footage policy, superseding any earlier reuse plan): **全部镜头从线上站重新录制**。M2 时期的屏录（`docs/m2-acceptance/`）与 8.1 的 headless 静帧仅作为历史工程证据保留，**不用作参赛视频画面**。
