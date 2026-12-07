@@ -11,6 +11,11 @@
 # project's Variables and Secrets: UPSTREAM_API_KEY (the model provider's key) and
 # RECEIPT_PRIVATE_KEY (the desk's receipt signing key). A deploy leaves them untouched.
 #
+# Signing key rotation (2026-12-07, M4 段 4 第 6 条): RECEIPT_RETIRED_PUBLIC_KEYS below is
+# public material — the public JWKs of retired signing keys, as a JSON array. Receipts
+# signed before a rotation carry their own kid and still verify against the key that
+# made them, so a rotation never invalidates receipts already issued.
+#
 # Changing model provider is a change to the two UPSTREAM_ variables below plus the secret,
 # not a change to any manifest: the published base_url stays /llm-gateway.
 
@@ -34,3 +39,6 @@ UPSTREAM_MAX_TOKENS = "4096"
 GATEWAY_PER_MINUTE = "40"
 GATEWAY_DAILY_VISITOR = "400"
 GATEWAY_DAILY_TOTAL = "4000"
+# Retired receipt signing keys (public JWKs, active key first is the secret's own). The
+# 2026-12-07 rotation retired kid e9tenikxahzfu45m; receipts it signed still verify.
+RECEIPT_RETIRED_PUBLIC_KEYS = "[{\"kty\":\"EC\",\"crv\":\"P-256\",\"x\":\"n8TfDoSGaEYzWJol5S6Do10Q86VwySCJSYUDFGmDhDA\",\"y\":\"j5siZcvRnp8RmA_tDUxpUvoaDNlB_2DtShihZyWd4k8\"}]"

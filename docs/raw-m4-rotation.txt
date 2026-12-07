@@ -1,0 +1,71 @@
+M4 rotation forensics - 2026-12-07T09:13:21.600Z
+Harness tools/m4-rotation-shot.mjs. Headless, live site only, no source change, no new jobs.
+
+=== /api/pubkey (https://conveyor-courier.pages.dev) ===
+{
+  "ok": true,
+  "alg": "ECDSA-P256-SHA256",
+  "keys": [
+    {
+      "kid": "a2ojpdxvnryk8cvh",
+      "alg": "ECDSA-P256-SHA256",
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "k0MMAQCw5PFJ_9oG34HggBhYwI_m2cgqPpujI3krFpY",
+      "y": "rijbq9TLoSE_f2dff9Xo6VhiCKiJ-t0voqjGW06s0h4"
+    },
+    {
+      "kid": "e9tenikxahzfu45m",
+      "alg": "ECDSA-P256-SHA256",
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "n8TfDoSGaEYzWJol5S6Do10Q86VwySCJSYUDFGmDhDA",
+      "y": "j5siZcvRnp8RmA_tDUxpUvoaDNlB_2DtShihZyWd4k8"
+    }
+  ]
+}
+
+=== courier ledger (#receipts-ledger innerText) ===
+6 verified of 6 · 0 not signed · 0 not matching · 0 with an unpublished key
+
+Signing keys published by the desk: a2ojpdxvnryk8cvh, e9tenikxahzfu45m
+
+JOB NUMBER	ORDER REFERENCE	FEE	RECORDED AT	KEY	SIGNATURE
+J-d4322270-d7a4-481b-b9d3-bf44bf4a111b	DEMO-1796552127153	$4.50	2026-12-06T10:19:38.657Z	e9tenikxahzfu45m	
+Verified
+The signature covers this job, parcel and fee.
+Test a changed amount
+J-9fd73234-7414-45f5-90a6-cd3a3cd048e5	DEMO-1796551037898	$4.50	2026-12-06T10:01:05.762Z	e9tenikxahzfu45m	
+Verified
+The signature covers this job, parcel and fee.
+Test a changed amount
+J-7bcef323-782f-413e-836a-5f50e377d80b	DEMO-1796379570798	$4.50	2026-12-04T10:22:27.866Z	e9tenikxahzfu45m	
+Verified
+The signature covers this job, parcel and fee.
+Test a changed amount
+J-83fe8f69-b265-4186-9459-63edfe86dbb0	DEMO-1796379307333	$4.50	2026-12-04T10:17:35.753Z	e9tenikxahzfu45m	
+Verified
+The signature covers this job, parcel and fee.
+Test a changed amount
+J-c66758fa-2b29-4efb-8286-d0cfdb095b4e	DEMO-1796375490545	$4.50	2026-12-04T09:13:35.995Z	e9tenikxahzfu45m	
+Verified
+The signature covers this job, parcel and fee.
+Test a changed amount
+J-ff309eac-7de0-4c3f-bb68-b99f8e13c718	DEMO-1796369297112	$4.50	2026-12-04T07:28:57.438Z	e9tenikxahzfu45m	
+Verified
+The signature covers this job, parcel and fee.
+Test a changed amount
+
+A receipt carries the booking only. The recipient's name, phone and address stay on the desk and never appear here.
+
+=== per-row verdicts ===
+J-d4322270-d7a4-481b-b9d3-bf44bf4a111b | verified | J-d4322270-d7a4-481b-b9d3-bf44bf4a111b DEMO-1796552127153 $4.50 2026-12-06T10:19:38.657Z e9tenikxahzfu45m Verified The signature covers this job, parcel and fee. Test a changed amount
+J-9fd73234-7414-45f5-90a6-cd3a3cd048e5 | verified | J-9fd73234-7414-45f5-90a6-cd3a3cd048e5 DEMO-1796551037898 $4.50 2026-12-06T10:01:05.762Z e9tenikxahzfu45m Verified The signature covers this job, parcel and fee. Test a changed amount
+J-7bcef323-782f-413e-836a-5f50e377d80b | verified | J-7bcef323-782f-413e-836a-5f50e377d80b DEMO-1796379570798 $4.50 2026-12-04T10:22:27.866Z e9tenikxahzfu45m Verified The signature covers this job, parcel and fee. Test a changed amount
+J-83fe8f69-b265-4186-9459-63edfe86dbb0 | verified | J-83fe8f69-b265-4186-9459-63edfe86dbb0 DEMO-1796379307333 $4.50 2026-12-04T10:17:35.753Z e9tenikxahzfu45m Verified The signature covers this job, parcel and fee. Test a changed amount
+J-c66758fa-2b29-4efb-8286-d0cfdb095b4e | verified | J-c66758fa-2b29-4efb-8286-d0cfdb095b4e DEMO-1796375490545 $4.50 2026-12-04T09:13:35.995Z e9tenikxahzfu45m Verified The signature covers this job, parcel and fee. Test a changed amount
+J-ff309eac-7de0-4c3f-bb68-b99f8e13c718 | verified | J-ff309eac-7de0-4c3f-bb68-b99f8e13c718 DEMO-1796369297112 $4.50 2026-12-04T07:28:57.438Z e9tenikxahzfu45m Verified The signature covers this job, parcel and fee. Test a changed amount
+
+published-keys line: Signing keys published by the desk: a2ojpdxvnryk8cvh, e9tenikxahzfu45m
+pre-rotation receipts with kid e9tenikxahzfu45m: 6 row(s), all verified = true
+ledger summary: 6 verified of 6 · 0 not signed · 0 not matching · 0 with an unpublished key
