@@ -1,0 +1,29 @@
+# counter-worker — Workers form (the alternative deployment).
+#
+# The primary form is Pages Functions: the _worker.js/ directory at this root is what
+# `wrangler pages deploy` serves as the project's Functions, exactly as the Conveyor
+# courier desk runs in production. This file is for the Workers alternative — same
+# worker/index.js code, deployed as a standalone Worker instead of a Pages project.
+#
+# One-click deploy for either form: see DEPLOY.md.
+
+name = "counter-worker"
+compatibility_date = "2026-11-01"
+
+# The store is in-memory in this template. For a persistent desk, bind D1 here and
+# replace worker/store.js with a D1-backed store implementing the same five methods.
+#
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "counter-worker"
+# database_id = "<your-d1-database-id>"
+
+[vars]
+# RECEIPT_RETIRED_PUBLIC_KEYS is public material: the public JWKs of every retired
+# signing key, as a JSON array. Receipts signed before a rotation still verify against
+# the kid they carry.
+RECEIPT_RETIRED_PUBLIC_KEYS = "[]"
+
+# Secrets are NOT here and never go in a repository. Set once, by hand or by CLI:
+#   RECEIPT_PRIVATE_KEY — the active signing key's private JWK.
+#     wrangler secret put RECEIPT_PRIVATE_KEY

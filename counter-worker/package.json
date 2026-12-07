@@ -1,0 +1,10 @@
+{
+  "name": "counter-worker-template",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Clone template for a counter desk intake worker: quote, idempotent dispatch, outcome read-back and signed receipts, built on @niuzisen/counter-kit. Pages Functions _worker.js is the primary form, Workers the alternative.",
+  "type": "module",
+  "dependencies": {
+    "@niuzisen/counter-kit": "^1.0.0"
+  }
+}

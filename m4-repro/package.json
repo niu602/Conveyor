@@ -1,0 +1,10 @@
+{
+  "name": "m4-repro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fresh-site M1 chain reproduction for M4: uses only @niuzisen/counter-kit and the counter-worker template.",
+  "type": "module",
+  "dependencies": {
+    "@niuzisen/counter-kit": "file:../counter-kit"
+  }
+}
