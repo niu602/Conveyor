@@ -1,0 +1,41 @@
+{
+  "name": "@niuzisen/counter-kit",
+  "version": "1.0.0",
+  "description": "Cross-site transaction primitives for the agentic web: policy-bound delivery mandates, idempotent writes with an unknown-outcome state machine, and auditable signed receipts with non-breaking key rotation. WebCrypto only, zero dependencies.",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./mandate": "./mandate.js",
+    "./idempotency": "./idempotency.js",
+    "./receipt": "./receipt.js"
+  },
+  "files": [
+    "index.js",
+    "mandate.js",
+    "idempotency.js",
+    "receipt.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "agentic-web",
+    "mandate",
+    "idempotency",
+    "receipt",
+    "webcrypto",
+    "cross-site",
+    "agent"
+  ],
+  "license": "Apache-2.0",
+  "author": "niuzisen",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/niu602/Conveyor.git",
+    "directory": "counter-kit"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false
+}
