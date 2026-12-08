@@ -1,0 +1,22 @@
+[2026-12-08T09:29:01.286Z] static server on 127.0.0.1:64362, serving D:\Conveyor\
+[2026-12-08T09:29:01.798Z] --- pizza / funded mode ---
+[2026-12-08T09:29:02.251Z] status: "Assistant connected to this page."
+[2026-12-08T09:29:02.251Z] note: "This site pays for its own LLM, so no key is needed. Your messages and this page's data go to the provider this site runs. You confirm anything that cannot be undone before it happens."
+[2026-12-08T09:29:02.251Z] pizza/funded: status shows connected (publisherFundedLLM counted) - PASS
+[2026-12-08T09:29:02.251Z] pizza/funded: privacy note switched to site-pays wording - PASS
+[2026-12-08T09:29:02.391Z] --- pizza / byok mode ---
+[2026-12-08T09:29:02.635Z] status: "Assistant needs your AI provider key. Add it in AI model settings below."
+[2026-12-08T09:29:02.635Z] note: "Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens."
+[2026-12-08T09:29:02.635Z] pizza/byok: status shows needs-key (publisherFunded false, no key) - PASS
+[2026-12-08T09:29:02.635Z] pizza/byok: privacy note kept the page's own words - PASS
+[2026-12-08T09:29:02.767Z] --- courier / funded mode ---
+[2026-12-08T09:29:02.942Z] status: "Assistant connected to this page."
+[2026-12-08T09:29:02.942Z] note: "This site pays for its own LLM, so no key is needed. Your messages and this page's data go to the provider this site runs. You confirm anything that cannot be undone before it happens."
+[2026-12-08T09:29:02.942Z] courier/funded: status shows connected (publisherFundedLLM counted) - PASS
+[2026-12-08T09:29:02.942Z] courier/funded: privacy note switched to site-pays wording - PASS
+[2026-12-08T09:29:03.075Z] --- courier / byok mode ---
+[2026-12-08T09:29:03.293Z] status: "Assistant needs your AI provider key. Add it in AI model settings below."
+[2026-12-08T09:29:03.293Z] note: "Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens."
+[2026-12-08T09:29:03.293Z] courier/byok: status shows needs-key (publisherFunded false, no key) - PASS
+[2026-12-08T09:29:03.293Z] courier/byok: privacy note kept the page's own words - PASS
+[2026-12-08T09:29:03.706Z] result: ALL CHECKS PASS

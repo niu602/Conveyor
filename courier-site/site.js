@@ -47,8 +47,19 @@ export class AssistantMount {
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
+      // Without a key the chat cannot answer yet. This is the same test as the
+      // runtime's "API key required" badge in runtime/ui.js: a publisher-funded
+      // router also answers without a key, so it counts as connected.
       const needsKey = !booted.engine.mockLLM
+        && !booted.engine.publisherFundedLLM
         && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
+      // The privacy note follows the LLM mode: with a publisher-funded router the
+      // site pays for the LLM, so the note says so. In BYOK the page's own words,
+      // already in the markup, stand untouched.
+      const note = document.querySelector("#assistant-privacy-note");
+      if (note && booted.engine.publisherFundedLLM) {
+        note.textContent = "This site pays for its own LLM, so no key is needed. Your messages and this page's data go to the provider this site runs. You confirm anything that cannot be undone before it happens.";
+      }
       status.textContent = needsKey
         ? "Assistant needs your AI provider key. Add it in AI model settings below."
         : "Assistant connected to this page.";

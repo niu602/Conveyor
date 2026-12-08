@@ -1,0 +1,24 @@
+post-fix live forensics - 2026-12-08T09:36:52.751Z
+Headless, alias domains, read-only, no new orders.
+
+[2026-12-08T09:36:53.112Z] --- pizza (https://conveyor-pizza.pages.dev/) ---
+[2026-12-08T09:36:54.406Z] status: "Assistant connected to this page."
+[2026-12-08T09:36:54.406Z] note: "This site pays for its own LLM, so no key is needed. Your messages and this page's data go to the provider this site runs. You confirm anything that cannot be undone before it happens."
+=== pizza ===
+status: Assistant connected to this page.
+note: This site pays for its own LLM, so no key is needed. Your messages and this page's data go to the provider this site runs. You confirm anything that cannot be undone before it happens.
+
+[2026-12-08T09:36:54.406Z] pizza: live status shows connected - PASS
+[2026-12-08T09:36:54.406Z] pizza: live privacy note is site-pays wording - PASS
+[2026-12-08T09:36:55.400Z] pizza: full-page screenshot saved to docs/m5-funded-status-pizza.png
+[2026-12-08T09:36:55.409Z] --- courier (https://conveyor-courier.pages.dev/) ---
+[2026-12-08T09:36:57.309Z] status: "Assistant connected to this page."
+[2026-12-08T09:36:57.309Z] note: "This site pays for its own LLM, so no key is needed. Your messages and this page's data go to the provider this site runs. You confirm anything that cannot be undone before it happens."
+=== courier ===
+status: Assistant connected to this page.
+note: This site pays for its own LLM, so no key is needed. Your messages and this page's data go to the provider this site runs. You confirm anything that cannot be undone before it happens.
+
+[2026-12-08T09:36:57.309Z] courier: live status shows connected - PASS
+[2026-12-08T09:36:57.309Z] courier: live privacy note is site-pays wording - PASS
+[2026-12-08T09:36:58.324Z] courier: full-page screenshot saved to docs/m5-funded-status-courier.png
+[2026-12-08T09:36:58.677Z] result: ALL CHECKS PASS
