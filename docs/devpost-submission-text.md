@@ -1,0 +1,95 @@
+# Devpost 提交页文字（段 5 第 6 条 · 对照四条评审标准打磨）
+
+> 比赛：**Open Agentic Web Challenge**（`cognizant-agenticweb.devpost.com`，提交截止
+> 2027-01-11，评审 01-11 至 01-18）。规则原文已查证（2026-12-10）：
+> Stage One 为 pass/fail（是否为 conforming open agentic website）；Stage Two 四条
+> **等权**标准：Technological Implementation / Design / Potential Impact / Quality of
+> the Idea。规则另要求：英文材料、<2 分钟 YouTube 视频、公开网站 URL、截图、
+> text description；「额外工具/服务分享给社区可计入 Potential Impact」——counter-kit
+> 正处此位。
+>
+> 已核实事实（不凭记忆）：PR #160 已合并（2026-12-07，ofrancon，"docs: add Conveyor
+> (pizza site + courier desk) to the agentic websites list"）；`@niuzisen/counter-kit@1.0.0`
+> 已在 npm 上线。
+
+## 1. Submission text（Devpost "text description" 字段，英文，可直接粘贴）
+
+```
+Conveyor — a real cross-site transaction between two independent agentic websites.
+
+An agent can already browse an agentic site and answer questions about it, but it cannot
+transact across two of them: nothing binds the terms the visitor agreed to, nothing
+deduplicates a write the network retried, and nothing produces a receipt both sides can
+audit afterwards. Conveyor implements that missing transaction layer and proves it with
+two working sites rather than a mock.
+
+What it does. A visitor orders delivery on the Little Oven Pizza site. Its agent asks the
+Conveyor Courier desk for a quote, binds the exact terms of the order into a mandate
+(the 140-character request the visitor confirms in a card), and hands the dispatch to the
+courier — which opens its own confirmation window in the courier site's page, where the
+visitor confirms the job and the courier's Worker records it. The write is idempotent:
+the same retried request returns the same job, never a second run, and a same-key
+request with changed terms is refused outright. A signed receipt (ECDSA over WebCrypto,
+no personal details) closes the transaction, and key rotation never invalidates receipts
+already issued. Return information travels back as a read-only job lookup.
+
+Technological implementation. The whole layer is @niuzisen/counter-kit — a zero-dependency
+npm package of pure functions (mandate binding, idempotent settlement with an honest
+unknown-outcome state, signed receipts with two-generation key rotation), extracted from
+the two live sites and published on npm. Both sites run the official open agentic web
+runtime; the transaction code is plain ES modules with no build step. Conveyor is listed
+in the official agentic-web repository's community sites list (PR #160, merged).
+
+Design. This is a complete product experience, not a proof of concept: a storefront with
+menu, cart and checkout, a dispatch desk with quote, job list and status lookup, a
+visitor-confirmed write window, an honest status line, a privacy note that matches how the
+site actually pays for its model, and a receipt page where every issued receipt is
+verified on screen.
+
+Potential impact. The transaction layer is reusable by any third-party site: the package is
+on npm, a step-by-step integration guide documents the five-step path, and the path is
+proven — counter-worker (the desk's server template) was connected to the challenge's own
+official example site (Tidewhistle Guesthouse) with its real business data and completed a
+full cross-site transaction end to end (quote, mandate, dispatch, receipt, idempotent
+replay), with zero model calls on the desk side.
+
+Quality of the idea. The Worldwide Agentic Web MVP specification lists cross-site
+transactions as its first extension, and the community sites listed in it stop at
+read-only Q&A. Conveyor attacks exactly the three primitives the spec calls for —
+policy-bound mandates, deterministic settlement, auditable receipts — and demonstrates
+them on a real one-way network between two independently hosted sites, with the
+reusable code shipped for others to build on.
+
+Links: sites — https://conveyor-pizza.pages.dev and https://conveyor-courier.pages.dev;
+npm package — https://www.npmjs.com/package/@niuzisen/counter-kit; source —
+https://github.com/niu602/Conveyor
+```
+
+## 2. 四条标准逐条对照（核对清单，给主 agent）
+
+| 评审标准 | 规则原文要求 | 文案对应 | 事实依据（已核实） |
+|---|---|---|---|
+| **Technological Implementation** | How well is the project built, and how effectively does it use the open agentic web specification? | 「Technological implementation」段：counter-kit 零依赖纯函数、WebCrypto 签名、两站跑官方 runtime、无构建步骤、被官方清单收录 | M1 验收 `docs/m1-acceptance.md`；kit 24/24 测试；PR #160 已合并（2026-12-07）；签名钥旋转两代并存实证 `docs/m4-rotation-*` |
+| **Design** | Does the project deliver a complete, coherent product experience not just a technical proof of concept? | 「Design」段：店面/接单台/确认窗口/状态栏/隐私说明/收据页全链路体验 | 两站线上可访问；收据页账本截图 `docs/m4-rotation-ledger.png`；代付提示修复后的状态栏截图 `docs/m5-funded-status-*.png` |
+| **Potential Impact** | Credible, specific case for solving a real problem for a real audience; any tools/services shared with the community? | 「Potential impact」段：npm 包 + 接入指南 + guesthouse 实证（真实业务数据跑通完整跨站交易，接单口零模型调用） | `@niuzisen/counter-kit@1.0.0` 已上线；`docs/m5-guesthouse-integration-guide.md`；实证证据 `docs/raw-m5-guesthouse-integration.txt`（8/8） |
+| **Quality of the Idea** | Creative, non-obvious use; genuine understanding of the problem space? | 「Quality of the idea」段：spec §7 首项扩展的三原语，社区站点止步于只读问答，一方向网络实证 | README「The gap this targets」段；spec 引用与 MVP §7 一致 |
+
+## 3. 链接清单（提交页各字段）
+
+| 字段 | 值 |
+|---|---|
+| Website URL | `https://conveyor-pizza.pages.dev`（caller；网络 JSON/runtime/接口齐备，见各站 README） |
+| 接单口 | `https://conveyor-courier.pages.dev`（callee，含 `/api/*` 接单接口与收据页） |
+| npm 包（Additional info / Potential Impact） | `https://www.npmjs.com/package/@niuzisen/counter-kit` |
+| 源码 | `https://github.com/niu602/Conveyor` |
+| 官方站点清单收录 | PR #160（`cognizant-ai-labs/agentic-web`，已合并 2026-12-07） |
+| 演示视频 | 占位——12-28 前统一补录后回填（规则：<2 分钟、YouTube 公开、含浏览器画面与参赛者讲解） |
+| 截图 | `docs/m5-funded-status-pizza.png`、`docs/m5-funded-status-courier.png`、`docs/m4-rotation-ledger.png` 等，提交时取含状态栏与收据页的成图 |
+
+## 4. 待回填项（不虚报）
+
+- **演示视频链接**：12-28 前补录成片后回填（见排期第 3 步）。
+- **取消/状态闭环**：若第 2 步（12-20 前上线）在提交定稿前完成，Design 段可补一句
+  配送状态收敛与取消后两边一致；当前文案未写未实现的部分。
+- **提交定稿时间**：文案基于 12-10 已核实事实；提交前若两站重新部署（排期第 7 步），
+  以最终线上 URL 为准复核一次。
