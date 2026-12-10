@@ -55,7 +55,7 @@ open-source base, and what is new work here. Nothing from the base is claimed as
 
 | Component | Origin | License | What changed |
 | --- | --- | --- | --- |
-| `runtime/` in each site | Official `skills/agentify-website/runtime/` | Apache-2.0 | **Copied byte-for-byte, never edited.** One copy per site. |
+| `runtime/` in each site | Official `skills/agentify-website/runtime/` | Apache-2.0 | Copied from the pinned base's skill runtime, one copy per site. All files but three are untouched; `llm.js`, `ui.js` and `README.md` are edited in both copies for the publisher-funded model gateway (a funded router is called with no visitor key) and the Enter-key confirm / Otari panel. |
 | `build_network.mjs`, `serve_site.mjs`, `check_partner.mjs` | Official skill scripts | Apache-2.0 | Used as-is from the pinned base; not vendored into this repository. |
 | `pizza-site/` | Derived from official `examples/marrow_point_pizza_agentified` | Apache-2.0 | M1: courier partner added — `courier_dispatch` partner tool, its `link_labels` entry and `allowed_peers` origin, a "How to work" line, the `#courier-note` paragraph and its page fact, greeting and sample query, and a third entry in the partner tests. Everything else is the official example. Full list at the top of `pizza-site/README.md`. |
 | `courier-site/` | New site in this repository | Apache-2.0 | Built on the skill's templates and runtime. Real dispatch business (quote, intake, jobs, status, cancellation), three bridge reads sharing the page's own action names, one bridge write confirmed in the site's own window, and a same-origin Worker intake with quote-keyed idempotency. |
@@ -63,7 +63,9 @@ open-source base, and what is new work here. Nothing from the base is claimed as
 | `concierge-site/` (optional, M6) | New site in this repository | Apache-2.0 | Third site: discovers peers and convenes them for one multi-party demo. Reuses `counter-kit` unchanged. |
 
 Secrets policy: no API keys, tokens, personal data or customer records are committed.
-Every LLM call uses the visitor's own key (BYOK) from their browser.
+The assistants run on a publisher-funded model gateway by default, so no key is needed.
+A visitor may still bring their own key (BYOK) from the browser's AI model settings;
+that key stays in the browser and is never stored here or on any server.
 
 ## Layout
 
@@ -127,16 +129,18 @@ Build and test:
 
 ```shell
 node "$SKILL_DIR/scripts/build_network.mjs" courier-site/courier_dispatch.hocon --manifest courier-site/agent-manifest.json
-node --test "pizza-site/tests/*.test.mjs"     # 31 tests
-node --test "courier-site/tests/*.test.mjs"   # 30 tests
+node --test "pizza-site/tests/*.test.mjs"     # 53 tests
+node --test "courier-site/tests/*.test.mjs"   # 116 tests
 node "$SKILL_DIR/scripts/check_partner.mjs" http://localhost:8085/courier_dispatch --origin http://127.0.0.1:8084
 ```
 
 On a Windows checkout the pizza build prints one `partner_rules differs` warning. That is
 an upstream CRLF bug, not this site — see [`docs/upstream-issues.md`](docs/upstream-issues.md).
 
-Both assistants are BYOK: open **AI model settings** on either page and paste your own
-provider key. No key is stored in this repository or on any server.
+By default both assistants run on the site's paid model gateway, so no key is needed.
+A visitor may still bring their own: open **AI model settings** on either page and paste
+a provider key. That key stays in the browser only — nothing is stored in this
+repository or on any server.
 
 ## License
 
