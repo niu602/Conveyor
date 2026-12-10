@@ -79,6 +79,7 @@
       "set_cart_quantities",
       "place_demo_order",
       "authorize_delivery",
+      "record_delivery",
       "place_order"
     ]
   }

@@ -22,6 +22,8 @@ const WRITE_ACTION = "add_to_cart";
 const SET_ACTION = "set_cart_quantities";
 const IRREVERSIBLE_ACTION = "place_demo_order";
 const MANDATE_ACTION = "authorize_delivery";
+// Records the job number the courier reports and shows its status on this page.
+const RECORD_ACTION = "record_delivery";
 // The order only the bridge shares, run in this site's own window.
 const SHARED_ORDER = "place_order";
 // The page's address in these tests, the one it is served at on this machine. The DOM
@@ -681,7 +683,7 @@ class AgentifiedSiteTest {
       const words = JSON.stringify([entry.description, entry.inputSchema]);
       assert.ok(!words.includes("TODO"), `The ${entry.name} action still has a TODO in its description or schema.`);
     }
-    assert.deepEqual(loaded.manifest.actions.agentTools, [READ_ACTION, WRITE_ACTION, SET_ACTION, IRREVERSIBLE_ACTION, MANDATE_ACTION, SHARED_ORDER]);
+    assert.deepEqual(loaded.manifest.actions.agentTools, [READ_ACTION, WRITE_ACTION, SET_ACTION, IRREVERSIBLE_ACTION, MANDATE_ACTION, RECORD_ACTION, SHARED_ORDER]);
     const shared = AgentifiedSiteTest.sharedActions();
     for (const name of loaded.manifest.actions.agentTools) {
       // A name the page does not register is an action only the bridge shares.

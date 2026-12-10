@@ -77,6 +77,23 @@ export class App {
    */
   static REQUEST_LIMIT = 140;
 
+  /**
+   * Conveyor Courier's desk, whose intake answers the delivery's status reads and the
+   * cancellation. The desk's CORS list already allows this site's origin, so the page
+   * reads and cancels directly; nothing here writes a delivery.
+   */
+  static COURIER_DESK = "https://conveyor-courier.pages.dev";
+
+  /**
+   * How often the page re-reads a job's status from the desk while it is still moving.
+   */
+  static JOB_POLL_MS = 15000;
+
+  /**
+   * Statuses that stop the status polling: the job will not move again.
+   */
+  static JOB_TERMINAL = new Set(["delivered", "cancelled"]);
+
 
   /**
    * The page object that the page, site-actions.js and site.js share. Set once below.
@@ -101,6 +118,11 @@ export class App {
     // The delivery the visitor authorized for latestOrder, bound to its items and fee.
     // A new order clears it: an authorization never carries over to a different order.
     this.deliveryMandate = null;
+    // The handed-over job once courier_dispatch reports its number: {jobId, orderId,
+    // status, updatedAt}. The page reads the desk for the status and only writes to
+    // cancel, so both sites converge on the desk's own state.
+    this.deliveryJob = null;
+    this.jobPollTimer = null;
     this.form = document.querySelector("#checkout-form");
     this.nameField = document.querySelector("#customer-name");
     this.fulfillment = document.querySelector("#fulfillment");
@@ -278,6 +300,7 @@ export class App {
       cart: this.cartState(),
       latestOrder: this.latestOrder === null ? null : App.orderState(this.latestOrder),
       deliveryMandate: this.mandateState(),
+      deliveryJob: this.jobState(),
     };
   }
 
@@ -680,6 +703,7 @@ export class App {
     this.latestOrder = order;
     // A new order is a different order: any earlier delivery authorization is void.
     this.deliveryMandate = null;
+    this.clearDeliveryJob();
     this.renderMandate();
     this.cart.clear();
     this.version += 1;
@@ -815,12 +839,15 @@ export class App {
       authorizedAt: App.now().toISOString(),
     };
     this.deliveryMandate = mandate;
+    // A new authorization is a new hand-over: the earlier job, if any, is void.
+    this.clearDeliveryJob();
     this.renderMandate();
     return { ok: true, mandate: JSON.parse(JSON.stringify(mandate)) };
   }
 
   /**
-   * Show the authorized delivery where the page's own confirmation sits.
+   * Show the authorized delivery where the page's own confirmation sits, with the
+   * job's status once the courier has taken it.
    */
   renderMandate() {
     const mandate = this.deliveryMandate;
@@ -829,13 +856,224 @@ export class App {
       this.mandatePanel.replaceChildren();
       return;
     }
-    this.mandatePanel.replaceChildren(
+    const parts = [
       App.element("h3", "Delivery authorized"),
       App.element("p", `Order ${mandate.orderId} — ${mandate.itemSummary}.`),
       App.element("p", `${mandate.dropZone}, ${mandate.parcelSize}, ${mandate.itemCount} item(s). Courier fee ${mandate.feeText}.`),
-      App.element("p", "Nothing has been sent yet. The courier's own window takes your name, phone and address."),
-    );
+    ];
+    if (this.deliveryJob === null) {
+      parts.push(App.element("p", "Nothing has been sent yet. The courier's own window takes your name, phone and address."));
+    } else {
+      parts.push(...this.jobStatusBlock());
+    }
+    this.mandatePanel.replaceChildren(...parts);
     this.mandatePanel.hidden = false;
+  }
+
+  /**
+   * The status block for a handed-over job: the job number, the desk's own status,
+   * and the cancel button while the job can still be cancelled.
+   *
+   * :return: The block's elements.
+   */
+  jobStatusBlock() {
+    const job = this.deliveryJob;
+    const block = [
+      App.element("h4", "Delivery status"),
+      App.element("p", `Job ${job.jobId} · ${App.jobStatusText(job.status)}.`),
+    ];
+    if (job.status === "assigned") {
+      const button = App.element("button", "Cancel this delivery");
+      button.type = "button";
+      button.addEventListener("click", () => this.cancelDelivery());
+      block.push(button);
+    } else if (job.status === "cancelled") {
+      block.push(App.element("p", "Cancelled on the courier's desk — both sites show it as cancelled."));
+    } else if (job.status === "delivered") {
+      block.push(App.element("p", "The courier's desk shows this delivery as delivered."));
+    }
+    if (job.error) {
+      block.push(App.element("p", `The desk could not be read just now: ${job.error}. The status will refresh.`));
+    }
+    return block;
+  }
+
+  /**
+   * The desk's status in the page's own words.
+   *
+   * :param status: The desk's status string.
+   * :return: The readable status.
+   */
+  static jobStatusText(status) {
+    switch (status) {
+      case "assigned":
+        return "a courier is assigned";
+      case "picked_up":
+        return "the courier has picked it up";
+      case "delivered":
+        return "delivered";
+      case "cancelled":
+        return "cancelled";
+      default:
+        return String(status);
+    }
+  }
+
+  /**
+   * Describe the handed-over job for the assistant, as a copy.
+   *
+   * :return: The job, or null when nothing was handed over.
+   */
+  jobState() {
+    return this.deliveryJob === null
+      ? null
+      : JSON.parse(JSON.stringify(this.deliveryJob));
+  }
+
+  /**
+   * Record the job number the courier's window reported, and start reading its status
+   * from the desk. The number belongs to this page's authorized delivery: without an
+   * authorization there is nothing to record it against.
+   *
+   * :param jobId: The job number from courier_dispatch's result.
+   * :return: {ok: true, job}, or a refusal.
+   */
+  recordDelivery(jobId) {
+    const id = String(jobId || "").trim();
+    if (!id) {
+      return App.refusal("Give the job number the courier's window reported.", "jobId");
+    }
+    if (this.deliveryMandate === null) {
+      return App.refusal("Authorize a delivery on this order first; there is no delivery to record a job for.", "orderId");
+    }
+    if (this.deliveryJob !== null && this.deliveryJob.jobId === id) {
+      return { ok: true, job: this.jobState() };
+    }
+    this.deliveryJob = {
+      jobId: id,
+      orderId: this.deliveryMandate.orderId,
+      status: "unknown",
+      updatedAt: App.now().toISOString(),
+      error: null,
+    };
+    this.renderMandate();
+    this.refreshJobStatus();
+    return { ok: true, job: this.jobState() };
+  }
+
+  /**
+   * Read the job's status from the desk once. The desk is the source of truth: the
+   * page only displays what it reads. A failed read keeps the last status and keeps
+   * polling; a terminal status stops it.
+   */
+  async refreshJobStatus() {
+    const job = this.deliveryJob;
+    if (job === null) {
+      return;
+    }
+    try {
+      const response = await fetch(`${App.COURIER_DESK}/api/jobs/${encodeURIComponent(job.jobId)}`, {
+        headers: { "Accept": "application/json" },
+      });
+      if (!response.ok) {
+        throw new Error(`the desk answered ${response.status}`);
+      }
+      const result = await response.json();
+      if (!result.ok || !result.job) {
+        throw new Error(result.reason || "the desk refused the read");
+      }
+      this.deliveryJob = {
+        jobId: result.job.jobId,
+        orderId: job.orderId,
+        status: result.job.status,
+        updatedAt: App.now().toISOString(),
+        error: null,
+      };
+    } catch (error) {
+      this.deliveryJob = { ...this.deliveryJob, error: String((error && error.message) || error) };
+    }
+    this.renderMandate();
+    if (this.deliveryJob !== null && !App.JOB_TERMINAL.has(this.deliveryJob.status)) {
+      this.scheduleJobPoll();
+    } else {
+      this.stopJobPoll();
+    }
+  }
+
+  /**
+   * Schedule the next status read while the job is still moving.
+   */
+  scheduleJobPoll() {
+    if (this.jobPollTimer !== null) {
+      return;
+    }
+    this.jobPollTimer = setTimeout(() => {
+      this.jobPollTimer = null;
+      this.refreshJobStatus();
+    }, App.JOB_POLL_MS);
+  }
+
+  /**
+   * Stop the status polling, when the job reached a terminal status or was cleared.
+   */
+  stopJobPoll() {
+    if (this.jobPollTimer !== null) {
+      clearTimeout(this.jobPollTimer);
+      this.jobPollTimer = null;
+    }
+  }
+
+  /**
+   * Clear the handed-over job, when the authorization it belonged to is void.
+   */
+  clearDeliveryJob() {
+    this.stopJobPoll();
+    this.deliveryJob = null;
+  }
+
+  /**
+   * Cancel the job on the courier's desk. The desk enforces its own rule: only a job
+   * still assigned can be cancelled, and the page passes the status it read so a race
+   * is refused rather than double-applied. On success both sites show cancelled.
+   *
+   * :return: {ok: true, job}, or a refusal.
+   */
+  async cancelDelivery() {
+    const job = this.deliveryJob;
+    if (job === null) {
+      return App.refusal("There is no handed-over delivery to cancel on this order.", "jobId");
+    }
+    if (job.status !== "assigned") {
+      return App.refusal(`That delivery is ${App.jobStatusText(job.status)}, so it can no longer be cancelled on the courier's desk.`, "status");
+    }
+    try {
+      const response = await fetch(`${App.COURIER_DESK}/api/jobs/${encodeURIComponent(job.jobId)}/cancel`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ expectedStatus: job.status }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) {
+        this.deliveryJob = { ...job, error: result.reason || `the desk answered ${response.status}` };
+        this.renderMandate();
+        return App.refusal(this.deliveryJob.error, "status");
+      }
+      this.deliveryJob = {
+        jobId: result.job.jobId,
+        orderId: job.orderId,
+        status: result.job.status,
+        updatedAt: App.now().toISOString(),
+        error: null,
+      };
+      // Cancelled is terminal: the poll the last read scheduled has nothing left to do.
+      this.stopJobPoll();
+    } catch (error) {
+      this.deliveryJob = { ...job, error: String((error && error.message) || error) };
+      this.renderMandate();
+      return App.refusal(this.deliveryJob.error, "status");
+    }
+    this.renderMandate();
+    return { ok: true, job: this.jobState() };
   }
 
   /**

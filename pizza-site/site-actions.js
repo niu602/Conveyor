@@ -26,6 +26,7 @@ class SiteActions {
     actions.register(SiteActions.setCartQuantitiesAction());
     actions.register(SiteActions.placeDemoOrderAction());
     actions.register(SiteActions.authorizeDeliveryAction());
+    actions.register(SiteActions.recordDeliveryAction());
   }
 
   /**
@@ -276,6 +277,42 @@ class SiteActions {
    */
   static authorizeDelivery(args) {
     return App.page.authorizeDelivery(args);
+  }
+
+  /**
+   * Describe the job-recording operation that closes the delivery loop on the page.
+   *
+   * :return: The action definition.
+   */
+  static recordDeliveryAction() {
+    return {
+      name: "record_delivery",
+      description: "Record the job number the courier's window reported for the delivery you just handed over, so this page can show the job's status and offer to cancel it while it is still assigned. Call it only when the visitor asks for a delivery and the courier has taken it: right after courier_dispatch reports a job number, never earlier. It only records the number on this page's order: it sends nothing to the courier, and the courier has already taken the job. Returns ok false when there is no authorized delivery on the current order, or when the job number is missing.",
+      effect: "write",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["jobId"],
+        properties: {
+          jobId: {
+            type: "string",
+            maxLength: 40,
+            description: "The job number courier_dispatch reported, such as J-....",
+          },
+        },
+      },
+      execute: SiteActions.recordDelivery,
+    };
+  }
+
+  /**
+   * Record the handed-over job through the page's own operation.
+   *
+   * :param args: The validated, visitor-confirmed arguments.
+   * :return: The recorded job, or a refusal.
+   */
+  static recordDelivery(args) {
+    return App.page.recordDelivery(args.jobId);
   }
 }
 
