@@ -1,0 +1,12 @@
+段 5 · 接入实证：counter-worker 在官方示例 guesthouse 上跑通跨站交易，原始证据
+env: desk on real HTTP http://127.0.0.1:8791; signing kid 4r7bfgsqvukkx0tf; guesthouse data imported read-only from official example
+1 订单事实: PASS - guesthouse booking TW-GUEST5: Garden Room, 2 night(s), 2 guests; stay 30500 cents (room 13500x2 + cleaning 3000 + tax 250x2); needs a luggage transfer
+2 询价: PASS - POST /api/quote -> quote Q-north-small-1w4ci6mq, fee 450 cents, eta 18 min (real HTTP to the desk)
+3 mandate: PASS - bound $4.50 for 1 item(s); request (115 chars): "Dispatch TW-GUEST5, quote Q-north-small-1w4ci6mq: North ferry pier, Small suitcase, 1 items, fee $4.50 (450 cents)."
+4 派单: PASS - POST /api/dispatch with key dispatch:TW-GUEST5:Q-north-small-1w4ci6mq -> job J-wq1v4h0umxgsq7hn, signed kid 4r7bfgsqvukkx0tf, fee $4.50
+5 验签: PASS - GET /api/pubkey -> 1 key(s); receipt J-wq1v4h0umxgsq7hn verifies against its own kid: true
+6 幂等重放: PASS - same key over real HTTP -> replayed: true, same job J-wq1v4h0umxgsq7hn (no second run)
+7 幂等冲突: PASS - same key, different fee -> refused: idempotency_conflict, names job J-wq1v4h0umxgsq7hn
+8a outcome 结算: PASS - confirmOutcome over real HTTP reads -> recorded, job J-wq1v4h0umxgsq7hn (reads only, never resends)
+8b 结算-未落单: PASS - confirmOutcome over a key with nothing recorded -> absent (reads only)
+summary: 8 steps, 0 failure(s); guesthouse order facts from official example data; desk: counter-worker over real HTTP; model calls: 0

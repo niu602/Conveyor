@@ -1,0 +1,10 @@
+{
+  "name": "m5-guesthouse-integration",
+  "version": "1.0.0",
+  "private": true,
+  "description": "段5接入实证：counter-worker 接单口在官方示例 guesthouse 的真实业务数据上跑通跨站交易。",
+  "type": "module",
+  "dependencies": {
+    "@niuzisen/counter-kit": "file:../counter-kit"
+  }
+}
