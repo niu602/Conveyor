@@ -2045,9 +2045,9 @@ class AgentifiedSiteTest {
       }
       assert.equal(definition.effect, "read", `${name} is not a read.`);
       assert.equal(definition.availability, "bridge", `${name} is not shared through the bridge.`);
-      // Both example partners were cut, so the read is offered to no one until a real
-      // partner is added. An empty list shares nothing; it must not fall back to "*".
-      assert.deepEqual(definition.callerOrigins, [], `${name} lists callers again.`);
+      // The read returns only the facts the site's own page shows, so it is open to
+      // any agent site ("*"); the write action is still offered to no one.
+      assert.deepEqual(definition.callerOrigins, ["*"], `${name} lists callers again.`);
       for (const origin of definition.callerOrigins) {
         // "*" shares the read with every site, which the linking guide allows for public facts.
         if (origin === "*") {

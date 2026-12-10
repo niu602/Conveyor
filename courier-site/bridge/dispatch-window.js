@@ -16,8 +16,9 @@ import { DeskClient } from "../desk-client.js";
  */
 export class DispatchWindow {
   /**
-   * The sites allowed to make this write, as exact origins with the port. Never "*".
-   * Before hosting, put the pizza site's https origin here.
+   * The sites allowed to make this write, as exact origins with the port. Never "*":
+   * the dispatch write stays open only to the pizza site's exact origin, as the
+   * quote and the job read do. Keep it in step with BridgeActions.CALLERS.
    */
   static CALLERS = [
     "https://conveyor-pizza.pages.dev",

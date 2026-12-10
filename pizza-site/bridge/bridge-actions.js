@@ -6,27 +6,25 @@
 import { App } from "../script.js";
 import { OrderWindow } from "./order-window.js";
 
-/**
- * Shares one read with the partner sites that call this site's network: the menu, today's
- * date and time, and the page's facts, such as opening hours, delivery and the address.
- * It also defines a demo order.
- *
- * A partner's agent calls them from the partner's page. The read runs here, in a hidden
- * frame on this site's origin. The order runs in a window on this site, where the visitor
- * confirms it. A partner has no cart, so the page's cart actions are left out.
- */
+  /**
+   * Shares one read with any agent site that calls this site's network: the menu, today's
+   * date and time, and the page's facts, such as opening hours, delivery and the address.
+   * It also defines a demo order.
+   *
+   * A partner's agent calls them from the partner's page. The read runs here, in a hidden
+   * frame on this site's origin. The order runs in a window on this site, where the visitor
+   * confirms it. A partner has no cart, so the page's cart actions are left out.
+   */
 class BridgeActions {
   /**
-   * The sites allowed to call this action, as exact origins. This read shows only public
-   * facts, so "*" would also be allowed, but it would share it with every site on the web.
+   * The sites allowed to call this action, as exact origins, or "*" for any agent site.
    *
-   * Empty on purpose. The only callers were Tidewhistle Guesthouse and Marrow Point Harbor
-   * Tours, the skill's example sites. They were cut on 2026-11-29: this project does not
-   * host them and no hosted copy is listed, so naming them online would point at dead
-   * URLs. The definitions stay, ready for a real partner, but nothing is shared until one
-   * is added here.
+   * "*" on purpose. This read returns only the facts the site's own page shows
+   * (menu, hours, address, links), so it is safe to share with every agent site:
+   * a caller learns nothing the public page does not already say. The write
+   * (the order) stays offered to no site.
    */
-  static CALLERS = [];
+  static CALLERS = ["*"];
 
   /**
    * The site's page, next to this folder.

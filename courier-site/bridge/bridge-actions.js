@@ -18,9 +18,14 @@ import { DispatchWindow } from "./dispatch-window.js";
  */
 class BridgeActions {
   /**
-   * The sites allowed to call these reads, as exact origins with the port.
-   * Before hosting, put the pizza site's https origin here and in DispatchWindow.CALLERS.
+   * Who may call each shared action.
+   *
+   * The public-facts read (get_dispatch_state) answers only what the site's own
+   * page shows, so it is "*": any agent site can call it. The quote locks a
+   * desk slot for 15 minutes and the job read returns desk operations data,
+   * so both stay with the pizza site's exact origin, as does the dispatch write.
    */
+  static PUBLIC_CALLERS = ["*"];
   static CALLERS = [
     "https://conveyor-pizza.pages.dev",
   ];
@@ -54,7 +59,7 @@ class BridgeActions {
       description: "Read the delivery zones with their base fees and trip times, the parcel sizes with their item limits and extra fees, the per-item charge, how long a quote lasts, the desk's hours, today's date and time, and the page's facts with links: service area, cancellation rule and phone. Changes nothing and holds no quote. Call it before naming a zone, a parcel size or a fee, and again in each turn that needs them.",
       effect: "read",
       availability: "bridge",
-      callerOrigins: BridgeActions.CALLERS,
+      callerOrigins: BridgeActions.PUBLIC_CALLERS,
       inputSchema: {
         type: "object",
         properties: {},

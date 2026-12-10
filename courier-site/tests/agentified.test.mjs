@@ -801,15 +801,18 @@ class CourierSiteTest {
   }
 
   /**
-   * The bridge shares the desk's reads and the dispatch write with the pizza site only,
-   * the write confirms in its own window, and no shared action takes a person's details.
+   * The bridge's public-facts read is open to any agent site ("*"); the quote, the job
+   * read and the dispatch write still go to the pizza site's exact origin only. The write
+   * confirms in its own window, and no shared action takes a person's details.
    */
   static async testBridgeShares() {
     const shared = await CourierSiteTest.bridgeActions();
     assert.deepEqual([...shared.keys()].sort(), [BRIDGE_WRITE, LOOKUP_ACTION, QUOTE_ACTION, READ_ACTION].sort());
     for (const [name, definition] of shared) {
       assert.equal(definition.availability, "bridge", name);
-      assert.deepEqual(definition.callerOrigins, [CALLER], name);
+      const publicReads = new Set([READ_ACTION]);
+      const expected = publicReads.has(name) ? ["*"] : [CALLER];
+      assert.deepEqual(definition.callerOrigins, expected, name);
       assert.ok(!JSON.stringify(definition).includes("TODO"), name);
     }
     assert.equal(shared.get(READ_ACTION).effect, "read");
