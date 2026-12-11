@@ -3,25 +3,30 @@
 Cross-site transaction primitives for the open agentic web, plus two self-hosted agentic
 sites that complete one real cross-site transaction inside a visitor's browser.
 
-**Status: M1 (one needle) done, 2026-11-22.** The repository is public from day one. One
+**Status: M1–M3 done (2026-12-11).** The repository is public from day one. One
 cross-site transaction now runs end to end in a real browser — quoted, confirmed in the
 callee's own window, recorded once, and receipted without personal details. See
-[`docs/m1-acceptance.md`](docs/m1-acceptance.md). The reusable primitives library is
-published on npm as [`@niuzisen/counter-kit`](https://www.npmjs.com/package/@niuzisen/counter-kit)
-(`npm install @niuzisen/counter-kit`); hosting lands in M3.
+[`docs/m1-acceptance.md`](docs/m1-acceptance.md). Both sites are hosted and free to
+test (M3); the reusable primitives library is published on npm as
+[`@niuzisen/counter-kit`](https://www.npmjs.com/package/@niuzisen/counter-kit)
+(`npm install @niuzisen/counter-kit`).
 
-## The gap this targets
+## The gap this closes
 
-An agent can already browse an agentic site and answer questions about it. It cannot
-**transact across two independent agentic sites**: nothing binds the terms the visitor
-agreed to, nothing deduplicates a write that the network retried, and nothing produces a
-receipt that both sides can audit afterwards. The Worldwide Agentic Web MVP spec lists
-these as the first extension (`§7`): policy-bound mandates, sealed bids, deterministic
-negotiation, settlement controls and auditable receipts. The reference implementation
-ships none of them, and the community sites listed in the spec stop at read-only Q&A.
+An agent can already browse an agentic site and answer questions about it. It could not
+**transact across two independent agentic sites**: nothing bound the terms the visitor
+agreed to, nothing deduplicated a write that the network retried, and nothing produced a
+receipt that both sides could audit afterwards. The Worldwide Agentic Web MVP spec
+lists these as the first extension (`§7`): policy-bound mandates, sealed bids,
+deterministic negotiation, settlement controls and auditable receipts. The reference
+implementation ships none of them, and the community sites listed in the spec stop at
+read-only Q&A.
 
-Conveyor implements that layer as a reusable component, and proves it with two real
-sites rather than a mock:
+**Conveyor closes that gap.** The transaction layer is implemented as a reusable
+component and proven with two real sites rather than a mock — mandates bind the terms
+the visitor confirms, a write the network retried is recorded once, and every
+transaction leaves a receipt both sides can audit. It runs end to end in a real
+browser and is hosted, free to test:
 
 - **Pizza site (caller).** A working storefront — menu, cart, checkout, demo orders.
   When a visitor orders delivery, its agent hands the dispatch to the courier site.
@@ -83,8 +88,8 @@ concierge-site/  M6 (optional): third site that convenes peers
 | --- | --- | --- |
 | M0 Foundation | 11-22 → 11-24 | **Done.** Public repo, pinned base commit, baseline runs recorded — [`docs/m0-baseline.md`](docs/m0-baseline.md) |
 | M1 One needle | 11-25 → 11-29 | **Done.** Courier bridge write + Worker intake, pizza handoff, full flow in a real browser — [`docs/m1-acceptance.md`](docs/m1-acceptance.md) |
-| M2 Transaction | 11-30 → 12-8 | Business surfaces, mandates, idempotency, unknown outcome, signed receipts, reconciliation page |
-| M3 Hosting | 12-9 → 12-13 | Cloudflare Pages + Workers/D1, community listing PR, Stage 1 self-check on the live URLs |
+| M2 Transaction | 11-30 → 12-8 | **Done.** Business surfaces, mandates, idempotency, unknown outcome, signed receipts, reconciliation page — [`docs/m2-acceptance.md`](docs/m2-acceptance.md) |
+| M3 Hosting | 12-9 → 12-13 | **Done.** Cloudflare Pages + Workers/D1, community listing PR, Stage 1 self-check on the live URLs — [`docs/stage1-checklist.md`](docs/stage1-checklist.md) |
 | M4 Extraction | 12-7 | **Done.** `counter-kit` extracted and published as `@niuzisen/counter-kit@1.0.0` on npm — `npm install @niuzisen/counter-kit` |
 | M5 Materials | 12-21 → 1-3 | English README, screenshots, demo video script and recording, Devpost draft |
 | M6 Optional | 1-4 → 1-8 | `concierge-site` multi-party demo, only if the schedule holds |
