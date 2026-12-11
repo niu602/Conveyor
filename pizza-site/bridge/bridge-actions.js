@@ -49,7 +49,7 @@ class BridgeActions {
   static readStateAction() {
     return {
       name: "get_restaurant_state",
-      description: "Read the menu (ids, prices, ingredients, dietary labels, allergens), today's date and time, and the page's facts with links: size, fees, kitchen, delivery, order times, address, phone, opening hours and neighbors. Changes nothing. Call it before answering about any of these.",
+      description: "Read the menu (ids, prices, ingredients, dietary labels, allergens), today's date and time, and the page's facts with links: size, fees, kitchen, delivery, order times, address, phone, opening hours, neighbors and the courier's delivery zones. Changes nothing. Call it before answering about any of these.",
       effect: "read",
       availability: "bridge",
       callerOrigins: BridgeActions.CALLERS,
@@ -63,9 +63,10 @@ class BridgeActions {
   }
 
   /**
-   * Read the menu and the clock, and the facts from the page's HTML.
+   * Read the menu and the clock, and the facts from the page's HTML, plus the courier's
+   * delivery zones through its bridge.
    *
-   * :return: A promise of today, the menu and the page's facts.
+   * :return: A promise of today, the menu, the page's facts and the courier's zones.
    */
   static async readState() {
     const page = await BridgeActions.readPage(BridgeActions.PAGE);
@@ -73,6 +74,7 @@ class BridgeActions {
       today: App.today(),
       menu: App.menuState(),
       pageFacts: App.factsIn(page),
+      zones: await App.courierZones(),
     };
   }
 

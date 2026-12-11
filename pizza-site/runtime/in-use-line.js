@@ -67,18 +67,26 @@ export class InUseLine {
   }
 
   /**
-   * Name the model the chat sends.
+   * Say whether the chat uses a real model, not which one.
+   *
+   * The model's own name stays in the trace, for debugging, but the settings line only
+   * tells the visitor what the chat is: a real large language model, or a simulation.
+   * A visitor then judges the answers they get, instead of preferring a model by name.
    *
    * :param model: The visitor's model, or an empty string.
    * :param siteModel: The model the site's front agent declares, or an empty string.
-   * :return: The model's name, marked when it is the site's own, or "no model set".
+   * :return: "a real large language model", "simulated / demo", or "no model set".
    */
   static modelLabel(model, siteModel) {
     const chosen = normalizeModelName(model);
-    if (!isPlaceholderModel(chosen)) return chosen;
-    const declared = normalizeModelName(siteModel);
-    if (!isPlaceholderModel(declared)) return `${declared} (this site's model)`;
-    return "no model set";
+    const siteModelName = normalizeModelName(siteModel);
+    if (isPlaceholderModel(chosen) && isPlaceholderModel(siteModelName)) {
+      return "simulated / demo";
+    }
+    if (!isPlaceholderModel(siteModelName)) {
+      return "a real large language model";
+    }
+    return chosen ? "a real large language model" : "no model set";
   }
 
   /**

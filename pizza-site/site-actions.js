@@ -37,7 +37,7 @@ class SiteActions {
   static readStateAction() {
     return {
       name: "get_restaurant_state",
-      description: "Read the menu (ids, prices, ingredients, dietary labels, allergens), the cart with its version, the latest demo order in this tab, any delivery authorization already made for it, today's date and time, and the page's facts with links: size, fees, kitchen, delivery, order times, address, phone, opening hours and neighbors. Call it before answering about any of these, and again in each turn that needs it: the visitor can also use the page.",
+      description: "Read the menu (ids, prices, ingredients, dietary labels, allergens), the cart with its version, the latest demo order in this tab, any delivery authorization already made for it, today's date and time, and the page's facts with links: size, fees, kitchen, delivery, order times, address, phone, opening hours, neighbors and the courier's delivery zones. Call it before answering about any of these, and again in each turn that needs it: the visitor can also use the page.",
       effect: "read",
       inputSchema: {
         type: "object",

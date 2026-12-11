@@ -8,6 +8,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { ActionRegistry } from "../runtime/actions.js";
 import { AgentNetwork, validateNetwork } from "../runtime/kernel.js";
+import { InUseLine } from "../runtime/in-use-line.js";
 import { buildToolTable, dispatchToolCall, runAgent } from "../runtime/runner.js";
 import { TraceBus } from "../runtime/trace.js";
 import { StubDocument } from "./stub_document.mjs";
@@ -1934,10 +1935,12 @@ class AgentifiedSiteTest {
     assert.deepEqual(AgentifiedSiteTest.focusedIds(), [], `website_${IRREVERSIBLE_ACTION} moved focus.`);
     const orderId = `DEMO-${new Date(App.fixedNow).getTime()}`;
     // What the assistant gets back: no name, no address, no destination sentence. The
-    // page's own confirmation below still shows all three, read from page memory.
+    // page's own confirmation below still shows all three, read from page memory. The
+    // order carries the delivery zone it was given; the assistant sends none.
     const expected = {
       orderId: orderId,
       fulfillment: "delivery",
+      zone: "",
       when: "19:15",
       items: AgentifiedSiteTest.arrangedCart().items,
       total: AgentifiedSiteTest.arrangedCart().total,
@@ -2118,6 +2121,12 @@ class AgentifiedSiteTest {
    * order only the page has.
    */
   static async testSharedStateMatchesThePage() {
+    // The courier's zones: the page stores them for its dropdown, and the bridge reads
+    // them from the courier's own bridge. The shared read carries the same table.
+    const zones = AgentifiedSiteTest.courierZones();
+    App.page.setZones(zones);
+    const savedZones = App.courierZones;
+    App.courierZones = async () => zones;
     let pageState = null;
     for (const entry of (await AgentifiedSiteTest.registry()).entries.values()) {
       if (entry.name === READ_ACTION) {
@@ -2147,8 +2156,13 @@ class AgentifiedSiteTest {
       } else {
         globalThis.DOMParser = saved.parser;
       }
+      App.courierZones = savedZones;
+      // The zones were this test's fixture: leave the page as the other tests expect it,
+      // with no table the form would have to check a delivery zone against.
+      App.page.zones = null;
+      App.page.loadZonesPromise = null;
     }
-    assert.deepEqual(Object.keys(bridgeState), ["today", "menu", "pageFacts"]);
+    assert.deepEqual(Object.keys(bridgeState), ["today", "menu", "pageFacts", "zones"]);
     for (const key of Object.keys(bridgeState)) {
       assert.deepEqual(bridgeState[key], pageState[key], `${key} differs from the page's.`);
     }
@@ -2201,6 +2215,21 @@ class AgentifiedSiteTest {
       feeCents: 850,
       expectedVersion: state.cart.version,
     };
+  }
+
+  /**
+   * The courier's own zone table, as its shared read returns it: three served zones
+   * and the area outside Marrow Point, which the courier does not deliver to.
+   *
+   * :return: The zones.
+   */
+  static courierZones() {
+    return [
+      { id: "harbor", name: "Harbor front", baseFee: "$3.00", baseFeeCents: 300, minutes: 14, served: true },
+      { id: "north", name: "North town", baseFee: "$4.50", baseFeeCents: 450, minutes: 18, served: true },
+      { id: "old_town", name: "Old town", baseFee: "$5.50", baseFeeCents: 550, minutes: 22, served: true },
+      { id: "outside", name: "Outside Marrow Point", baseFee: "$0.00", baseFeeCents: 0, minutes: 0, served: false },
+    ];
   }
 
   /**
@@ -2445,6 +2474,97 @@ class AgentifiedSiteTest {
     assert.equal(viaPage.ok, true, viaPage.reason);
     assert.deepEqual(viaTool.result.mandate, viaPage.mandate);
   }
+
+  /**
+   * The settings line says whether the chat uses a real model, never which one: the
+   * model's name stays in the trace, out of the visitor's view.
+   */
+  static async testModelLabelHidesTheModelName() {
+    // Both placeholder, as the chat runs the demo mock when no model is set: the line
+    // says what the chat is, not which model it is.
+    assert.equal(InUseLine.modelLabel("", ""), "simulated / demo");
+    assert.equal(InUseLine.modelLabel("mock-1", ""), "simulated / demo");
+    assert.equal(InUseLine.modelLabel("", "glm-4-plus"), "a real large language model");
+    assert.equal(InUseLine.modelLabel("qwen3.8-flash", ""), "a real large language model");
+    assert.equal(InUseLine.modelLabel("glm-5.3-flash", "glm-4-plus"), "a real large language model");
+  }
+
+  /**
+   * The delivery zone dropdown lists the courier's served zones, in the courier's own
+   * order, and leaves out the area the courier does not deliver to.
+   */
+  static async testDeliveryZoneDropdownListsServedZones() {
+    const zoneSelect = document.getElementById("zone");
+    App.page.setZones(AgentifiedSiteTest.courierZones());
+    AgentifiedSiteTest.fillForm({
+      name: "Ana Pell",
+      fulfillment: "delivery",
+      address: "",
+      time: "",
+    });
+    assert.equal(document.getElementById("delivery-fields").hidden, false);
+    assert.deepEqual(
+      zoneSelect.children.map((option) => [option.value, option.textContent]),
+      [
+        ["", "Choose a delivery zone"],
+        ["harbor", "Harbor front"],
+        ["north", "North town"],
+        ["old_town", "Old town"],
+      ],
+    );
+  }
+
+  /**
+   * The address waits for a served zone: with the courier's table in hand it stays
+   * disabled until the visitor picks a zone the courier delivers to.
+   */
+  static async testAddressFollowsTheZoneChoice() {
+    const zoneSelect = document.getElementById("zone");
+    App.page.setZones(AgentifiedSiteTest.courierZones());
+    AgentifiedSiteTest.fillForm({
+      name: "Ana Pell",
+      fulfillment: "delivery",
+      address: "",
+      time: "",
+    });
+    assert.equal(zoneSelect.required, true);
+    assert.equal(addressField.disabled, true);
+    zoneSelect.value = "north";
+    zoneSelect.dispatch("change");
+    assert.equal(addressField.disabled, false);
+    assert.equal(addressField.required, true);
+  }
+
+  /**
+   * A delivery order names a zone the courier serves. A missing zone, or one the
+   * courier does not deliver to, is refused on the zone and orders nothing; a served
+   * zone is recorded on the order.
+   */
+  static async testDeliveryOrderNeedsAServedZone() {
+    const registry = await AgentifiedSiteTest.registry();
+    await AgentifiedSiteTest.arrangeIrreversibleState(registry);
+    const before = await AgentifiedSiteTest.readState(registry);
+    App.page.setZones(AgentifiedSiteTest.courierZones());
+    const args = { ...AgentifiedSiteTest.irreversibleArguments(before) };
+    assert.deepEqual(App.page.placeOrder({ ...args, zone: "" }), {
+      ok: false,
+      reason: "Please choose a delivery zone.",
+      field: "zone",
+    });
+    assert.deepEqual(App.page.placeOrder({ ...args, zone: "outside" }), {
+      ok: false,
+      reason: "That zone is outside the delivery area. Choose a zone the courier serves.",
+      field: "zone",
+    });
+    assert.deepEqual(App.page.placeOrder({ ...args, zone: "north", address: "" }), {
+      ok: false,
+      reason: "Please enter a delivery address.",
+      field: "address",
+    });
+    const placed = App.page.placeOrder({ ...args, zone: "north" });
+    assert.equal(placed.ok, true, placed.reason);
+    assert.equal(App.page.latestOrder.zone, "north");
+  }
 }
 
 AgentifiedSiteTest.fillPageText(PAGE_HTML, document);
@@ -2495,3 +2615,10 @@ test("the mandate needs confirmation and a decline stores nothing", AgentifiedSi
 test("a new order voids the mandate, which carries no visitor details", AgentifiedSiteTest.testNewOrderVoidsTheMandateAndKeepsDetailsOut);
 test("an approved mandate matches the page's own operation", AgentifiedSiteTest.testMandateMatchesThePageOperation);
 test("the state and the order receipt keep the visitor's name and address out", AgentifiedSiteTest.testStateAndOrderReceiptKeepVisitorDetailsOut);
+// The zone tests put the courier's table on the page, so they run last: every test above
+// that places a delivery order sends no zone, and the form only checks a zone when the
+// table is in hand.
+test("the settings line says real or simulated, never a model's name", AgentifiedSiteTest.testModelLabelHidesTheModelName);
+test("the delivery zone dropdown lists the courier's served zones", AgentifiedSiteTest.testDeliveryZoneDropdownListsServedZones);
+test("the address field follows the zone the visitor picks", AgentifiedSiteTest.testAddressFollowsTheZoneChoice);
+test("a delivery order needs a zone the courier serves", AgentifiedSiteTest.testDeliveryOrderNeedsAServedZone);

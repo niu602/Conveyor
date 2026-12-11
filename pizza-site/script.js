@@ -1,6 +1,7 @@
 // Little Oven Pizza's page: the menu, the cart, the checkout form and the demo order.
 // The page's own buttons and form, and the assistant (site-actions.js and site.js), call
 // the same methods on App.page, so both follow one set of rules.
+import { ActionBridgeClient } from "./runtime/action-transport.js";
 
 /**
  * Runs the Little Oven Pizza page and keeps its state in page memory.
@@ -85,6 +86,13 @@ export class App {
   static COURIER_DESK = "https://conveyor-courier.pages.dev";
 
   /**
+   * Conveyor Courier's action bridge. The desk's get_dispatch_state is a public read
+   * shared with every agent site, so the page and this site's own bridge both take the
+   * delivery zones from it: the courier's own table, not a copy kept here.
+   */
+  static COURIER_BRIDGE = "https://conveyor-courier.pages.dev/bridge/action-bridge.html";
+
+  /**
    * How often the page re-reads a job's status from the desk while it is still moving.
    */
   static JOB_POLL_MS = 15000;
@@ -123,9 +131,14 @@ export class App {
     // cancel, so both sites converge on the desk's own state.
     this.deliveryJob = null;
     this.jobPollTimer = null;
+    // The courier's delivery zones, read from its bridge when the visitor first picks
+    // delivery. Null until the read answers; an empty array means it could not be read.
+    this.zones = null;
+    this.loadZonesPromise = null;
     this.form = document.querySelector("#checkout-form");
     this.nameField = document.querySelector("#customer-name");
     this.fulfillment = document.querySelector("#fulfillment");
+    this.zone = document.querySelector("#zone");
     this.address = document.querySelector("#address");
     this.timeField = document.querySelector("#order-time");
     this.cartList = document.querySelector("#cart-items");
@@ -153,6 +166,35 @@ export class App {
       style: "currency",
       currency: "USD",
     }).format(cents / 100);
+  }
+
+  /**
+   * Read the courier's delivery zones through its action bridge.
+   *
+   * The desk's get_dispatch_state is a public read: it answers only what the courier's
+   * own page shows, so any site may call it. The page's dropdown and this site's shared
+   * read both take the zones from here, so both carry the courier's own table.
+   *
+   * :return: A promise of the zones, or an empty array when the courier cannot be read.
+   */
+  static async courierZones() {
+    const client = new ActionBridgeClient(App.COURIER_BRIDGE, "Conveyor Courier");
+    try {
+      await client.connect();
+      const state = await client.request("execute", {
+        name: "get_dispatch_state",
+        args: {},
+        requestId: `zones-${App.now().getTime()}`,
+      });
+      const zones = state && state.zones;
+      return Array.isArray(zones) ? zones : [];
+    } catch {
+      // The courier is somewhere the page cannot reach: the zones stay unknown, and
+      // the form says so instead of guessing a delivery area.
+      return [];
+    } finally {
+      client.dispose();
+    }
   }
 
   /**
@@ -236,6 +278,7 @@ export class App {
   start() {
     this.form.addEventListener("input", this.clearMessage.bind(this));
     this.fulfillment.addEventListener("change", this.updateFulfillment.bind(this));
+    this.zone.addEventListener("change", this.refreshDeliveryFields.bind(this));
     this.form.addEventListener("submit", this.onSubmit.bind(this));
     this.renderMenu();
     this.renderCart();
@@ -297,6 +340,7 @@ export class App {
       today: App.today(),
       menu: App.menuState(),
       pageFacts: this.pageFacts(),
+      zones: this.zones || [],
       cart: this.cartState(),
       latestOrder: this.latestOrder === null ? null : App.orderState(this.latestOrder),
       deliveryMandate: this.mandateState(),
@@ -605,20 +649,113 @@ export class App {
   }
 
   /**
-   * Show the address field only for delivery, and require it then.
+   * Show the delivery fields only for delivery, fill the zone list from the courier's
+   * own table, and enable the address once the visitor can be served.
    */
   updateFulfillment() {
     const delivery = this.fulfillment.value === "delivery";
     document.querySelector("#delivery-fields").hidden = !delivery;
-    this.address.disabled = !delivery;
-    this.address.required = delivery;
+    if (delivery) {
+      if (this.zones === null) {
+        this.loadZones();
+      } else {
+        this.fillZoneOptions();
+      }
+    }
+    this.refreshDeliveryFields();
+  }
+
+  /**
+   * Read the courier's zones once, the first time the visitor picks delivery. The
+   * dropdown stays empty until the courier answers, and the address waits for a zone.
+   */
+  loadZones() {
+    if (this.zones !== null || this.loadZonesPromise) return;
+    this.loadZonesPromise = App.courierZones().then(
+      (zones) => this.applyZones(zones),
+      () => this.applyZones([]),
+    );
+  }
+
+  /**
+   * Store a zone table and list it in the dropdown, then re-check the address field.
+   *
+   * :param zones: The courier's zones, or an empty array when none could be read.
+   */
+  applyZones(zones) {
+    this.zones = zones;
+    this.loadZonesPromise = null;
+    this.fillZoneOptions();
+    this.refreshDeliveryFields();
+  }
+
+  /**
+   * Replace the dropdown's options with the courier's served zones, in the courier's
+   * own order. A zone the courier does not serve is left out, so the visitor cannot
+   * pick an area we do not deliver to. With no table in hand, the dropdown says why.
+   */
+  fillZoneOptions() {
+    const options = [];
+    const placeholder = App.element("option", "Choose a delivery zone");
+    placeholder.value = "";
+    options.push(placeholder);
+    for (const zone of this.zones || []) {
+      if (zone.served === false) continue;
+      const option = App.element("option", zone.name);
+      option.value = zone.id;
+      options.push(option);
+    }
+    if (!(this.zones || []).length) {
+      const note = App.element("option", "Delivery zones are unavailable right now");
+      note.value = "";
+      note.disabled = true;
+      options.push(note);
+    }
+    this.zone.replaceChildren(...options);
+  }
+
+  /**
+   * Whether the courier serves the zone, or null when the page has no zone table to
+   * check against.
+   *
+   * :param zoneId: The zone's id.
+   * :return: True when it is served, false when it is not, or null when unknown.
+   */
+  zoneServed(zoneId) {
+    if (!this.zones || this.zones.length === 0) return null;
+    const zone = this.zones.find((entry) => entry.id === zoneId);
+    return zone ? zone.served !== false : false;
+  }
+
+  /**
+   * Enable the address once the visitor can be served: when the courier's table is
+   * not in hand, or when a zone the courier serves is chosen. The zone itself is
+   * required only when the table is in hand, since then the page can check it.
+   */
+  refreshDeliveryFields() {
+    const delivery = this.fulfillment.value === "delivery";
+    const known = this.zones !== null && this.zones.length > 0;
+    this.zone.required = delivery && known;
+    const served = delivery && (!known || this.zoneServed(this.zone.value) === true);
+    this.address.disabled = !served;
+    this.address.required = served;
+  }
+
+  /**
+   * Store the courier's zone table directly, as a re-read or a test would.
+   *
+   * :param zones: The zones.
+   */
+  setZones(zones) {
+    this.applyZones(Array.isArray(zones) ? zones : []);
   }
 
   /**
    * Check a demo order against the current cart without placing it. The confirmation
    * dialog calls this too, so it shows exactly what would be ordered.
    *
-   * :param details: customerName, fulfillment ("pickup" or "delivery"), address,
+   * :param details: customerName, fulfillment ("pickup" or "delivery"), zone (the
+   *   delivery zone, for delivery when the courier's table is in hand), address,
    *   orderTime (HH:MM or empty for as soon as possible) and expectedVersion.
    * :return: A refusal, or {ok: true} with the name, destination, time, items and total.
    */
@@ -639,6 +776,18 @@ export class App {
     const delivery = details.fulfillment === "delivery";
     // The page's address field is disabled for pickup, so an address is used only for delivery.
     const address = delivery ? String(details.address || "").trim() : "";
+    const zone = delivery ? String(details.zone || "").trim() : "";
+    // The courier's zone table is the page's own rule for a delivery: the order names a
+    // zone the courier serves. With no table in hand the page cannot check, so it only
+    // asks for an address.
+    if (delivery && this.zones && this.zones.length > 0) {
+      if (!zone) {
+        return App.refusal("Please choose a delivery zone.", "zone");
+      }
+      if (this.zoneServed(zone) === false) {
+        return App.refusal("That zone is outside the delivery area. Choose a zone the courier serves.", "zone");
+      }
+    }
     if (delivery && !address) {
       return App.refusal("Please enter a delivery address.", "address");
     }
@@ -651,6 +800,7 @@ export class App {
       ok: true,
       name: name,
       fulfillment: details.fulfillment,
+      zone: zone,
       address: address,
       destination: delivery ? `Delivery to ${address}` : "Pickup at Little Oven Pizza",
       when: time || "as soon as possible",
@@ -671,6 +821,7 @@ export class App {
       orderId: `DEMO-${App.now().getTime()}`,
       name: check.name,
       fulfillment: check.fulfillment,
+      zone: check.zone,
       address: check.address,
       destination: check.destination,
       when: check.when,
@@ -735,6 +886,7 @@ export class App {
     return JSON.parse(JSON.stringify({
       orderId: order.orderId,
       fulfillment: order.fulfillment,
+      zone: order.zone,
       when: order.when,
       items: order.items,
       total: order.total,
@@ -1121,6 +1273,9 @@ export class App {
     if (field === "customerName") {
       return this.nameField;
     }
+    if (field === "zone") {
+      return this.zone;
+    }
     if (field === "address") {
       return this.address;
     }
@@ -1145,6 +1300,7 @@ export class App {
     const result = this.placeOrder({
       customerName: this.nameField.value,
       fulfillment: this.fulfillment.value,
+      zone: this.zone.value,
       address: this.address.value,
       orderTime: this.timeField.value,
       expectedVersion: this.version,
