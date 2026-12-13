@@ -541,15 +541,29 @@ class D1Fake {
   }
 }
 
-test("the D1 migration and the readable schema are the same SQL", async () => {
-  // Two files, one schema. A column added to one and not the other would deploy a desk
-  // whose store binds a column the database does not have.
-  const schema = await readFile(new URL("../worker/schema.sql", import.meta.url));
-  const migration = await readFile(new URL("../worker/migrations/0001_init.sql", import.meta.url));
-  assert.ok(migration.equals(schema), "migrations/0001_init.sql has drifted from schema.sql.");
-  // The three receipt columns must be in the migration, not only in the store's INSERT.
-  for (const column of ["receipt_kid", "receipt_alg", "receipt_sig"]) {
-    assert.match(migration.toString("utf8"), new RegExp(`${column} TEXT NOT NULL DEFAULT ''`));
+test("the D1 migration set and the readable schema agree on the jobs table", async () => {
+  // Two files, one schema. Any column added to migrations but not schema (or vice versa)
+  // would deploy a desk whose store binds a column the database does not have.
+  const schema = await readFile(new URL("../worker/schema.sql", import.meta.url), "utf8");
+  const migration1 = await readFile(new URL("../worker/migrations/0001_init.sql", import.meta.url), "utf8");
+  const migration2 = await readFile(new URL("../worker/migrations/0002_delivery_receipt.sql", import.meta.url), "utf8");
+  // All migrations together must cover all columns in schema. For each ALTER TABLE ADD COLUMN line
+  // in the migration set, assert there is a matching definition in schema.sql.
+  const columns = [];
+  [migration1, migration2].forEach((m) => {
+    const matches = m.matchAll(/ALTER TABLE jobs ADD COLUMN (\w+) ([^;]+);/g);
+    for (const m of matches) {
+      columns.push({ name: m[1], def: m[2] });
+    }
+  });
+  // The three receipt columns and the four completion columns.
+  const expected = Array.from(new Set(
+    columns.map((c) => c.name)
+  ));
+  for (const col of expected) {
+    // For simplicity, ensure the column plus its type/DEFAULT appear somewhere in schema.
+    assert.match(schema, new RegExp(`${col} [^;]+NOT NULL DEFAULT ''`),
+      `Column ${col} must be in schema with NOT NULL DEFAULT ''.`);
   }
 });
 

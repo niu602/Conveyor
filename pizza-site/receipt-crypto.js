@@ -31,6 +31,11 @@ const SIGNED_FIELDS = [
   "createdAt",
 ];
 
+// Completion fields: what we sign when the job reaches delivered.
+// Fixed order, fixed set. Same key, same kid scheme as booking, but the payload
+// is specifically the delivery step (job, amount, status, deliveredAt), not the booking.
+const COMPLETION_FIELDS = ["jobId", "pizzaOrderRef", "feeCents", "status", "deliveredAt"];
+
 /**
  * The exact bytes a receipt is signed over.
  *
@@ -45,6 +50,28 @@ export function receiptPayload(receipt) {
   for (const field of SIGNED_FIELDS) {
     const value = receipt[field];
     if (field === "itemCount" || field === "feeCents" || field === "etaMinutes") {
+      out[field] = Number(value);
+    } else {
+      out[field] = String(value ?? "");
+    }
+  }
+  return JSON.stringify(out);
+}
+
+/**
+ * The exact bytes a completion receipt is signed over.
+ *
+ * This is the delivery step: jobId, pizzaOrderRef, feeCents, status (always "delivered"),
+ * and deliveredAt. Same pattern as receiptPayload: fixed order, numbers stay numbers.
+ *
+ * :param completion: The completion object carrying the completion fields.
+ * :return: The canonical JSON string.
+ */
+export function completionPayload(completion) {
+  const out = {};
+  for (const field of COMPLETION_FIELDS) {
+    const value = completion[field];
+    if (field === "feeCents") {
       out[field] = Number(value);
     } else {
       out[field] = String(value ?? "");
@@ -173,5 +200,26 @@ export async function verifyReceipt(jwk, receipt) {
   }
 }
 
+/**
+ * Verify one completion receipt against a published key.
+ *
+ * Malformed or wrong signature = false, not a throw: the page warns instead of breaking.
+ *
+ * :param jwk: The published public JWK for the completion's kid.
+ * :param completion: The completion as served, with its signature.
+ * :return: A promise of true when the signature covers these exact delivery facts.
+ */
+export async function verifyCompletion(jwk, completion) {
+  try {
+    if (!completion || !completion.signature) return false;
+    const key = await importPublicKey(jwk);
+    const bytes = new TextEncoder().encode(completionPayload(completion));
+    return await crypto.subtle.verify({ name: "ECDSA", hash: HASH }, key, fromBase64Url(completion.signature), bytes);
+  } catch {
+    return false;
+  }
+}
+
 export const RECEIPT_ALG = ALG;
 export const RECEIPT_SIGNED_FIELDS = SIGNED_FIELDS;
+export { COMPLETION_FIELDS };

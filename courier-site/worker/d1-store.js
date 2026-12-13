@@ -139,10 +139,20 @@ export class D1Store {
    * :return: A promise of the changed job.
    */
   async updateJob(id, fields) {
-    await this.db
-      .prepare("UPDATE jobs SET status = ?2, updated_at = ?3 WHERE id = ?1")
-      .bind(id, fields.status, fields.updatedAt)
-      .run();
+    const setParts = ["status = ?2", "updated_at = ?3"];
+    const bindings = [id, fields.status, fields.updatedAt];
+    let bindIdx = 4;
+    // optional completion columns
+    const compCols = ["completionKid", "completionAlg", "completionSig", "deliveredAt"];
+    for (const col of compCols) {
+      if (Object.prototype.hasOwnProperty.call(fields, col)) {
+        setParts.push(`${col} = ?${bindIdx++}`);
+        bindings.push(fields[col]);
+      }
+    }
+    const sql = `UPDATE jobs SET ${setParts.join(", ")} WHERE id = ?1`;
+    bindings[0] = id;
+    await this.db.prepare(sql).bind(...bindings).run();
     return await this.getJob(id);
   }
 
@@ -219,6 +229,10 @@ export class D1Store {
       receiptKid: row.receipt_kid || "",
       receiptAlg: row.receipt_alg || "",
       receiptSig: row.receipt_sig || "",
+      completionKid: row.completion_kid || "",
+      completionAlg: row.completion_alg || "",
+      completionSig: row.completion_sig || "",
+      deliveredAt: row.delivered_at || "",
     };
   }
 }

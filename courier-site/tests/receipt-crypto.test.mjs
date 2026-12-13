@@ -13,6 +13,8 @@ import {
   kidOf,
   generateKeyPair,
   verifyReceipt,
+  completionPayload,
+  verifyCompletion,
   RECEIPT_ALG,
   RECEIPT_SIGNED_FIELDS,
 } from "../receipt-crypto.js";
@@ -178,4 +180,46 @@ test("the desk signs only when its environment holds a usable key", async () => 
     RECEIPT_RETIRED_PUBLIC_KEYS: "not an array",
   });
   assert.equal(withBadRetired.publicKeys().length, 1);
+});
+
+test("completionPayload has fixed field order and is stable", async () => {
+  const base = {
+    jobId: "J-abc",
+    pizzaOrderRef: "LO-123",
+    feeCents: 450,
+    status: "delivered",
+    deliveredAt: "2026-11-28T10:00:00.000Z",
+  };
+  const payload1 = completionPayload(base);
+  const payload2 = completionPayload(base);
+  assert.equal(payload1, payload2, "Same payload for same input.");
+  const parsed = JSON.parse(payload1);
+  const keys = Object.keys(parsed);
+  assert.deepEqual(keys, ["jobId", "pizzaOrderRef", "feeCents", "status", "deliveredAt"]);
+  assert.equal(parsed.feeCents, 450); // number, not string
+});
+
+test("verifyCompletion validates a proper delivery signature, rejects tampering", async () => {
+  const pair = await generateKeyPair();
+  const signer = await createSigner({ privateJwk: pair.privateJwk });
+  const completion = {
+    jobId: "J-abc",
+    pizzaOrderRef: "LO-123",
+    feeCents: 450,
+    status: "delivered",
+    deliveredAt: "2026-11-28T10:00:00.000Z",
+  };
+  const signed = { ...completion, ...(await signer.signCompletion(completion)) };
+  assert.equal(await verifyCompletion(pair.publicJwk, signed), true);
+
+  // Tamper feeCents
+  assert.equal(await verifyCompletion(pair.publicJwk, { ...signed, feeCents: 4500 }), false);
+  // Tamper jobId
+  assert.equal(await verifyCompletion(pair.publicJwk, { ...signed, jobId: "J-other" }), false);
+  // Tamper deliveredAt
+  assert.equal(await verifyCompletion(pair.publicJwk, { ...signed, deliveredAt: "2026-11-28T11:00:00.000Z" }), false);
+  // Missing signature
+  assert.equal(await verifyCompletion(pair.publicJwk, { ...signed, signature: "" }), false);
+  // Tamper as string
+  assert.equal(await verifyCompletion(pair.publicJwk, { ...signed, feeCents: "450" }), true); // numeric coercion
 });

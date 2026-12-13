@@ -7,7 +7,7 @@
 // Rotation: the active key signs new receipts, and retired public keys stay published so
 // receipts signed before a rotation still verify. Each receipt carries its own kid, so a
 // verifier picks the right key per row rather than assuming the newest one.
-import { importPrivateKey, kidOf, publicJwkShape, signReceipt, RECEIPT_ALG } from "../receipt-crypto.js";
+import { importPrivateKey, kidOf, publicJwkShape, signReceipt, completionPayload, RECEIPT_ALG } from "../receipt-crypto.js";
 
 /**
  * Build a signer from key material.
@@ -37,6 +37,21 @@ export async function createSigner({ privateJwk, retiredPublicJwks = [] } = {}) 
      */
     async sign(receipt) {
       return { kid, alg: RECEIPT_ALG, signature: await signReceipt(key, receipt) };
+    },
+    /**
+     * :param completion: The completion object for the delivered step.
+     * :return: A promise of {kid, alg, signature}.
+     */
+    async signCompletion(completion) {
+      const bytes = new TextEncoder().encode(completionPayload(completion));
+      const signature = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, bytes);
+      const toBase64Url = (bytes) => {
+        const view = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+        let binary = "";
+        for (const byte of view) binary += String.fromCharCode(byte);
+        return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      };
+      return { kid, alg: RECEIPT_ALG, signature: toBase64Url(signature) };
     },
     /**
      * :return: The published keys, active first. Never contains d.

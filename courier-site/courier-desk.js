@@ -282,7 +282,24 @@ export class CourierDesk {
       return { ok: false, reason: `A job that is ${job.status} cannot go to ${status}.`, field: "status" };
     }
     const at = this.now().toISOString();
-    const updated = await this.store.updateJob(job.jobId, { status, updatedAt: at });
+    let completionPatch = {};
+    if (status === "delivered" && this.signer) {
+      const completion = {
+        jobId: job.jobId,
+        pizzaOrderRef: job.pizzaOrderRef,
+        feeCents: job.feeCents,
+        status: "delivered",
+        deliveredAt: at
+      };
+      const signed = await this.signer.signCompletion(completion);
+      completionPatch = {
+        completionKid: signed.kid,
+        completionAlg: signed.alg,
+        completionSig: signed.signature,
+        deliveredAt: at
+      };
+    }
+    const updated = await this.store.updateJob(job.jobId, { status, updatedAt: at, ...completionPatch });
     await this.store.addEvent(job.jobId, status, at, "");
     return { ok: true, ...CourierDesk.receipt(updated) };
   }
@@ -337,6 +354,8 @@ export class CourierDesk {
       // Present only when the desk holds a signing key. The signature covers the booking
       // facts, not the status, so it stays valid as the run proceeds.
       ...(job.receiptSig ? { kid: job.receiptKid, alg: job.receiptAlg, signature: job.receiptSig } : {}),
+      // Completion receipt: when the job is delivered, the desk signs that fact separately.
+      ...(job.completionSig ? { completion: { kid: job.completionKid, alg: job.completionAlg, signature: job.completionSig, deliveredAt: job.deliveredAt } } : {}),
     };
   }
 }

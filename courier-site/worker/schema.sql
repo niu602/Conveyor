@@ -43,7 +43,14 @@ CREATE TABLE IF NOT EXISTS jobs (
   -- runs without a signing key.
   receipt_kid TEXT NOT NULL DEFAULT '',
   receipt_alg TEXT NOT NULL DEFAULT '',
-  receipt_sig TEXT NOT NULL DEFAULT ''
+  receipt_sig TEXT NOT NULL DEFAULT '',
+  -- The completion receipt: when a job reaches delivered, the desk signs that fact separately
+  -- from the booking receipt. Same key, same kid scheme; the payload is the delivery step
+  -- (job, amount, status, moment), not the booking.
+  completion_kid TEXT NOT NULL DEFAULT '',
+  completion_alg TEXT NOT NULL DEFAULT '',
+  completion_sig TEXT NOT NULL DEFAULT '',
+  delivered_at TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS job_events (

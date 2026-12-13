@@ -2,6 +2,7 @@
 // The page's own buttons and form, and the assistant (site-actions.js and site.js), call
 // the same methods on App.page, so both follow one set of rules.
 import { ActionBridgeClient } from "./runtime/action-transport.js";
+import { verifyCompletion } from "./receipt-crypto.js";
 
 /**
  * Runs the Little Oven Pizza page and keeps its state in page memory.
@@ -1042,7 +1043,19 @@ export class App {
     } else if (job.status === "cancelled") {
       block.push(App.element("p", "Cancelled on the courier's desk — both sites show it as cancelled."));
     } else if (job.status === "delivered") {
-      block.push(App.element("p", "The courier's desk shows this delivery as delivered."));
+      // Show completion verification state:
+      // confirmed (true) -> "配送已由快递台签名确认"
+      // unknown (null) -> "快递台未启用签名"
+      // false -> "签名不符，请核对"
+      let statusP = null;
+      if (job.completionVerified === true) {
+        statusP = App.element("p", "配送已由快递台签名确认");
+      } else if (job.completionVerified === false) {
+        statusP = App.element("p", "签名不符，请核对");
+      } else {
+        statusP = App.element("p", "快递台未启用签名");
+      }
+      block.push(statusP);
     }
     if (job.error) {
       block.push(App.element("p", `The desk could not be read just now: ${job.error}. The status will refresh.`));
@@ -1134,12 +1147,47 @@ export class App {
       if (!result.ok || !result.job) {
         throw new Error(result.reason || "the desk refused the read");
       }
+      // Build the job+completion composite for signing.
+      let completionVerified = null;
+      if (result.job.status === "delivered" && result.job.completion) {
+        try {
+          // Fetch the key by kid. The page reads /api/pubkey and picks the key whose kid matches.
+          const pubkeyResp = await fetch(`${App.COURIER_DESK}/api/pubkey`);
+          if (pubkeyResp.ok) {
+            const keys = await pubkeyResp.json();
+            const keyEntry = keys.keys?.find((k) => k.kid === result.job.completion.kid) || keys.find((k) => k.kid === result.job.completion.kid);
+            if (keyEntry) {
+              // Flatten job fields required by completionPayload into a single object.
+              const part = {
+                jobId: result.job.jobId,
+                pizzaOrderRef: result.job.pizzaOrderRef,
+                feeCents: result.job.feeCents,
+                status: result.job.status,
+                deliveredAt: result.job.deliveredAt || result.job.completion.deliveredAt,
+              };
+              if (await verifyCompletion(keyEntry, part)) {
+                completionVerified = true;
+              }
+            } else {
+              // key not found by kid: mark unknown, do not fail the page
+              completionVerified = false;
+            }
+          } else {
+            // fetch failed: unknown
+            completionVerified = null;
+          }
+        } catch {
+          // any error in verification -> unknown, not failed display
+          completionVerified = null;
+        }
+      }
       this.deliveryJob = {
         jobId: result.job.jobId,
         orderId: job.orderId,
         status: result.job.status,
         updatedAt: App.now().toISOString(),
         error: null,
+        completionVerified,
       };
     } catch (error) {
       this.deliveryJob = { ...this.deliveryJob, error: String((error && error.message) || error) };
