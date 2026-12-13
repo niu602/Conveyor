@@ -1,0 +1,26 @@
+{
+  "protocolVersion": "0.3.0",
+  "name": "Conveyor Courier",
+  "description": "Open Agentic Web (nsdeploy) site: a delivery desk that quotes, dispatches and receipts cross-site deliveries, called by the pizza shop after the visitor authorizes one. Callable through its action bridge, not A2A JSON-RPC.",
+  "version": "1.0.0",
+  "url": "https://conveyor-courier.pages.dev/",
+  "provider": { "organization": "Conveyor", "url": "https://github.com/niu602/Conveyor" },
+  "documentationUrl": "https://github.com/niu602/Conveyor#readme",
+  "capabilities": { "streaming": false, "pushNotifications": false },
+  "defaultInputModes": ["text/plain", "application/json"],
+  "defaultOutputModes": ["text/plain", "application/json"],
+  "skills": [
+    {
+      "id": "dispatch-quote",
+      "name": "Quote and dispatch a delivery",
+      "description": "Quote a fee for a parcel to a zone, then take the dispatch exactly once per idempotency key with signed receipts.",
+      "tags": ["delivery", "quote", "dispatch"]
+    },
+    {
+      "id": "dispatch-state",
+      "name": "Read the desk's public state",
+      "description": "Delivery zones, fees and opening hours, shared read-only with any agent site.",
+      "tags": ["read", "zones", "fees"]
+    }
+  ]
+}

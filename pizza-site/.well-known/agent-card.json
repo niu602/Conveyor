@@ -1,0 +1,26 @@
+{
+  "protocolVersion": "0.3.0",
+  "name": "Little Oven Pizza",
+  "description": "Open Agentic Web (nsdeploy) site: a neighborhood pizza shop that takes an order and authorizes one cross-site delivery. Callable through its action bridge, not A2A JSON-RPC.",
+  "version": "1.0.0",
+  "url": "https://conveyor-pizza.pages.dev/",
+  "provider": { "organization": "Conveyor", "url": "https://github.com/niu602/Conveyor" },
+  "documentationUrl": "https://github.com/niu602/Conveyor#readme",
+  "capabilities": { "streaming": false, "pushNotifications": false },
+  "defaultInputModes": ["text/plain", "application/json"],
+  "defaultOutputModes": ["text/plain", "application/json"],
+  "skills": [
+    {
+      "id": "order-pizza",
+      "name": "Order pizza for delivery or pickup",
+      "description": "Read the menu, place a demo order in this tab, and authorize one courier delivery to a zone.",
+      "tags": ["order", "pizza", "delivery"]
+    },
+    {
+      "id": "restaurant-state",
+      "name": "Read the restaurant's public state",
+      "description": "Menu, prices, opening hours, delivery zones and the page's public facts, shared read-only with any agent site.",
+      "tags": ["read", "menu", "hours"]
+    }
+  ]
+}

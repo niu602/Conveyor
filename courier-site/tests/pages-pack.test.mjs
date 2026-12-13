@@ -35,7 +35,7 @@ test("the packed bundle carries no local data, tests or development-only server"
       assert.equal(site.copied.some((f) => /\.(log|err)$/.test(f)), false);
     }
     // The public agentic files are there, or the site is not discoverable.
-    for (const file of ["agent-manifest.json", "links.json", "agent-mcp.json", ".well-known/nsdeploy.json", "_headers"]) {
+    for (const file of ["agent-manifest.json", "links.json", "agent-mcp.json", ".well-known/nsdeploy.json", ".well-known/agent-card.json", "_headers"]) {
       assert.ok(p.courier.copied.includes(file), `Missing ${file}`);
       assert.ok(p.pizza.copied.includes(file), `Missing ${file}`);
     }
