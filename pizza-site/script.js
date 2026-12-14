@@ -922,7 +922,7 @@ export class App {
     }
     const count = this.latestOrder.items.reduce((total, line) => total + line.quantity, 0);
     if (details.itemCount !== count) {
-      return App.refusal(`The order has ${count} item(s), not ${details.itemCount}. Read it again before authorizing.`, "itemCount");
+      return App.refusal(`The order has ${count} ${count === 1 ? "item" : "items"}, not ${details.itemCount}. Read it again before authorizing.`, "itemCount");
     }
     const quoteId = String(details.quoteId || "").trim();
     if (!quoteId) {
@@ -1012,7 +1012,7 @@ export class App {
     const parts = [
       App.element("h3", "Delivery authorized"),
       App.element("p", `Order ${mandate.orderId} — ${mandate.itemSummary}.`),
-      App.element("p", `${mandate.dropZone}, ${mandate.parcelSize}, ${mandate.itemCount} item(s). Courier fee ${mandate.feeText}.`),
+      App.element("p", `${mandate.dropZone}, ${mandate.parcelSize}, ${mandate.itemCount} ${mandate.itemCount === 1 ? "item" : "items"}. Courier fee ${mandate.feeText}.`),
     ];
     if (this.deliveryJob === null) {
       parts.push(App.element("p", "Nothing has been sent yet. The courier's own window takes your name, phone and address."));
@@ -1144,26 +1144,27 @@ export class App {
         throw new Error(`the desk answered ${response.status}`);
       }
       const result = await response.json();
-      if (!result.ok || !result.job) {
+      if (!result.ok) {
         throw new Error(result.reason || "the desk refused the read");
       }
       // Build the job+completion composite for signing.
+      // The desk returns a flat structure: { ok: true, jobId, status, ... } not { ok: true, job: {...} }
       let completionVerified = null;
-      if (result.job.status === "delivered" && result.job.completion) {
+      if (result.status === "delivered" && result.completion) {
         try {
           // Fetch the key by kid. The page reads /api/pubkey and picks the key whose kid matches.
           const pubkeyResp = await fetch(`${App.COURIER_DESK}/api/pubkey`);
           if (pubkeyResp.ok) {
             const keys = await pubkeyResp.json();
-            const keyEntry = keys.keys?.find((k) => k.kid === result.job.completion.kid) || keys.find((k) => k.kid === result.job.completion.kid);
+            const keyEntry = keys.keys?.find((k) => k.kid === result.completion.kid) || keys.find((k) => k.kid === result.completion.kid);
             if (keyEntry) {
               // Flatten job fields required by completionPayload into a single object.
               const part = {
-                jobId: result.job.jobId,
-                pizzaOrderRef: result.job.pizzaOrderRef,
-                feeCents: result.job.feeCents,
-                status: result.job.status,
-                deliveredAt: result.job.deliveredAt || result.job.completion.deliveredAt,
+                jobId: result.jobId,
+                pizzaOrderRef: result.pizzaOrderRef,
+                feeCents: result.feeCents,
+                status: result.status,
+                deliveredAt: result.deliveredAt || result.completion.deliveredAt,
               };
               if (await verifyCompletion(keyEntry, part)) {
                 completionVerified = true;
@@ -1182,9 +1183,9 @@ export class App {
         }
       }
       this.deliveryJob = {
-        jobId: result.job.jobId,
+        jobId: result.jobId,
         orderId: job.orderId,
-        status: result.job.status,
+        status: result.status,
         updatedAt: App.now().toISOString(),
         error: null,
         completionVerified,
@@ -1259,9 +1260,9 @@ export class App {
         return App.refusal(this.deliveryJob.error, "status");
       }
       this.deliveryJob = {
-        jobId: result.job.jobId,
+        jobId: result.jobId,
         orderId: job.orderId,
-        status: result.job.status,
+        status: result.status,
         updatedAt: App.now().toISOString(),
         error: null,
       };

@@ -46,12 +46,13 @@ form.elements = {
  * :param status: The status the desk reports for the job.
  * :param cancelResult: What the cancel endpoint answers, defaulting to success.
  */
-function stubDesk(status, cancelResult = { ok: true, job: { jobId: "J-test1", status: "cancelled" } }) {
+function stubDesk(status, cancelResult = { ok: true, jobId: "J-test1", status: "cancelled" }) {
   globalThis.fetch = async (url, options) => {
     const path = new URL(url, "http://x").pathname;
     const method = (options && options.method) || "GET";
     if (method === "GET" && path.startsWith("/api/jobs/")) {
-      return { ok: true, status: 200, json: async () => ({ ok: true, job: { jobId: "J-test1", status } }) };
+      // Real desk returns flat structure: { ok: true, jobId, status, ... }
+      return { ok: true, status: 200, json: async () => ({ ok: true, jobId: "J-test1", status }) };
     }
     if (method === "POST" && path.endsWith("/cancel")) {
       return { ok: true, status: 200, json: async () => cancelResult };

@@ -2313,7 +2313,7 @@ class AgentifiedSiteTest {
       ["orderId", {...base, orderId: "DEMO-0000000000000"}, "not the latest order"],
       ["expectedVersion", {...base, expectedVersion: state.cart.version - 1}, "changed since it was read"],
       ["expectedVersion", {...base, expectedVersion: state.cart.version + 1}, "changed since it was read"],
-      ["itemCount", {...base, itemCount: 5}, "6 item(s), not 5"],
+      ["itemCount", {...base, itemCount: 5}, "6 items, not 5"],
       ["quoteId", {...base, quoteId: "   "}, "quote first"],
       ["dropZone", {...base, dropZone: "  "}, "delivery zone"],
       ["parcelSize", {...base, parcelSize: "  "}, "parcel size"],
@@ -2390,7 +2390,7 @@ class AgentifiedSiteTest {
     assert.equal(content.refusal, undefined);
     assert.deepEqual(content.details, {
       "Order": state.latestOrder.orderId,
-      "In the parcel": "1x Roasted Veg, 2x Margherita, 3x Garden Veggie — 6 item(s)",
+      "In the parcel": "1x Roasted Veg, 2x Margherita, 3x Garden Veggie — 6 items",
       "Delivery zone": "north",
       "Parcel size": "medium",
       "Courier fee": "$8.50",
