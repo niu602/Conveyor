@@ -176,7 +176,7 @@ function textOf(node) {
 
 test("a lost answer that reads back as recorded settles as the job, sent once", async () => {
   const desk = fakeDesk(DeskClient.unknown("connection reset"), { ok: true, recorded: true, ...receipt(), events: [{ type: "assigned", at: "2026-11-25T18:30:00.000Z", detail: "north, 2 items" }] });
-  const { state, box, answered } = shownForm(desk);
+  const { state, box, answered, waits } = shownForm(desk);
   await submit(state, box);
 
   assert.equal(desk.dispatchCalls.length, 1, "The write must never be sent a second time.");
@@ -190,6 +190,7 @@ test("a lost answer that reads back as recorded settles as the job, sent once", 
   assert.equal(state.done, true, "The window is finished; it must not offer another send.");
   assert.equal(state.confirmButton.disabled, true);
   assert.match(textOf(box), /Already on the desk/);
+  assert.deepEqual(waits, [7000], "A 7-second wait before closing on recorded success.");
 });
 
 test("a lost answer the desk twice reports as absent opens a retry on the same reference", async () => {
@@ -233,7 +234,7 @@ test("a retry after a confirmed absence sends the same key and takes the first j
 
 test("a confirmed absence after the quote ran out closes the window instead of offering a retry", async () => {
   const desk = fakeDesk(DeskClient.unknown("timeout"), { ok: true, recorded: false });
-  const { state, box, answered } = shownForm(desk);
+  const { state, box, answered, waits } = shownForm(desk);
   state.quote.expiresAt = new Date(Date.now() - 1000).toISOString();
   await submit(state, box);
 
@@ -244,6 +245,7 @@ test("a confirmed absence after the quote ran out closes the window instead of o
   assert.equal(state.done, true);
   assert.equal(state.confirmButton.disabled, true, "The retry window is the quote's life, and it is over.");
   assert.equal(box.children.includes(state.form), false);
+  assert.deepEqual(waits, [5000, 4000], "First read delay plus a 4-second wait before closing on expired quote.");
 });
 
 test("a lost answer the desk cannot read stays unknown after the whole checking budget", async () => {
@@ -277,7 +279,7 @@ test("checking stops as soon as the desk says the job is there", async () => {
   await submit(state, box);
 
   assert.equal(desk.outcomeCalls.length, 3);
-  assert.deepEqual(waits, [5000, 10000], "It stops on the answer instead of running the budget out.");
+  assert.deepEqual(waits, [5000, 10000, 7000], "It stops on the answer, then waits 7s before closing.");
   assert.equal(answered.value.ok, true);
   assert.equal(answered.value.settledBy, "read");
   assert.equal(state.confirmButton.disabled, true);
@@ -407,6 +409,15 @@ test("the settled result and the window's own notice carry no visitor details", 
   }
   // The window itself shows them back to the visitor, which is where they belong.
   assert.match(textOf(box), /Sam Lee/);
+});
+
+test("the window waits before closing after a decline", async () => {
+  const { state, box, answered, waits } = shownForm(fakeDesk(null));
+  await DispatchWindow.cancel(state, box);
+  assert.equal(state.done, true);
+  assert.equal(answered.value.ok, false);
+  assert.match(answered.value.reason, /The visitor declined/);
+  assert.deepEqual(waits, [4000], "A 4-second wait before closing on decline.");
 });
 
 test("the client marks a failed intake unknown and keeps a refusal as a refusal", async () => {

@@ -425,7 +425,7 @@ export class DispatchWindow {
     const settled = await DispatchWindow.confirmOutcome(state.desk, key, wait, (attempt, total) => {
       progress.textContent = `Check ${attempt} of ${total}. Please keep this window open.`;
     });
-    DispatchWindow.finishUnknown(state, box, details, settled);
+    await DispatchWindow.finishUnknown(state, box, details, settled);
   }
 
   /**
@@ -506,10 +506,12 @@ export class DispatchWindow {
    * :param details: What the visitor typed, shown only here.
    * :param settled: What the reads settled.
    */
-  static finishUnknown(state, box, details, settled) {
+  static async finishUnknown(state, box, details, settled) {
     if (settled.outcome === "recorded") {
       const done = { ...settled.job, replayed: true };
       box.replaceChildren(DispatchWindow.confirmation(state, done, details));
+      const wait = state.wait || ((ms) => new Promise(resolve => setTimeout(resolve, ms)));
+      await wait(7000);
       state.resolve({
         ...DispatchWindow.result(done),
         settledBy: "read",
@@ -533,8 +535,10 @@ export class DispatchWindow {
         state.confirmButton.textContent = "Send this parcel again";
         return;
       }
+      const wait = state.wait || ((ms) => new Promise(resolve => setTimeout(resolve, ms)));
       notice.append(DispatchWindow.element("p", `The quote has run out, so this window closes now. Ask the assistant on ${state.caller} for a fresh quote if you still want the run.`));
       box.replaceChildren(notice);
+      await wait(4000);
       state.resolve({
         ok: false,
         settledBy: "read",
@@ -676,7 +680,7 @@ export class DispatchWindow {
    * :param state: The resolver, the caller's host and whether the form is done.
    * :param box: The window's content.
    */
-  static cancel(state, box) {
+  static async cancel(state, box) {
     if (state.done) {
       return;
     }
@@ -687,6 +691,8 @@ export class DispatchWindow {
       DispatchWindow.element("p", `No job was accepted. This window closes now, and the chat on ${state.caller} carries on.`),
     );
     box.replaceChildren(notice);
+    const wait = state.wait || ((ms) => new Promise(resolve => setTimeout(resolve, ms)));
+    await wait(4000);
     state.resolve({
       ok: false,
       reason: "The visitor declined in the courier's own window. No job was accepted.",
