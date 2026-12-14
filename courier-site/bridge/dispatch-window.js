@@ -395,6 +395,9 @@ export class DispatchWindow {
       return;
     }
     box.replaceChildren(DispatchWindow.confirmation(state, done, details));
+    // Give the visitor a moment to read the confirmation before the window closes.
+    const wait = state.wait || ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
+    await wait(7000);
     state.resolve(DispatchWindow.result(done));
   }
 

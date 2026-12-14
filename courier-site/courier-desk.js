@@ -148,7 +148,7 @@ export class CourierDesk {
           field: "idempotencyKey",
           jobId: existing.jobId,
           recordedFeeCents: existing.feeCents,
-          reason: `That reference already names job ${existing.jobId} for ${CourierData.money(existing.feeCents)}, ${existing.itemCount} item(s) to ${existing.dropZone}. A reference stands for one run: send the same amount and parcel, or ask for a new quote for a different one.`,
+          reason: `That reference already names job ${existing.jobId} for ${CourierData.money(existing.feeCents)}, ${existing.itemCount} ${existing.itemCount === 1 ? "item" : "items"} to ${existing.dropZone}. A reference stands for one run: send the same amount and parcel, or ask for a new quote for a different one.`,
         };
       }
       return { ok: true, replayed: true, ...CourierDesk.receipt(existing) };

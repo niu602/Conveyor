@@ -255,7 +255,7 @@ export class AssistantMount {
     }
     return {
       "Order": check.orderId,
-      "In the parcel": `${check.itemSummary} — ${check.itemCount} item(s)`,
+      "In the parcel": `${check.itemSummary} — ${check.itemCount} ${check.itemCount === 1 ? "item" : "items"}`,
       "Delivery zone": check.dropZone,
       "Parcel size": check.parcelSize,
       "Courier fee": check.feeText,
