@@ -1049,11 +1049,11 @@ export class App {
       // false -> "签名不符，请核对"
       let statusP = null;
       if (job.completionVerified === true) {
-        statusP = App.element("p", "配送已由快递台签名确认");
+        statusP = App.element("p", "Delivery confirmed by the courier desk's signed completion receipt.");
       } else if (job.completionVerified === false) {
-        statusP = App.element("p", "签名不符，请核对");
+        statusP = App.element("p", "The completion signature does not match. Check this delivery with the desk.");
       } else {
-        statusP = App.element("p", "快递台未启用签名");
+        statusP = App.element("p", "The desk did not sign this completion.");
       }
       block.push(statusP);
     }

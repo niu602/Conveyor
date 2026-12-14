@@ -7,6 +7,11 @@
 .ledger-keys, .ledger-privacy, .ledger-note { font-size: .8125rem; opacity: .8; }
 .ledger-error { color: #8a1c10; background: #fdecea; border: 1px solid #f2c4bd; border-radius: 8px; padding: 10px 12px; }
 
+/* The table's job numbers and timestamps cannot wrap, so on a phone it is wider than the
+   page. Let it scroll inside the receipts block: otherwise it widens the whole page and
+   the phone zooms out to fit it, shrinking everything on the page. */
+#receipts-ledger { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
 .ledger-table { width: 100%; border-collapse: collapse; font-size: .875rem; margin: 12px 0; }
 .ledger-table th, .ledger-table td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid rgba(128, 128, 128, .3); }
 .ledger-table th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; opacity: .75; }

@@ -255,12 +255,16 @@ export class DispatchWindow {
     card.setAttribute("aria-label", "What you are confirming");
     const zone = CourierData.zone(state.quote.dropZone);
     const size = CourierData.size(state.quote.parcelSize);
+    // The desk's check answers with the fee in cents, so the amount is written out here
+    // when the check does not carry it ready-made. This is the line the visitor confirms.
+    const feeCents = Number(state.quote.feeCents);
+    const fee = state.quote.feeText || (Number.isFinite(feeCents) ? CourierData.money(feeCents) : "not quoted");
     const lines = [
       `Delivery zone: ${zone ? zone.name : state.quote.dropZone}`,
       `Parcel: ${size ? size.name : state.quote.parcelSize}, ${state.quote.itemCount} item(s)`,
-      `Fee: ${state.quote.feeText}`,
+      `Fee: ${fee}`,
       `Trip time: about ${state.quote.etaMinutes} minutes after pickup`,
-      `Quote held until: ${state.quote.expiresAt}`,
+      `Quote held until: ${DispatchWindow.clockText(state.quote.expiresAt)}`,
     ];
     if (state.request.itemSummary) {
       lines.push(`In the parcel: ${state.request.itemSummary}`);
@@ -655,7 +659,7 @@ export class DispatchWindow {
     box.append(
       DispatchWindow.element("h2", done.replayed ? "Already on the desk" : "On the desk"),
       DispatchWindow.element("p", `Your job number is ${done.jobId}.`),
-      DispatchWindow.element("p", `Status ${done.status} · ${done.dropZone} · ${done.feeText} · about ${done.etaMinutes} minutes after pickup.`),
+      DispatchWindow.element("p", `Status ${DispatchWindow.statusText(done.status)} · ${CourierData.zone(done.dropZone)?.name || done.dropZone} · ${done.feeText} · about ${done.etaMinutes} minutes after pickup.`),
       DispatchWindow.element("p", `Receiving: ${details.customerName}, ${details.phone}, ${details.address}`),
       DispatchWindow.element("p", `This window closes now. The chat on ${state.caller} shows the job number and the fee, not these details.`),
     );
@@ -719,6 +723,30 @@ export class DispatchWindow {
     } catch {
       return "another site";
     }
+  }
+
+  /**
+   * The desk's status in the window's own words.
+   *
+   * :param status: The desk's status string.
+   * :return: The status, with its one underscore written out.
+   */
+  static statusText(status) {
+    return ({ picked_up: "picked up" })[status] || String(status);
+  }
+
+  /**
+   * A moment in the visitor's own clock, so the window shows no raw UTC stamp.
+   *
+   * :param iso: The moment as an ISO string.
+   * :return: The local time of day, or the input when it is not a date.
+   */
+  static clockText(iso) {
+    const at = new Date(iso);
+    if (Number.isNaN(at.getTime())) {
+      return String(iso || "");
+    }
+    return at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
   }
 
   /**

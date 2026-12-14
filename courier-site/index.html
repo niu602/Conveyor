@@ -53,9 +53,9 @@
 
         <section id="jobs" class="cart" aria-labelledby="jobs-heading">
           <h2 id="jobs-heading">Job desk</h2>
-          <p id="desk-hours">The desk takes jobs from 10:00 to 22:00.</p>
+          <p id="desk-hours">The desk takes jobs from 10:00 to 22:00, by your own clock.</p>
           <p id="desk-status" role="status"></p>
-          <ul id="jobs-list" class="cart-items"><li>No jobs yet.</li></ul>
+          <ul id="jobs-list" class="cart-items"><li>Press “Refresh the desk” to load the jobs.</li></ul>
           <button id="refresh-jobs" type="button">Refresh the desk</button>
           <form id="cancel-form">
             <h3>Cancel a job</h3>
@@ -65,11 +65,12 @@
             <label for="cancel-status">Status you saw</label>
             <select id="cancel-status" name="expectedStatus">
               <option value="assigned">assigned</option>
-              <option value="picked_up">picked_up</option>
+              <option value="picked_up">picked up</option>
               <option value="delivered">delivered</option>
               <option value="cancelled">cancelled</option>
             </select>
             <button id="cancel-job" type="submit">Cancel this job</button>
+            <p id="cancel-status" role="status"></p>
           </form>
         </section>
       </div>
@@ -79,6 +80,7 @@
         <form id="lookup-form">
           <label for="lookup-job-id">Job number</label>
           <input id="lookup-job-id" name="jobId" maxlength="60" autocomplete="off">
+          <small>The job desk above lists every job number on this desk. Copy one from there.</small>
           <button id="lookup-job" type="submit">Look it up</button>
         </form>
         <p id="job-result" class="total" role="status">No job looked up yet.</p>

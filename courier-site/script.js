@@ -47,6 +47,13 @@ export class App {
     this.lastError = "";
     this.deskReachable = null;
     this.version = 0;
+    // What the page's own forms say where the visitor is looking. The assistant's calls
+    // leave these alone, so its results never replace what the visitor is reading.
+    this.quoteError = "";
+    this.jobsLoaded = false;
+    this.jobsError = "";
+    this.cancelNote = "";
+    this.lookupError = "";
     this.bind();
     this.render();
   }
@@ -64,14 +71,23 @@ export class App {
           dropZone: elements.dropZone.value,
           parcelSize: elements.parcelSize.value,
           itemCount: Number(elements.itemCount.value),
-        }).then(() => this.render());
+        }).then((quote) => {
+          // A refused request is said in the quote's own place. The line under "Track a
+          // job" is too far from this form for the visitor to see it there.
+          this.quoteError = quote.ok ? "" : quote.reason;
+          this.render();
+        });
       });
     }
     const lookupForm = document.querySelector("#lookup-form");
     if (lookupForm) {
       lookupForm.addEventListener("submit", (event) => {
         event.preventDefault();
-        this.lookupJob(lookupForm.elements.jobId.value).then(() => this.render());
+        this.lookupJob(lookupForm.elements.jobId.value).then((result) => {
+          // A refused lookup is said in the result's own place, like the quote's refusal.
+          this.lookupError = result.ok ? "" : result.reason;
+          this.render();
+        });
       });
     }
     const refresh = document.querySelector("#refresh-jobs");
@@ -83,7 +99,14 @@ export class App {
       cancelForm.addEventListener("submit", (event) => {
         event.preventDefault();
         const elements = cancelForm.elements;
-        this.cancelJob(elements.jobId.value, elements.expectedStatus.value);
+        this.cancelNote = "";
+        this.cancelJob(elements.jobId.value, elements.expectedStatus.value).then((result) => {
+          // Reported next to the button that was pressed, for the same reason as the quote.
+          this.cancelNote = result.ok
+            ? `Job ${result.jobId} is cancelled. The job desk lists it as cancelled.`
+            : result.reason;
+          this.render();
+        });
       });
     }
   }
@@ -126,9 +149,12 @@ export class App {
     if (result.ok) {
       this.jobs = result.jobs;
       this.lastError = "";
+      this.jobsError = "";
     } else {
       this.lastError = result.reason;
+      this.jobsError = `The desk's jobs could not be read just now: ${result.reason}`;
     }
+    this.jobsLoaded = true;
     this.render();
     return result;
   }
@@ -142,7 +168,7 @@ export class App {
   async lookupJob(jobId) {
     const id = String(jobId || "").trim();
     if (!id) {
-      const refusal = { ok: false, reason: "Give the job number, such as J-1234.", field: "jobId" };
+      const refusal = { ok: false, reason: "Give the job number. The job desk on this page lists them.", field: "jobId" };
       this.lastError = refusal.reason;
       return refusal;
     }
@@ -306,34 +332,83 @@ export class App {
   }
 
   /**
+   * The desk's status in the page's own words.
+   *
+   * :param status: The desk's status string.
+   * :return: The status, with its one underscore written out.
+   */
+  static statusText(status) {
+    return ({ picked_up: "picked up" })[status] || String(status);
+  }
+
+  /**
+   * A zone's name as the page spells it, for a list that a visitor reads.
+   *
+   * :param id: The zone id, such as "north".
+   * :return: The zone's name, or the id itself when it is not one of the desk's.
+   */
+  static zoneName(id) {
+    return CourierData.zone(id)?.name || String(id || "");
+  }
+
+  /**
+   * A moment in the visitor's own clock, so no line on the page shows a raw UTC stamp.
+   *
+   * :param iso: The moment as an ISO string.
+   * :return: The moment as a short local date and time, or the input when it is not a date.
+   */
+  static clockText(iso) {
+    const at = new Date(iso);
+    if (Number.isNaN(at.getTime())) {
+      return String(iso || "");
+    }
+    return at.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  }
+
+  /**
    * Draw the page from its state.
    */
   render() {
     const quoteBox = document.querySelector("#quote-result");
     if (quoteBox) {
-      quoteBox.textContent = this.lastQuote
-        ? `${this.lastQuote.feeText} · about ${this.lastQuote.etaMinutes} min · quote ${this.lastQuote.quoteId} · valid until ${this.lastQuote.expiresAt}`
-        : "No quote yet.";
+      // A request the page's own quote form made and the desk refused is said here, in
+      // the quote's place, so the visitor is never left looking at "No quote yet."
+      quoteBox.className = this.quoteError ? "demo-note" : "total";
+      quoteBox.textContent = this.quoteError
+        ? this.quoteError
+        : this.lastQuote
+          ? `${this.lastQuote.feeText} · about ${this.lastQuote.etaMinutes} min · valid until ${App.clockText(this.lastQuote.expiresAt)} · quote ${this.lastQuote.quoteId}`
+          : "No quote yet.";
     }
     const jobsList = document.querySelector("#jobs-list");
     if (jobsList) {
       jobsList.replaceChildren();
       for (const job of this.jobs) {
         const item = document.createElement("li");
-        item.textContent = `${job.jobId} · ${job.status} · ${job.dropZone} · ${job.feeText}`;
+        item.textContent = `${job.jobId} · ${App.statusText(job.status)} · ${App.zoneName(job.dropZone)} · ${job.feeText} · ${App.clockText(job.createdAt)}`;
         jobsList.append(item);
       }
       if (!this.jobs.length) {
         const item = document.createElement("li");
-        item.textContent = "No jobs yet.";
+        // The list is read only when the visitor asks for it, so before that it says so
+        // rather than claiming the desk is empty.
+        item.textContent = this.jobsError || (this.jobsLoaded ? "No jobs on the desk yet." : "Press “Refresh the desk” to load the jobs.");
         jobsList.append(item);
       }
     }
     const jobBox = document.querySelector("#job-result");
     if (jobBox) {
-      jobBox.textContent = this.lastJob
-        ? `${this.lastJob.jobId} · ${this.lastJob.status} · ${this.lastJob.feeText} · updated ${this.lastJob.updatedAt}`
-        : "No job looked up yet.";
+      jobBox.className = this.lookupError ? "demo-note" : "total";
+      jobBox.textContent = this.lookupError
+        ? this.lookupError
+        : this.lastJob
+          ? `${this.lastJob.jobId} · ${App.statusText(this.lastJob.status)} · ${App.zoneName(this.lastJob.dropZone)} · ${this.lastJob.feeText} · updated ${App.clockText(this.lastJob.updatedAt)}`
+          : "No job looked up yet.";
+    }
+    const cancelBox = document.querySelector("#cancel-status");
+    if (cancelBox) {
+      cancelBox.textContent = this.cancelNote;
+      cancelBox.hidden = !this.cancelNote;
     }
     const errorBox = document.querySelector("#desk-error");
     if (errorBox) {
