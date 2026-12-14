@@ -48,14 +48,46 @@
 
 ## 还没有解决的问题
 
-以下几项超出“只改文案”的范围，没有动，需要单独决定。
+以下几项超出“只改文案”的范围，需要单独决定。
 
-1. **披萨站的配送状态一直显示 unknown，取消按钮不出现。** 派单成功后，“Delivery status” 显示 “Job … · unknown. The desk could not be read just now: the desk refused the read.”。原因是 `pizza-site/script.js` 的 `refreshJobStatus()`（约第 1147 行）和 `cancelDelivery()`（约第 1262 行）要求接口把数据放在 `job` 字段里，而跑腿站的查单接口是平铺返回的（已在线上核实：返回 200，字段为 `jobId`、`status`、`dropZone`、`feeText` 等，没有 `job` 字段）。本地测试用的是另一种结构的模拟数据，所以测试通过、线上不通。同时助手在最后一条回复里告诉访客“本页现在显示工单状态，可以在此取消”，与页面实际显示不一致。证据：`judge-path-2026-12-14-pizza-delivery-status-unknown-after.png`。
-2. **确认窗口在提交成功后马上自动关闭。** 访客几乎看不到 “On the desk” 的确认内容。两次修复后的运行都没能拍到这个画面，因为窗口已经关了。
-3. **派单这一步不稳定。** 桌面修复前要补发一句才成功；手机修复后用了三条消息；桌面修复后一句话就成功。原因没有定位，现象是模型回应很慢或者没有继续，需要再说一次。官方仓库有一个尚未合并的 PR #200（“Stop model calls at the message's 90-second deadline”）与此有关，可以留意。
+1. ~~**披萨站的配送状态一直显示 unknown，取消按钮不出现。**~~ 已通过补做 1 修复，并在部署后于线上确认。
+   - 原因：`pizza-site/script.js` 的 `refreshJobStatus()` 和 `cancelDelivery()` 错误地假设接口返回 `{ok:true,job:{...}}`，但真实接口是平铺结构 `{ok:true,jobId, status, ...}`。
+   - 修复：`pizza-site/script.js` 全部改用 `result.jobId` / `result.status` 等字段。
+   - 测试：新增 `delivery-closure-contract.test.mjs` 三个测试（assigned 收敛、送达签名有效、签名篡改失败），验证真实 worker 输出；同时修复 `delivery-closure.test.mjs` 的 `stubDesk` 返回真实 flatten 结构。
+   - 部署：修复提交后，线上正式地址上仍是旧代码。12-14 傍晚重新打包并部署到正式地址：披萨站 `https://34936f47.conveyor-pizza.pages.dev`，跑腿站 `https://9bf637f2.conveyor-courier.pages.dev`。线上三个文件与源码逐字节一致。
+   - 线上确认：派单后约 15 秒，页面显示 “Delivery status — Job … · a courier is assigned.”，并出现 “Cancel this delivery” 按钮。
+   - 提交：`fb85e01`（状态读取修复）、`0605885`（契约测试）
+
+2. ~~**确认窗口在提交成功后马上自动关闭。**~~ 已通过补做 2 修复，并在部署后于线上确认。
+   - 原因：`dispatch-window.js` 在主成功路径 (`finishUnknown.recorded`) 以及 quote 过期分支、`cancel()` 分支都是渲染后同步 `state.resolve()`。
+   - 修复：
+     - `finishUnknown.recorded`: 添加 `await wait(7000)`
+     - `finishUnknown` 过期分支: 添加 `await wait(4000)`
+     - `cancel()`: 添加 `await wait(4000)`
+   - 测试：更新 `dispatch-window.test.mjs`，断言 `waits` 数组包含对应延迟。
+   - 部署：同上，跑腿站 `https://9bf637f2.conveyor-courier.pages.dev`。
+   - 线上确认：三次运行都在提交后约 1.7 秒读到 “On the desk” 的确认内容。
+   - 提交：`210faf7`（数量与时间文案）、`59cae3a`（等待路径补全）
+
+3. **访客在报价后立刻同意交接时，第一次会卡住。** 12-14 傍晚在线上复现。报价后 6 秒回复“可以，交给跑腿站”：授权弹窗 13 秒内出现并确认，之后约 80 秒没有打开跑腿站的窗口。助手最后的回复是：派单“得到一个‘已跳过’的回复，没有结果”，所以没有记录工单，并请访客再说一次。补发一句后 28 秒内完成，整个交接环节用了 120 秒。这一轮里有一条模型请求被中途取消（`POST /llm-gateway/chat/completions net::ERR_ABORTED`），其余模型请求都返回 200。对照：报价后等待 98 秒再交接的两轮，都是一句话完成，交接环节约 27 秒。原因还没有定位，已知不是网关限流；需要用运行时的调用记录确认，是一次模型响应过慢被 90 秒时限取消，还是伙伴调用被预算跳过。走查脚本的 `--peer-wait-ms 0` 可以复现这种情况。
+
 4. **营业时间之外没有测试。** 四次运行时访客本地时间都在晚上 9 点前后，在营业时间内（10:00–22:00）。10 点前或 22 点后的流程是否走得通，还不知道。
+
 5. **披萨站 “Find us” 里的两个邻居链接无法访问。** `tidewhistle.example.com` 和 `harbortours.example.com` 是官方示例自带的占位地址。
+
 6. **订单号形如 `DEMO-1797214946744`。** 适合在重录视频前换成更像真实订单的编号。
+
+## 傍晚复核（12-14，部署修复之后）
+
+走查脚本加了两个选项：`--settle-ms N` 等配送状态面板出现后再读取，`--peer-wait-ms N` 设置报价后到交接之间的等待（默认 98000，与此前一致）。三次线上运行：
+
+| 运行 | 报价后等待 | 交接是否一句话完成 | 交接用时 | 派单后页面 | 收据 |
+| --- | --- | --- | --- | --- | --- |
+| `live-fix-verify` | 98 秒 | 是 | 约 27 秒 | 脚本读得太早，未拍到状态面板 | 11 张全部通过 |
+| `live-fix-verify-settled` | 98 秒 | 是 | 约 27 秒 | 15 秒后显示已分配快递员，有取消按钮 | 12 张全部通过 |
+| `live-immediate-handover` | 0 秒 | 否，补发一句后完成 | 约 120 秒 | 18 秒后显示已分配快递员，有取消按钮 | 13 张全部通过 |
+
+三次运行的派单接口都返回 201，确认窗口都在提交后约 1.7 秒显示确认内容。产物在 `F:\Conveyor\footage\judge-path\2026-12-14\` 下同名的三个目录。
 
 ## 过程中的一次返工
 

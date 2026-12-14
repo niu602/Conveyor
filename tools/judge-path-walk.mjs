@@ -409,9 +409,11 @@ if (WITH_FLOW && orderId) {
   await shot(page, "pizza-quote");
 
   if (flow.quoteRecorded) {
-    // One call per peer per 90-second turn: the hand-over has to be a later message.
+    // The default waits 98 seconds after the quote, as the earlier runs did.
+    // --peer-wait-ms 0 sends the hand-over request as soon as a visitor who answers
+    // at once would, which is the case a judge is most likely to try.
     const quoteAt = Date.parse(responses.slice(mark).find((r) => r.path === "/api/quote" && r.status === 200).at);
-    const remaining = 98000 - (Date.now() - quoteAt);
+    const remaining = Number(opt("peer-wait-ms", "98000")) - (Date.now() - quoteAt);
     if (remaining > 0) { log(`flow: waiting ${remaining}ms for the per-peer turn budget`); await page.waitForTimeout(remaining); }
 
     // Step 2 - agree to the fee and hand the delivery over.
@@ -494,9 +496,27 @@ if (WITH_FLOW && orderId) {
       flow.outcome = "no-window";
     }
     keep("flow", "chatAfterDispatch", (await chatText())?.slice(-2000));
-    await page.waitForTimeout(6000);
+    // --settle-ms N: the window stays open so the visitor can read its confirmation,
+    // and the assistant records the job number in a later turn. Wait for the status
+    // panel to show the desk's own status before reading it.
+    const settleMs = Number(opt("settle-ms", "0")) || 0;
+    const settleEnd = Date.now() + settleMs;
+    let mandateText = "";
+    while (Date.now() < settleEnd) {
+      await page.waitForTimeout(3000);
+      mandateText = (await textOf(page, "#delivery-mandate")) || "";
+      if (/Delivery status/.test(mandateText)) break;
+    }
     keep("pizza", "deliveryMandate", await textOf(page, "#delivery-mandate"));
     log(`pizza: delivery mandate text = "${(texts.pizza.deliveryMandate || "").slice(0, 400)}"`);
+    const settleState = {
+      waitedMs: settleMs ? Date.now() - (settleEnd - settleMs) : 0,
+      statusShown: /Delivery status/.test(texts.pizza.deliveryMandate || ""),
+      statusUnknown: /\bunknown\b/.test(texts.pizza.deliveryMandate || ""),
+      cancelButtons: await page.locator("#delivery-mandate button", { hasText: "Cancel this delivery" }).count().catch(() => 0),
+    };
+    keep("flow", "settle", settleState);
+    log(`pizza: delivery status after settling ${JSON.stringify(settleState)}`);
     await page.locator("#assistant").scrollIntoViewIfNeeded().catch(() => {});
     await shot(page, "pizza-chat-after-dispatch");
     await page.locator("#receipts").scrollIntoViewIfNeeded().catch(() => {});
