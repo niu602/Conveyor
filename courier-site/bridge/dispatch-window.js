@@ -259,9 +259,10 @@ export class DispatchWindow {
     // when the check does not carry it ready-made. This is the line the visitor confirms.
     const feeCents = Number(state.quote.feeCents);
     const fee = state.quote.feeText || (Number.isFinite(feeCents) ? CourierData.money(feeCents) : "not quoted");
+    const itemCount = Number(state.quote.itemCount);
     const lines = [
       `Delivery zone: ${zone ? zone.name : state.quote.dropZone}`,
-      `Parcel: ${size ? size.name : state.quote.parcelSize}, ${state.quote.itemCount} item(s)`,
+      `Parcel: ${size ? size.name : state.quote.parcelSize}, ${state.quote.itemCount} ${itemCount === 1 ? "item" : "items"}`,
       `Fee: ${fee}`,
       `Trip time: about ${state.quote.etaMinutes} minutes after pickup`,
       `Quote held until: ${DispatchWindow.clockText(state.quote.expiresAt)}`,

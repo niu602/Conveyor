@@ -1,0 +1,97 @@
+[+0.3s] mode=desktop tz=America/New_York flow=true viewport=1366x768 out=F:\Conveyor\footage\judge-path\2026-12-14\desktop-flow
+[+5.4s] pizza: status="Assistant connected to this page."
+[+5.4s] pizza: note="This site pays for its own LLM, so no key is needed. Your messages and this page's data go to the provider this site runs. You confirm anything that cannot be undone before it happens."
+[+5.4s] pizza: local time Sun Dec 13 2026 20:54:45 GMT-0500 (Eastern Standard Time)
+[+7.0s] shot pizza-first-screen
+[+7.2s] shot pizza-full
+[+7.2s] pizza layout: clientWidth=1366 scrollWidth=1366 pageHeight=4133 offscreen=0 smallTargets=23 tinyText=2
+[+7.2s] pizza: greeting="I can tell you about our pizzas, allergens, address and opening hours, fill your cart and place a demo order for you. I can also ask Conveyor Courier what a delivery costs and hand it to their desk once you agree to the fee. For rooms or boat trips I can only point you at the neighbors on this page."
+[+7.2s] pizza: assistantHeader="Little Oven Pizza Assistant
+LLM configured — awaiting verification
+⚙ Developer"
+[+7.2s] pizza: assistantSettings="⚙ AI model settings"
+[+7.3s] pizza: offsite link "Tidewhistle Guesthouse" -> https://tidewhistle.example.com/ => FAILED: apiRequestContext.get: getaddrinfo ENOTFOUND tidewhistle.example.com
+[+7.3s] pizza: offsite link "Marrow Point Harbor Tours" -> https://harbortours.example.com/ => FAILED: apiRequestContext.get: getaddrinfo ENOTFOUND harbortours.example.com
+[+7.8s] shot pizza-menu
+[+8.7s] shot pizza-cart
+[+12.8s] pizza: zone options [{"value":"","text":"Choose a delivery zone"},{"value":"harbor","text":"Harbor front"},{"value":"north","text":"North town"},{"value":"old_town","text":"Old town"}]
+[+13.3s] shot pizza-checkout-delivery
+[+14.5s] pizza: checkout without a zone => {"summary":"","status":"Margherita: 1 in cart. Total $12.00.","zoneValidation":"请在列表中选择一项。","addressDisabled":true}
+[+14.5s] shot pizza-checkout-no-zone
+[+14.9s] shot pizza-checkout-filled
+[+16.4s] pizza: order summary="Sam Lee, your order DEMO-1797213295298 is received. Delivery to 12 Ropewalk, Marrow Point, as soon as possible." orderId=DEMO-1797213295298
+[+16.7s] shot pizza-order-confirmation
+[+20.3s] pizza: receipts (before) = "Delivery receipts
+
+When we hand a delivery to Conveyor Courier, their desk signs a receipt for the job number, the parcel and the fee. We check that signature here against the public key their desk publishes, so neither side has to take the other's word for what was agreed. No assistant is involved."
+[+20.3s] shot pizza-receipts-before
+[+20.9s] shot pizza-assistant
+[+24.0s] courier: status="Assistant connected to this page."
+[+24.0s] courier: note="This site pays for its own LLM, so no key is needed. Your messages and this page's data go to the provider this site runs. You confirm anything that cannot be undone before it happens."
+[+25.3s] shot courier-first-screen
+[+25.4s] shot courier-full
+[+25.5s] courier layout: clientWidth=1366 scrollWidth=1366 pageHeight=3888 offscreen=0 smallTargets=25 tinyText=1
+[+25.5s] courier: greeting="I can price a run across Marrow Point, tell you our zones, parcel sizes and cancellation rule, look up a job by its number, and cancel one that has not been picked up. Little Oven Pizza's assistant can also hand a delivery to this desk."
+[+25.5s] courier: assistantHeader="Conveyor Courier Assistant
+LLM configured — awaiting verification
+⚙ Developer"
+[+27.0s] courier: quote outside town => "No quote yet."
+[+27.0s] shot courier-quote-outside
+[+29.1s] courier: quote north/small/1 => "$4.50 · about 18 min · quote Q-1bdc740b-0118-40ec-b40c-74eab40075ce · valid until 2026-12-14T02:10:11.734Z"
+[+32.1s] courier: desk status="" jobs="J-c7e2ab3f-17f8-4890-81ea-29a23cff881a · assigned · harbor · $3.00
+J-d4322270-d7a4-481b-b9d3-bf44bf4a111b · assigned · north · $4.50
+J-9fd73234-7414-45f5-90a6-cd3a3cd048e5 · assigned · north · $4.50
+J"
+[+32.2s] shot courier-job-desk
+[+35.7s] courier: track unknown job => {"result":"No job looked up yet.","error":"No job with that number is on the desk."}
+[+35.8s] shot courier-track-unknown
+[+39.3s] courier: cancel unknown job => {"status":"","error":"No job with that number is on the desk."}
+[+39.4s] shot courier-cancel-unknown
+[+42.9s] courier: receipts = "Signed receipts
+
+Every dispatch this desk records is signed over the job number, the parcel, the fee and the moment it was recorded. This page fetches the desk's public key and checks each signature here, in your browser. No assistant is involved, and the status of a run does not affect the signatur"
+[+42.9s] shot courier-receipts
+[+43.4s] shot courier-assistant
+[+43.4s] pizza chat sent: "Please ask Conveyor Courier for a quote to deliver this order."
+[+43.4s] flow: quote recorded=true firstPromptWorked=true in 48ms
+[+49.5s] shot pizza-quote
+[+49.5s] flow: waiting 75896ms for the per-peer turn budget
+[+125.5s] pizza chat sent: "Yes, please go ahead and hand the delivery to the courier."
+[+125.5s] dispatch: clicked consent Allow
+[+164.4s] review dialog text: "Authorize this delivery fee? We will record that you agreed to this courier fee for this order, and give the assistant the exact request to send. Nothing is sent yet: the courier's own window opens next, where you type your name, phone and address. Order DEMO-1797213295298 In the parcel 1x Margherita — 1 item(s) Delivery zone Harbor front Parcel size Small bag Courier fee $3.00 Pizza total $12.00 "
+[+164.5s] shot pizza-authorize-dialog
+[+164.5s] dispatch: confirmed review dialog
+[+168.1s] dispatch: clicked consent Allow
+[+220.5s] pizza chat sent: "send the dispatch request again."
+[+282.3s] dispatch: clicked consent Allow
+[+289.6s] shot pizza-action-window
+[+289.7s] dispatch: clicked action-window Open
+[+293.4s] flow: write window open firstPromptWorked=false in 167940ms
+[+294.7s] write window text: "Conveyor Courier Send this parcel The assistant on conveyor-pizza.pages.dev asked us to run this delivery for you. Type your details here, not in the chat. When you confirm, its chat gets the job number and the fee, not your details. Developer demo — the job is recorded on a test desk. No parcel is really collected and no payment is taken. Delivery zone: Harbor front Parcel: Small bag (up to 2 items), 1 item(s) Fee: undefined Trip time: about 14 minutes after pickup Quote held until: 2026-12-14T02:12:06.619Z In the parcel: 1 items Their order number: DEMO-1797213295298 You can cancel this job "
+[+294.8s] shot courier-write-window
+[+294.8s] shot courier-write-window-filled
+[+294.8s] write window: submitted
+[+345.0s] shot courier-write-window-done FAILED: page.screenshot: Target page, context or browser has been closed
+[+345.0s] flow: dispatch responses [{"method":"POST","path":"/api/dispatch/check","status":200,"at":"2026-12-14T01:59:34.702Z"},{"method":"POST","path":"/api/dispatch","status":201,"at":"2026-12-14T01:59:36.291Z"}]
+[+351.0s] pizza: delivery mandate text = "Delivery authorized
+
+Order DEMO-1797213295298 — 1x Margherita.
+
+Harbor front, Small bag, 1 item(s). Courier fee $3.00.
+
+Delivery status
+
+Job J-86f861fb-31ff-46c8-92ab-f63aa6f75690 · unknown.
+
+The desk could not be read just now: the desk refused the read. The status will refresh."
+[+351.1s] shot pizza-chat-after-dispatch
+[+355.1s] pizza: receipts (after) = "Delivery receipts
+
+When we hand a delivery to Conveyor Courier, their desk signs a receipt for the job number, the parcel and the fee. We check that signature here against the public key their desk publishes, so neither side has to take the other's word for what was agreed. No assistant is involved.
+
+8 verified of 8 · 0 not signed · 0 not matching · 0 with an unpublished key
+
+Signing keys published by the desk: a2ojpdxvnryk8cvh, e9tenikxahzfu45m
+
+JOB NUMBER	ORDER REFERENCE	FEE	RECORDED AT	KEY	SI"
+[+355.2s] shot pizza-receipts-after
