@@ -405,7 +405,7 @@ export class App {
           ? `${this.lastJob.jobId} · ${App.statusText(this.lastJob.status)} · ${App.zoneName(this.lastJob.dropZone)} · ${this.lastJob.feeText} · updated ${App.clockText(this.lastJob.updatedAt)}`
           : "No job looked up yet.";
     }
-    const cancelBox = document.querySelector("#cancel-status");
+    const cancelBox = document.querySelector("#cancel-note");
     if (cancelBox) {
       cancelBox.textContent = this.cancelNote;
       cancelBox.hidden = !this.cancelNote;

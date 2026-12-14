@@ -288,7 +288,7 @@ await courier.locator("#jobs").scrollIntoViewIfNeeded().catch(() => {});
 await courier.fill("#cancel-job-id", "J-0000");
 await courier.click("#cancel-job");
 await courier.waitForTimeout(3500);
-keep("courier", "cancelUnknown", { status: await textOf(courier, "#desk-status"), error: await textOf(courier, "#desk-error") });
+keep("courier", "cancelUnknown", { status: await textOf(courier, "#cancel-note"), error: await textOf(courier, "#desk-error"), statusOptions: await courier.locator("#cancel-status option").count() });
 log(`courier: cancel unknown job => ${JSON.stringify(texts.courier.cancelUnknown)}`);
 await shot(courier, "courier-cancel-unknown");
 
