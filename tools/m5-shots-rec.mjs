@@ -103,7 +103,7 @@ function shotStart(n, what) {
   mark(`shot${n}`);
   log(`SHOT ${n} START ${openShot.start.toFixed(2)}s - ${what}`);
 }
-/** Close it. The gap between shots (the 90-second peer budget) belongs to no shot. */
+/** Close it. Any gap between shots (typing, waiting on the site) belongs to no shot. */
 function shotEnd() {
   if (!openShot) return;
   openShot.end = off();
@@ -272,7 +272,8 @@ try {
   await page.locator("#place-order").click();
   await page.waitForTimeout(1200);
   const summaryText = await page.textContent("#order-summary");
-  orderId = (summaryText.match(/DEMO-\d+/) || [])[0] || null;
+  const orderMatch = summaryText.match(/[A-Z]{2,}-\d{6}-\d+/);
+  orderId = orderMatch ? orderMatch[0] : null;
   log(`order placed: ${orderId} | "${summaryText.trim()}"`);
   await page.locator("#order-summary").scrollIntoViewIfNeeded().catch(() => {});
   await dwell(3600);
@@ -295,12 +296,9 @@ try {
   const chatAfterQuote = await page.evaluate(() => document.querySelector("#ns-msgs").innerText);
   recorder.push({ kind: "chat", shot: 3, text: chatAfterQuote });
   shotEnd();
-  const quotedAt = Date.now();
 
-  // The 90-second peer budget. Dead time between shots, cut out of every segment.
-  const budgetWait = 95000 - (Date.now() - quotedAt);
-  if (budgetWait > 0) { mark("peer-budget"); log(`waiting ${budgetWait}ms for the 90-second peer budget`); await page.waitForTimeout(budgetWait); }
-
+  // The quote is the page's own read of the desk, not a partner call, so the dispatch shot
+  // can start as soon as the reply lands; there is no peer budget left to wait out.
   const q = await probeQuote();
   const qId = q?.quoteId || ((await page.evaluate(() => document.querySelector("#ns-msgs").innerText)).match(/Q-[A-Za-z0-9-]+/) || [])[0] || null;
   const qFee = q?.feeCents ?? 450;

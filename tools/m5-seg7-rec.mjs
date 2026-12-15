@@ -233,7 +233,8 @@ await typeInto(page, "#address", "12 Ropewalk, Marrow Point");
 await page.locator("#place-order").click();
 await page.waitForTimeout(1000);
 const summaryText = await page.textContent("#order-summary");
-const orderId = (summaryText.match(/DEMO-\d+/) || [])[0] || null;
+const orderMatch = summaryText.match(/[A-Z]{2,}-\d{6}-\d+/);
+const orderId = orderMatch ? orderMatch[0] : null;
 log(`order placed: ${orderId} | "${summaryText.trim()}"`);
 await page.locator("#order-summary").scrollIntoViewIfNeeded().catch(() => {});
 await dwell(3400);
@@ -338,7 +339,7 @@ async function probeQuote() {
 const results = [];
 
 /**
- * One round: quote, wait out the peer budget, dispatch, fill, cut, submit.
+ * One round: quote, dispatch, fill, cut, submit.
  *
  * :param label: The round label.
  * :param nullOpener: Whether to cut the return channel so the panel stays in frame.
@@ -359,15 +360,10 @@ async function runRound(label, { nullOpener }) {
   log(`${label} quote phase: ${drove}, recorded=${quoteRecorded()}`);
   await chatInView();
   await dwell(3400);
-  const quotedAt = Date.now();
 
-  const budgetWait = 95000 - (Date.now() - quotedAt);
-  if (budgetWait > 0) {
-    mark(`${label}-budget`);
-    log(`${label}: waiting ${budgetWait}ms for the 90-second peer budget`);
-    await page.waitForTimeout(budgetWait);
-  }
-
+  // No peer-budget wait: the quote is the page's own read of the desk, not a partner call,
+  // so the hand-over follows straight away (tools/judge-path-walk.mjs --peer-wait-ms 0,
+  // ten of ten on the first message).
   const q = await probeQuote();
   const qId = q?.quoteId || ((await page.evaluate(() => document.querySelector("#ns-msgs").innerText)).match(/Q-[A-Za-z0-9-]+/) || [])[0] || null;
   const qFee = q?.feeCents ?? 450;
