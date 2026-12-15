@@ -132,6 +132,10 @@ export class App {
     // cancel, so both sites converge on the desk's own state.
     this.deliveryJob = null;
     this.jobPollTimer = null;
+    // The courier's quote for latestOrder, taken from the desk's own quote read when the
+    // visitor asks what the run costs: {quoteId, dropZone, parcelSize, itemCount,
+    // feeCents, feeText, etaMinutes, expiresAt}. A new order clears it.
+    this.courierQuote = null;
     // The courier's delivery zones, read from its bridge when the visitor first picks
     // delivery. Null until the read answers; an empty array means it could not be read.
     this.zones = null;
@@ -170,29 +174,90 @@ export class App {
   }
 
   /**
-   * Read the courier's delivery zones through its action bridge.
+   * Read the courier's shared state through its action bridge.
    *
    * The desk's get_dispatch_state is a public read: it answers only what the courier's
    * own page shows, so any site may call it. The page's dropdown and this site's shared
    * read both take the zones from here, so both carry the courier's own table.
    *
-   * :return: A promise of the zones, or an empty array when the courier cannot be read.
+   * :return: A promise of the state, or null when the courier cannot be read.
    */
-  static async courierZones() {
+  static async courierState() {
     const client = new ActionBridgeClient(App.COURIER_BRIDGE, "Conveyor Courier");
     try {
       await client.connect();
       const state = await client.request("execute", {
         name: "get_dispatch_state",
         args: {},
-        requestId: `zones-${App.now().getTime()}`,
+        requestId: `state-${App.now().getTime()}`,
       });
-      const zones = state && state.zones;
-      return Array.isArray(zones) ? zones : [];
+      return state && typeof state === "object" ? state : null;
     } catch {
-      // The courier is somewhere the page cannot reach: the zones stay unknown, and
-      // the form says so instead of guessing a delivery area.
-      return [];
+      return null;
+    } finally {
+      client.dispose();
+    }
+  }
+
+  /**
+   * Read the courier's delivery zones.
+   *
+   * :return: A promise of the zones, or an empty array when the courier cannot be read.
+   */
+  static async courierZones() {
+    const state = await App.courierState();
+    const zones = state && state.zones;
+    // The courier is somewhere the page cannot reach: the zones stay unknown, and
+    // the form says so instead of guessing a delivery area.
+    return Array.isArray(zones) ? zones : [];
+  }
+
+  /**
+   * Price the latest order's delivery with the courier's own quote read.
+   *
+   * The quote is one of the desk's shared reads, as the zones are, so the page asks for
+   * it here instead of spending a partner message on it: it names the drop zone, the
+   * parcel size and the item count, never the visitor's details, and books nothing.
+   * Leaving the partner message for the dispatch keeps that one hand-over inside the
+   * agreement budget the runtime gives a turn, whatever else the turn has already done.
+   *
+   * The parcel size is the smallest the desk offers that fits the item count, so the fee
+   * the visitor agrees to is the fee the desk itself would quote.
+   *
+   * :param order: The placed order the run is for.
+   * :return: A promise of the desk's quote with dropZone and parcelSize, or a refusal.
+   */
+  static async courierQuote(order) {
+    const itemCount = order.items.reduce((total, line) => total + line.quantity, 0);
+    const client = new ActionBridgeClient(App.COURIER_BRIDGE, "Conveyor Courier");
+    try {
+      await client.connect();
+      const state = await client.request("execute", {
+        name: "get_dispatch_state",
+        args: {},
+        requestId: `quote-state-${App.now().getTime()}`,
+      });
+      const sizes = state && Array.isArray(state.parcelSizes) ? state.parcelSizes : [];
+      const fitting = sizes
+        .filter((size) => Number(size.maxItems) >= itemCount)
+        .sort((a, b) => Number(a.maxItems) - Number(b.maxItems));
+      if (!fitting.length) {
+        return {
+          ok: false,
+          reason: `The courier has no parcel size for ${itemCount} ${itemCount === 1 ? "item" : "items"}, so this run cannot be priced.`,
+        };
+      }
+      const quote = await client.request("execute", {
+        name: "request_quote",
+        args: { dropZone: order.zone, parcelSize: fitting[0].id, itemCount: itemCount },
+        requestId: `quote-${App.now().getTime()}`,
+      });
+      if (!quote || typeof quote !== "object") {
+        return { ok: false, reason: "The courier's desk gave no quote." };
+      }
+      return quote;
+    } catch {
+      return { ok: false, reason: "The courier's desk could not be reached from this page just now, so no quote was made." };
     } finally {
       client.dispose();
     }
@@ -853,8 +918,10 @@ export class App {
     document.querySelector("#order-items").replaceChildren(...rows);
     document.querySelector("#order-total").textContent = `Total: ${order.total}`;
     this.latestOrder = order;
-    // A new order is a different order: any earlier delivery authorization is void.
+    // A new order is a different order: any earlier delivery authorization is void,
+    // and so is the quote priced against the old one.
     this.deliveryMandate = null;
+    this.courierQuote = null;
     this.clearDeliveryJob();
     this.renderMandate();
     this.cart.clear();
@@ -892,6 +959,44 @@ export class App {
       items: order.items,
       total: order.total,
     }));
+  }
+
+  /**
+   * Price this order's delivery with the courier's own quote read and hand the result
+   * back to the assistant, which reports the fee to the visitor.
+   *
+   * The quote is a read of the desk's published prices, not a message to its assistant,
+   * so the page asks for it here. That leaves the partner message free for the hand-over,
+   * which is the one step the visitor has to agree to before anything moves.
+   *
+   * :return: A promise of {ok: true, quoteId, dropZone, parcelSize, itemCount, feeCents,
+   *   feeText, etaMinutes, expiresAt}, or a refusal.
+   */
+  async getCourierQuote() {
+    if (this.latestOrder === null) {
+      return App.refusal("Place the order first: there is no delivery to price.", "orderId");
+    }
+    if (this.latestOrder.fulfillment !== "delivery") {
+      return App.refusal("That order is for pickup, so the courier has nothing to price.", "orderId");
+    }
+    if (!this.latestOrder.zone) {
+      return App.refusal("Choose a delivery zone on the order form first, then ask for the fee.", "zone");
+    }
+    const quote = await App.courierQuote(this.latestOrder);
+    if (!quote.ok) {
+      return App.refusal(String(quote.reason || "The courier's desk gave no quote."), "quoteId");
+    }
+    this.courierQuote = {
+      quoteId: String(quote.quoteId || ""),
+      dropZone: String(quote.dropZone || ""),
+      parcelSize: String(quote.parcelSize || ""),
+      itemCount: Number(quote.itemCount) || 0,
+      feeCents: Number(quote.feeCents) || 0,
+      feeText: String(quote.feeText || ""),
+      etaMinutes: Number(quote.etaMinutes) || 0,
+      expiresAt: String(quote.expiresAt || ""),
+    };
+    return { ok: true, ...this.courierQuote };
   }
 
   /**

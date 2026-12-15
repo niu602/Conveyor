@@ -69,7 +69,11 @@
    - 线上确认：三次运行都在提交后约 1.7 秒读到 “On the desk” 的确认内容。
    - 提交：`210faf7`（数量与时间文案）、`59cae3a`（等待路径补全）
 
-3. **访客在报价后立刻同意交接时，第一次会卡住。** 12-14 傍晚在线上复现。报价后 6 秒回复“可以，交给跑腿站”：授权弹窗 13 秒内出现并确认，之后约 80 秒没有打开跑腿站的窗口。助手最后的回复是：派单“得到一个‘已跳过’的回复，没有结果”，所以没有记录工单，并请访客再说一次。补发一句后 28 秒内完成，整个交接环节用了 120 秒。这一轮里有一条模型请求被中途取消（`POST /llm-gateway/chat/completions net::ERR_ABORTED`），其余模型请求都返回 200。对照：报价后等待 98 秒再交接的两轮，都是一句话完成，交接环节约 27 秒。原因还没有定位，已知不是网关限流；需要用运行时的调用记录确认，是一次模型响应过慢被 90 秒时限取消，还是伙伴调用被预算跳过。走查脚本的 `--peer-wait-ms 0` 可以复现这种情况。
+3. ~~**访客在报价后立刻同意交接时，第一次会卡住。**~~ 已定位并修复，见下面「立刻交接为什么卡住」一节。原因不是 90 秒时限，是同一回合的伙伴预算被报价用掉了。
+   - 现象（12-14 傍晚线上复现）：报价后 6 秒回复“可以，交给跑腿站”，授权弹窗 13 秒内出现并确认，之后约 80 秒没有打开跑腿站的窗口。助手最后的回复是：派单“得到一个‘已跳过’的回复，没有结果”，请访客再说一次。补发一句后 28 秒内完成，整个交接环节用了 120 秒。对照：报价后等待 98 秒再交接的两轮，一句话完成，约 27 秒。
+   - 修复：报价改由页面通过桥直接读跑腿站（新增 `get_courier_quote`，`effect: "read"`），伙伴消息只留给派单。
+   - 验收：桌面与手机宽度各 5 次，10 次都由第一条消息完成交接。
+   - 提交：见本记录末尾。
 
 4. **营业时间之外没有测试。** 四次运行时访客本地时间都在晚上 9 点前后，在营业时间内（10:00–22:00）。10 点前或 22 点后的流程是否走得通，还不知道。
 
@@ -98,3 +102,64 @@
 - 测试：披萨站 57 项全部通过，跑腿站 118 项全部通过；两站的构建检查均显示文件是最新的；两站共用的四个文件内容一致；打包检查通过（134 个文件，不含私有内容）。
 - 部署：披萨站 `https://f1db2c3c.conveyor-pizza.pages.dev`；跑腿站最后一次部署为 `https://f7a8a1cd.conveyor-courier.pages.dev`。
 - 提交：`b955e1b`（走查修复与走查脚本）、`135b543`（编号重名修正），本记录与第 8 项的文案修正在其后的提交里。
+
+## 立刻交接为什么卡住（12-15）
+
+原始那一轮没有落下运行时的调用记录，所以先用走查脚本重跑一次复现：`--run trace-repro-1 --peer-wait-ms 0`，脚本在这一轮新增了 `trace-<label>.json`（读 `window.__nsweb.trace.events`）与每个请求的耗时字段。复现结果与线上一致：`firstPromptWorked=false in 126397ms`。这一轮的调用记录在 `F:\Conveyor\footage\judge-path\2026-12-14\trace-repro-1\`。
+
+### 结论：不是 90 秒时限，是“这个伙伴在这个回合已经问过了”
+
+那一轮 `composition_limit` 的 reason 是 `that network was already consulted for this query`，不是 `the composition deadline was reached`。全程没有任何一步撞到 90 秒线——回合只走了约 55 秒就放弃了派单。
+
+时间线（回合起点为报价请求，取自 `trace-dispatch-attempt-1.json`）：
+
+| 时间 | 事件 |
+| --- | --- |
+| +0.00s | 回合开始，输入是“请向跑腿站要一个报价” |
+| +14.19s | 模型选择 `courier_dispatch` |
+| +15.21s | 伙伴站 `remote_fetch`；伙伴内部依次 `get_dispatch_state`(+26.76s)、`request_quote`(+30.08s)、`render_cruse`(+37.68s) |
+| +37.74s | **steering 收到**：“Yes, please go ahead and hand the delivery to the courier.”（报价回合还在流式输出） |
+| +41.33s | 报价工具返回，steering **applied，count=1**，折进同一个回合 |
+| +48.91s | `website_get_restaurant_state` |
+| +52.13s | `website_authorize_delivery`（授权弹窗在这段时间里被确认） |
+| +54.64s | 模型选择 `courier_dispatch` |
+| +54.83s | **`composition_limit`**，reason=`that network was already consulted for this query` |
+| +54.9s | 工具返回 `Skipped Conveyor Courier: … do not retry it.`，模型照办并转告访客“没有结果，请再说一次” |
+
+原因是 12-04 版运行时（`engine.js:554`）给每个回合的 `composition` 设了 `maxCallsPerPeer: 1`，而 `runner.js:63-66` 的 `consumeRemoteBudget` 先查时限、再查总量、最后查“这个伙伴问过没有”。访客在报价回合仍输出时同意交接，`turn-control.js` 就把这条消息折进当前回合——于是同一个回合里先问了一次跑腿站（要报价），再要派单时被这条每伙伴一次的限制挡住。等待 98 秒的轮次不受影响，因为交接落在了新回合里。
+
+### 那条 `net::ERR_ABORTED`
+
+是 steering 抢占：`turn-control.js:104` 的 `runInterruptibleModelCall` 在 steering 到达时 abort 在飞的模型调用（“Model call superseded by user steering”），浏览器记成 `net::ERR_ABORTED`。不是网关超时——网关的上游超时是 120 秒且走 502 分支（`llm-gateway.mjs:321`）。它和交接失败也没有因果关系：失败发生在其后的伙伴预算检查。复现轮的 steering 恰好落在一次正常跑完的模型调用期间，所以没有产生 abort 记录，机制相同、时序不同。
+
+### 修法：报价不再占用伙伴消息
+
+`runtime/` 不动、`maxCallsPerPeer: 1` 绕不开，那就让一个回合里只有一次伙伴调用。报价改由页面通过桥读跑腿站——与既有的配送区域读取走同一条 `ActionBridgeClient` 通道，调跑腿站早已对披萨站 origin 开放的 `request_quote` 读：
+
+- `pizza-site/script.js`：新增 `App.courierState()`（通用状态读）与 `App.courierQuote(order)`（按商品数挑能装下的最小包裹规格，再调桥的 `request_quote`）；`App.courierZones()` 改为复用 `courierState()`；新增页面方法 `getCourierQuote()`，无订单 / 自取 / 无区域分别给出拒绝，成功则把报价连同 15 分钟有效期存在页面上；新订单会作废旧报价。
+- `pizza-site/site-actions.js`：新增 `get_courier_quote`（`effect: "read"`）；`authorize_delivery` 的说明改为“必须先由 `website_get_courier_quote` 报过价、访客同意该费用之后才调用”。
+- 指令：`For a courier delivery, ask courier_dispatch for a quote.` → `For a courier delivery, call website_get_courier_quote.`（两处网络文件同步）。展开后指令长 4845，构建硬限 5000、测试上限 4900，余量 55（改前 4847 / 53）。
+
+副作用与取舍：包裹规格从前由模型挑，现在由页面按“能装下的最小规格”定，保证价格就是跑腿站自己的报价；同意卡片里不再出现报价（读由页面代码执行、不走伙伴调用），只剩派单一次。
+
+### 验收（线上正式地址，`--peer-wait-ms 0`）
+
+| 轮次 | 宽度 | 报价 | 交接 | 结果 |
+| --- | --- | --- | --- | --- |
+| `fix-immediate-desktop-1` | 桌面 | 7.7s | 33.9s | 一句话完成 |
+| `fix-immediate-desktop-2` | 桌面 | 8.1s | 31.1s | 一句话完成 |
+| `fix-immediate-desktop-3` | 桌面 | 8.1s | 26.5s | 一句话完成 |
+| `fix-immediate-desktop-4` | 桌面 | 8.1s | 36.2s | 一句话完成 |
+| `fix-immediate-desktop-5` | 桌面 | 7.6s | 24.9s | 一句话完成 |
+| `fix-immediate-mobile-1` | 手机 | 9.1s | 26.0s | 一句话完成 |
+| `fix-immediate-mobile-2` | 手机 | 7.6s | 28.4s | 一句话完成 |
+| `fix-immediate-mobile-3` | 手机 | 12.1s | 36.9s | 一句话完成 |
+| `fix-immediate-mobile-4` | 手机 | 9.1s | 30.9s | 一句话完成 |
+| `fix-immediate-mobile-5` | 手机 | 11.1s | 27.1s | 一句话完成 |
+
+10 轮全部 `dispatch-submitted`、`firstPromptWorked=true`，10 个目录里的调用记录都没有 `composition_limit`，每轮只有一个伙伴动作调用（`courier_dispatch`）。有一轮出现 `POST /llm-gateway/chat/completions net::ERR_ABORTED`，同一轮的调用记录里对应一次 `status=steered` 的模型调用——就是上面那条 steering 机制，派单照常成功，不影响结果。
+
+### 测试、部署与提交
+
+- 测试：披萨站 61 项全部通过（新增 `the delivery fee comes from the desk's own quote read`），跑腿站 119 项全部通过，无退步；两站共用文件一致；打包检查通过（134 个文件）。
+- 部署：披萨站 `https://39384144.conveyor-pizza.pages.dev`，正式地址 `conveyor-pizza.pages.dev` 同步生效（`site-actions.js` 14273 字节与本地一致，manifest 白名单含 `get_courier_quote`）。

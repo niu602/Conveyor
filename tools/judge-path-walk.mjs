@@ -54,11 +54,25 @@ const base = MODE === "mobile" ? { ...devices["Pixel 5"] } : { viewport: { width
 const context = await browser.newContext({ ...base, locale: "en-US", timezoneId: TZ, acceptPopups: true });
 log(`mode=${MODE} tz=${TZ} flow=${WITH_FLOW} viewport=${base.viewport.width}x${base.viewport.height} out=${OUT}`);
 
+// Request start times, so a response carries how long it took. Without the duration a
+// stalled hand-over and a fast one look the same in the log.
+const requestStarted = new Map();
+context.on("request", (r) => {
+  if (!/conveyor-(pizza|courier)\.pages\.dev/.test(r.url())) return;
+  requestStarted.set(r, Date.now());
+});
 const responses = [];
 context.on("response", (r) => {
   const url = r.url();
   if (!/conveyor-(pizza|courier)\.pages\.dev/.test(url)) return;
-  const entry = { method: r.request().method(), path: new URL(url).pathname, status: r.status(), at: new Date().toISOString() };
+  const began = requestStarted.get(r.request());
+  const entry = {
+    method: r.request().method(),
+    path: new URL(url).pathname,
+    status: r.status(),
+    at: new Date().toISOString(),
+    ms: typeof began === "number" ? Date.now() - began : null,
+  };
   responses.push(entry);
   if (r.status() >= 400) issues.push({ page: "network", kind: "http", text: `${entry.method} ${entry.path} => ${entry.status}` });
 });
@@ -84,8 +98,66 @@ async function shot(page, name, opts = {}) {
   return file;
 }
 
-async function settleAssistant(page, label, timeoutMs = 60000) {
-  const status = await page
+// The runtime publishes window.__nsweb = { engine, trace }. Dumping the bus at the
+// moments that matter turns "the hand-over stalled" into a timeline: which model call
+// carried which tool, when consent was answered, and what the composition said.
+const TRACE_KINDS = new Set([
+  "run", "model_call", "tool", "agent", "remote_call", "remote_fetch", "rest_call", "consent", "composition_limit",
+  "composition_skip", "steering", "presentation_proposal", "error", "retry",
+]);
+async function dumpTrace(label) {
+  let events;
+  try {
+    events = await page.evaluate(() => (window.__nsweb?.trace?.events || []).map((e) => ({ ...e })));
+  } catch (err) {
+    log(`trace ${label}: could not be read (${err.message})`);
+    return null;
+  }
+  const kept = events.filter((e) => TRACE_KINDS.has(e.kind));
+  const base = kept.length ? kept[0].wall : Date.now();
+  const t0 = events.length ? events[0].wall : base;
+  const at = (wall) => `+${((wall - t0) / 1000).toFixed(2)}s`;
+  const lines = [];
+  for (const e of kept) {
+    const bits = [];
+    if (e.kind === "model_call") {
+      bits.push(`model_call ${e.phase === "start" ? "start" : `end ${Math.round(e.durationMs ?? 0)}ms`}`);
+      if (e.phase !== "start") {
+        bits.push(`tools=${JSON.stringify(e.toolCalls || [])}`);
+        if (e.finishReason) bits.push(`finish=${e.finishReason}`);
+        if (e.status && e.status !== "ok") bits.push(`status=${e.status} ${e.error || ""}`);
+      }
+    } else if (e.kind === "tool") {
+      bits.push(`tool ${e.name || ""} ${e.phase === "start" ? "start" : `end ${Math.round(e.durationMs ?? 0)}ms`}`);
+      if (e.phase !== "start" && e.resultPreview) bits.push(`result="${String(e.resultPreview).replace(/\s+/g, " ").slice(0, 200)}"`);
+    } else if (e.kind === "run") {
+      bits.push(`run ${e.phase === "start" ? `start "${String(e.input || "").slice(0, 80)}"` : `end ${Math.round(e.durationMs ?? 0)}ms`}`);
+    } else if (e.kind === "consent") {
+      bits.push(`consent ${e.phase || ""} ${e.peerOrigin || ""} decision=${e.decision || ""}`);
+    } else if (e.kind === "composition_limit") {
+      bits.push(`composition_limit reason="${e.reason}" remoteCalls=${e.remoteCalls} target=${e.target || ""}`);
+    } else if (e.kind === "composition_skip") {
+      bits.push(`composition_skip reason="${e.reason}" target=${e.target || ""}`);
+    } else if (e.kind === "steering") {
+      bits.push(`steering state=${e.state || ""} count=${e.count} input="${String(e.input || "").slice(0, 80)}"`);
+    } else if (e.kind === "remote_fetch" || e.kind === "remote_call" || e.kind === "agent") {
+      bits.push(`${e.kind} ${e.phase === "start" ? "start" : `end ${Math.round(e.durationMs ?? 0)}ms`}`);
+      if (e.url) bits.push(e.url);
+      if (e.phase !== "start" && e.responsePreview) bits.push(`preview="${String(e.responsePreview).replace(/\s+/g, " ").slice(0, 160)}"`);
+    } else {
+      bits.push(`${e.kind} ${e.phase}`);
+    }
+    lines.push(`${at(e.wall)} ${bits.join(" · ")}`);
+  }
+  const file = join(OUT, `trace-${label}.json`);
+  writeFileSync(file, JSON.stringify({ label, capturedAt: new Date().toISOString(), events: kept }, null, 1));
+  keep("traces", label, lines);
+  log(`trace ${label}: ${kept.length} events -> trace-${label}.json`);
+  for (const line of lines) log(`  ${line}`);
+  return lines;
+}
+
+async function settleAssistant(page, label, timeoutMs = 60000) {  const status = await page
     .waitForFunction(() => {
       const el = document.querySelector("#assistant-status");
       const t = el ? el.textContent.trim() : "";
@@ -403,6 +475,7 @@ if (WITH_FLOW && orderId) {
   timings.quoteStepMs = Date.now() - tQuote;
   flow.quoteRecorded = quoteRecorded();
   log(`flow: quote recorded=${flow.quoteRecorded} firstPromptWorked=${flow.quoteFirstPromptWorked} in ${timings.quoteStepMs}ms`);
+  await dumpTrace("quote");
   await page.waitForTimeout(6000);
   keep("flow", "chatAfterQuote", (await chatText())?.slice(-1500));
   await page.locator("#assistant").scrollIntoViewIfNeeded().catch(() => {});
@@ -426,6 +499,7 @@ if (WITH_FLOW && orderId) {
     ];
     for (let i = 0; i < prompts.length + 1 && !livePopup(); i++) {
       if (i > 0) {
+        await dumpTrace(`dispatch-attempt-${i}`);
         keep("flow", `chatAfterDispatchAttempt_${i}`, (await chatText())?.slice(-900));
         await sendChat(prompts[i - 1]);
         await page.waitForTimeout(2000);
@@ -517,6 +591,7 @@ if (WITH_FLOW && orderId) {
     };
     keep("flow", "settle", settleState);
     log(`pizza: delivery status after settling ${JSON.stringify(settleState)}`);
+    await dumpTrace("dispatch-done");
     await page.locator("#assistant").scrollIntoViewIfNeeded().catch(() => {});
     await shot(page, "pizza-chat-after-dispatch");
     await page.locator("#receipts").scrollIntoViewIfNeeded().catch(() => {});

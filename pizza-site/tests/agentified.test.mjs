@@ -25,6 +25,7 @@ const IRREVERSIBLE_ACTION = "place_demo_order";
 const MANDATE_ACTION = "authorize_delivery";
 // Records the job number the courier reports and shows its status on this page.
 const RECORD_ACTION = "record_delivery";
+const QUOTE_ACTION = "get_courier_quote";
 // The order only the bridge shares, run in this site's own window.
 const SHARED_ORDER = "place_order";
 // The page's address in these tests, the one it is served at on this machine. The DOM
@@ -39,11 +40,12 @@ const CALL_BUDGET = 16000;
 // that in so they cannot creep back into the network.
 const PARTNERS = {
   // The courier shares a write, so its line says what to ask and when, and says the
-  // visitor types their own details in the courier's window.
+  // visitor types their own details in the courier's window. The fee itself is the
+  // desk's own quote read, which the page runs, so the partner line is the hand-over.
   courier_dispatch: {
     url: `${ORIGINS.courier}/courier_dispatch`,
     label: "Conveyor Courier",
-    ask: "ask courier_dispatch for a quote",
+    ask: "send the mandate's request to courier_dispatch verbatim",
   },
 };
 
@@ -684,7 +686,7 @@ class AgentifiedSiteTest {
       const words = JSON.stringify([entry.description, entry.inputSchema]);
       assert.ok(!words.includes("TODO"), `The ${entry.name} action still has a TODO in its description or schema.`);
     }
-    assert.deepEqual(loaded.manifest.actions.agentTools, [READ_ACTION, WRITE_ACTION, SET_ACTION, IRREVERSIBLE_ACTION, MANDATE_ACTION, RECORD_ACTION, SHARED_ORDER]);
+    assert.deepEqual(loaded.manifest.actions.agentTools, [READ_ACTION, WRITE_ACTION, SET_ACTION, IRREVERSIBLE_ACTION, QUOTE_ACTION, MANDATE_ACTION, RECORD_ACTION, SHARED_ORDER]);
     const shared = AgentifiedSiteTest.sharedActions();
     for (const name of loaded.manifest.actions.agentTools) {
       // A name the page does not register is an action only the bridge shares.
@@ -2565,6 +2567,78 @@ class AgentifiedSiteTest {
     assert.equal(placed.ok, true, placed.reason);
     assert.equal(App.page.latestOrder.zone, "north");
   }
+
+  /**
+   * The delivery fee comes from the desk's own quote read, not from a partner message.
+   *
+   * The page asks for a quote for the placed order's zone and item count, gives the
+   * assistant the desk's fields, and keeps the quote beside the order so a new order
+   * voids it with the mandate. Nothing is quoted for a tab with no order, or for pickup.
+   */
+  static async testCourierQuoteComesFromTheDeskRead() {
+    const registry = await AgentifiedSiteTest.registry();
+    const registered = registry.catalog(AgentifiedSiteTest.scope()).find((entry) => entry.name === QUOTE_ACTION);
+    assert.ok(registered, `${QUOTE_ACTION} is not registered.`);
+    assert.equal(registered.effect, "read", "The quote changes nothing on the desk, so it is a read.");
+    const savedQuote = App.courierQuote;
+    const asked = [];
+    App.courierQuote = async (order) => {
+      asked.push({
+        orderId: order.orderId,
+        zone: order.zone,
+        itemCount: order.items.reduce((total, line) => total + line.quantity, 0),
+      });
+      return {
+        ok: true,
+        quoteId: "Q-3d8373bb-68e9-4fd6-9d94-14bdf85b51f8",
+        dropZone: order.zone,
+        parcelSize: "medium",
+        itemCount: 6,
+        feeCents: 550,
+        feeText: "$5.50",
+        etaMinutes: 20,
+        expiresAt: "2026-12-15T03:00:00.000Z",
+      };
+    };
+    try {
+      // The page keeps no operation that forgets an order: only a fresh tab has none.
+      App.page.latestOrder = null;
+      App.page.courierQuote = null;
+      const noOrder = await AgentifiedSiteTest.call(QUOTE_ACTION, {});
+      assert.equal(noOrder.result.ok, false);
+      assert.equal(noOrder.result.field, "orderId");
+
+      await AgentifiedSiteTest.arrangeIrreversibleState(registry);
+      App.page.setZones(AgentifiedSiteTest.courierZones());
+      const before = await AgentifiedSiteTest.readState(registry);
+      const placed = App.page.placeOrder({ ...AgentifiedSiteTest.irreversibleArguments(before), zone: "north" });
+      assert.equal(placed.ok, true, placed.reason);
+
+      const quote = await AgentifiedSiteTest.call(QUOTE_ACTION, {});
+      assert.equal(quote.result.ok, true, quote.result.reason);
+      assert.equal(quote.result.quoteId, "Q-3d8373bb-68e9-4fd6-9d94-14bdf85b51f8");
+      assert.equal(quote.result.feeCents, 550);
+      assert.equal(quote.result.feeText, "$5.50");
+      assert.equal(quote.result.parcelSize, "medium");
+      // The page asked for the run the visitor placed, in its own zone and count.
+      assert.deepEqual(asked, [{ orderId: placed.order.orderId, zone: "north", itemCount: 6 }]);
+      assert.equal(App.page.courierQuote.feeCents, 550);
+
+      // A pickup order has no run to price. Placing an order empties the cart, so the
+      // second order is built from a fresh one.
+      await AgentifiedSiteTest.arrangeIrreversibleState(registry);
+      const pickup = await AgentifiedSiteTest.readState(registry);
+      AgentifiedSiteTest.fillForm({ name: "Ana Pell", fulfillment: "pickup", address: "", time: "" });
+      const placedPickup = App.page.placeOrder({ ...AgentifiedSiteTest.irreversibleArguments(pickup), fulfillment: "pickup", zone: "" });
+      assert.equal(placedPickup.ok, true, placedPickup.reason);
+      const refused = await AgentifiedSiteTest.call(QUOTE_ACTION, {});
+      assert.equal(refused.result.ok, false);
+      assert.equal(refused.result.field, "orderId");
+      assert.equal(asked.length, 1, "A pickup order must not reach the courier.");
+    } finally {
+      App.courierQuote = savedQuote;
+    }
+  }
 }
 
 AgentifiedSiteTest.fillPageText(PAGE_HTML, document);
@@ -2622,3 +2696,4 @@ test("the settings line says real or simulated, never a model's name", Agentifie
 test("the delivery zone dropdown lists the courier's served zones", AgentifiedSiteTest.testDeliveryZoneDropdownListsServedZones);
 test("the address field follows the zone the visitor picks", AgentifiedSiteTest.testAddressFollowsTheZoneChoice);
 test("a delivery order needs a zone the courier serves", AgentifiedSiteTest.testDeliveryOrderNeedsAServedZone);
+test("the delivery fee comes from the desk's own quote read", AgentifiedSiteTest.testCourierQuoteComesFromTheDeskRead);

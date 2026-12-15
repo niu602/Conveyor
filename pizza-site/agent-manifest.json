@@ -78,6 +78,7 @@
       "add_to_cart",
       "set_cart_quantities",
       "place_demo_order",
+      "get_courier_quote",
       "authorize_delivery",
       "record_delivery",
       "place_order"
