@@ -116,6 +116,13 @@ export class App {
   static fixedNow = null;
 
   /**
+   * The day the order serial counts, as YYMMDD, and how many orders this tab has taken
+   * on it. See orderReference().
+   */
+  static orderDay = null;
+  static orderSerial = 0;
+
+  /**
    * Find the page's elements and start with an empty cart.
    */
   constructor() {
@@ -884,7 +891,7 @@ export class App {
    */
   static orderFrom(check) {
     return {
-      orderId: `DEMO-${App.now().getTime()}`,
+      orderId: App.orderReference(App.now()),
       name: check.name,
       fulfillment: check.fulfillment,
       zone: check.zone,
@@ -894,6 +901,31 @@ export class App {
       items: check.items,
       total: check.total,
     };
+  }
+
+  /**
+   * The reference a new order gets: the shop's letters, the day, and the place this run
+   * holds in that day's orders, as LO-261214-0042.
+   *
+   * The page keeps no records between visits, so the serial counts the orders this tab
+   * has taken today and a reload starts at one again; a tab left open past midnight
+   * starts again at one too.
+   *
+   * :param now: The time the order is taken.
+   * :return: The order's reference.
+   */
+  static orderReference(now) {
+    const day = [
+      String(now.getFullYear() % 100).padStart(2, "0"),
+      String(now.getMonth() + 1).padStart(2, "0"),
+      String(now.getDate()).padStart(2, "0"),
+    ].join("");
+    if (App.orderDay !== day) {
+      App.orderDay = day;
+      App.orderSerial = 0;
+    }
+    App.orderSerial += 1;
+    return `LO-${day}-${String(App.orderSerial).padStart(4, "0")}`;
   }
 
   /**

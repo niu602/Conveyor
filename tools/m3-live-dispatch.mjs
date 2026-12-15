@@ -85,7 +85,7 @@ log("filled checkout: Sam Lee, delivery, 12 Ropewalk");
 await page.click("#place-order");
 await page.waitForTimeout(800);
 const summaryText = await page.textContent("#order-summary");
-const orderMatch = summaryText.match(/DEMO-\d+/);
+const orderMatch = summaryText.match(/[A-Z]{2,}-\d{6}-\d+/);
 const orderId = orderMatch ? orderMatch[0] : null;
 log(`order placed, summary: "${summaryText.trim()}"`);
 if (!orderId) {

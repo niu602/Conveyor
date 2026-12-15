@@ -16,6 +16,8 @@ import { StubElement } from "./stub_element.mjs";
 import { StubParser } from "./stub_parser.mjs";
 import { ScriptedModel } from "./scripted_model.mjs";
 import { ORIGINS } from "../../tools/deployed-origins.mjs";
+// The desk's own hours, so the page's prose cannot drift from what the courier keeps.
+import { CourierData } from "../../courier-site/courier-data.js";
 
 const NETWORK_NAME = "little_oven_pizza";
 const READ_ACTION = "get_restaurant_state";
@@ -352,6 +354,15 @@ class AgentifiedSiteTest {
     if (lines.length) {
       assert.equal(App.page.setQuantities(lines).ok, true);
     }
+  }
+
+  /**
+   * Forget the orders this tab has counted today, as a reload would. The next order is
+   * then the first of the day, which lets a test compare two placements' references.
+   */
+  static restartOrderDay() {
+    App.orderDay = null;
+    App.orderSerial = 0;
   }
 
   /**
@@ -824,10 +835,38 @@ class AgentifiedSiteTest {
     const summary = document.getElementById("order-summary").textContent;
     assert.ok(summary.includes(secrets.customerName) && summary.includes(secrets.address));
     // What the courier hand-off needs is still in the state.
-    assert.match(after.latestOrder.orderId, /^DEMO-\d+$/);
+    assert.match(after.latestOrder.orderId, /^LO-\d{6}-\d{4}$/);
     assert.ok(after.latestOrder.items.length > 0);
     assert.equal(after.latestOrder.fulfillment, "delivery");
     assert.ok(after.latestOrder.total.length > 0);
+  }
+
+  /**
+   * A new order's reference gives the shop's letters, the day and the place that order
+   * holds in the day, and the next order in the same tab moves it on by one. It is a
+   * reference a desk would recognise, not a timestamp.
+   */
+  static async testOrderReferencesCountTheDay() {
+    const registry = await AgentifiedSiteTest.registry();
+    await AgentifiedSiteTest.arrangeIrreversibleState(registry);
+    let state = await AgentifiedSiteTest.readState(registry);
+    const first = await AgentifiedSiteTest.call(IRREVERSIBLE_ACTION, AgentifiedSiteTest.irreversibleArguments(state), AgentifiedSiteTest.approve);
+    assert.equal(first.result.ok, true, first.result.reason);
+    const day = new Date(App.fixedNow);
+    const stamp = [
+      String(day.getFullYear() % 100).padStart(2, "0"),
+      String(day.getMonth() + 1).padStart(2, "0"),
+      String(day.getDate()).padStart(2, "0"),
+    ].join("");
+    const parts = first.result.order.orderId.split("-");
+    assert.deepEqual(parts.slice(0, 2), ["LO", stamp], "The reference does not name the shop and the day.");
+    assert.match(parts[2], /^\d{4}$/, "The serial is not four digits.");
+    // The first order emptied the cart, so the second one is built again in the same tab.
+    await AgentifiedSiteTest.arrangeIrreversibleState(registry);
+    state = await AgentifiedSiteTest.readState(registry);
+    const second = await AgentifiedSiteTest.call(IRREVERSIBLE_ACTION, AgentifiedSiteTest.irreversibleArguments(state), AgentifiedSiteTest.approve);
+    assert.equal(second.result.ok, true, second.result.reason);
+    assert.equal(Number(second.result.order.orderId.split("-")[2]), Number(parts[2]) + 1, "The day's count did not move on by one.");
   }
 
   /**
@@ -920,18 +959,18 @@ class AgentifiedSiteTest {
     assert.equal(state.pageFacts.addressAndPhone.text, "We're at 9 Ropewalk, a short walk up from Fish Quay. Call us on 555-0188.");
     assert.match(state.pageFacts.dietaryAndKitchen.text, /shared kitchen/);
     assert.match(state.pageFacts.demo.text, /simulated, with no payment/);
-    // The links the partner rules tell the agent to give, with their addresses.
+    // The neighbors are named with their numbers and nothing to click: the two addresses
+    // the example shipped with do not resolve, so the page keeps the names as text.
     assert.equal(state.pageFacts.neighbors.text, "Staying over or heading out on the water? We recommend our neighbors at Tidewhistle Guesthouse (555-0147) for rooms, and Marrow Point Harbor Tours (555-0162) for boat trips and walks. Please book with them directly, as we can't book rooms or trips for you.");
-    assert.deepEqual(state.pageFacts.neighbors.links, [
-      {
-        text: "Tidewhistle Guesthouse",
-        href: "https://tidewhistle.example.com/",
-      },
-      {
-        text: "Marrow Point Harbor Tours",
-        href: "https://harbortours.example.com/",
-      },
-    ]);
+    assert.deepEqual(state.pageFacts.neighbors.links, []);
+    // The courier keeps its own hours, and the assistant reads them here rather than
+    // taking the kitchen's hours for the desk's. They are the desk's constants, so a
+    // change there fails this test instead of drifting.
+    assert.ok(
+      state.pageFacts.courier.text.includes(`${AgentifiedSiteTest.readableHours()} by your own clock, which is not the kitchen's hours`),
+      `The courier fact does not give the desk's hours: ${state.pageFacts.courier.text}`,
+    );
+    assert.deepEqual(state.pageFacts.courier.links, [{ text: "Conveyor Courier", href: "https://conveyor-courier.pages.dev/" }]);
     assert.deepEqual(state.cart, {
       version: App.page.version,
       items: [],
@@ -1929,13 +1968,19 @@ class AgentifiedSiteTest {
       time: "12:00",
     });
     nameField.setCustomValidity("Please enter your name.");
+    // Both orders below are the first of the day in this tab, so both carry the same
+    // reference and the whole record can be compared.
+    AgentifiedSiteTest.restartOrderDay();
     const before = await AgentifiedSiteTest.readState(registry);
     AgentifiedSiteTest.clearFocus();
     const receipt = await AgentifiedSiteTest.call(IRREVERSIBLE_ACTION, AgentifiedSiteTest.irreversibleArguments(before), AgentifiedSiteTest.approve);
     assert.equal(receipt.status, "succeeded");
     assert.notEqual(receipt.result.ok, false, receipt.result.reason);
     assert.deepEqual(AgentifiedSiteTest.focusedIds(), [], `website_${IRREVERSIBLE_ACTION} moved focus.`);
-    const orderId = `DEMO-${new Date(App.fixedNow).getTime()}`;
+    // The reference follows the day and the tab's count, so this test reads the number the
+    // page gave rather than rebuilding it; testOrderReferencesCountTheDay checks its parts.
+    const orderId = receipt.result.order.orderId;
+    assert.match(orderId, /^LO-\d{6}-\d{4}$/);
     // What the assistant gets back: no name, no address, no destination sentence. The
     // page's own confirmation below still shows all three, read from page memory. The
     // order carries the delivery zone it was given; the assistant sends none.
@@ -1994,6 +2039,8 @@ class AgentifiedSiteTest {
       time: "19:15",
     });
     AgentifiedSiteTest.clearFocus();
+    // The same tab's first order of the day again, so the reference matches the one above.
+    AgentifiedSiteTest.restartOrderDay();
     form.dispatch("submit");
     // The same clock gives the same order number, so the whole record can be compared.
     const fromForm = await AgentifiedSiteTest.readState(registry);
@@ -2235,6 +2282,23 @@ class AgentifiedSiteTest {
   }
 
   /**
+   * The courier's opening hours the way the pizza page's prose gives them, such as
+   * "10 am to 10 pm". Read from the courier's own constants: the page states them, and
+   * the desk owns them, so a change on either side has to meet here.
+   *
+   * :return: The hours as a sentence fragment.
+   */
+  static readableHours() {
+    const clock = (hhmm) => {
+      const [hours, minutes] = hhmm.split(":").map(Number);
+      const suffix = hours < 12 ? "am" : "pm";
+      const hour = hours % 12 === 0 ? 12 : hours % 12;
+      return `${hour}${minutes === 0 ? "" : `:${String(minutes).padStart(2, "0")}`} ${suffix}`;
+    };
+    return `${clock(CourierData.HOURS.open)} to ${clock(CourierData.HOURS.close)}`;
+  }
+
+  /**
    * The mandate binds the order it was given: its number, its real item count and the
    * fee the visitor agreed to, and it hands back a request that fits the consent card.
    */
@@ -2312,7 +2376,7 @@ class AgentifiedSiteTest {
     const state = await AgentifiedSiteTest.arrangeDeliveryOrder(registry);
     const base = AgentifiedSiteTest.mandateArguments(state);
     const cases = [
-      ["orderId", {...base, orderId: "DEMO-0000000000000"}, "not the latest order"],
+      ["orderId", {...base, orderId: "LO-261130-0007"}, "not the latest order"],
       ["expectedVersion", {...base, expectedVersion: state.cart.version - 1}, "changed since it was read"],
       ["expectedVersion", {...base, expectedVersion: state.cart.version + 1}, "changed since it was read"],
       ["itemCount", {...base, itemCount: 5}, "6 items, not 5"],
@@ -2349,7 +2413,7 @@ class AgentifiedSiteTest {
     await AgentifiedSiteTest.add(registry, "margherita", 1);
     const empty = await AgentifiedSiteTest.readState(registry);
     const noOrder = await AgentifiedSiteTest.call(MANDATE_ACTION, {
-      orderId: "DEMO-1",
+      orderId: "LO-261130-0001",
       quoteId: "Q-3d8373bb-68e9-4fd6-9d94-14bdf85b51f8",
       dropZone: "north",
       parcelSize: "medium",
@@ -2689,6 +2753,7 @@ test("the mandate needs confirmation and a decline stores nothing", AgentifiedSi
 test("a new order voids the mandate, which carries no visitor details", AgentifiedSiteTest.testNewOrderVoidsTheMandateAndKeepsDetailsOut);
 test("an approved mandate matches the page's own operation", AgentifiedSiteTest.testMandateMatchesThePageOperation);
 test("the state and the order receipt keep the visitor's name and address out", AgentifiedSiteTest.testStateAndOrderReceiptKeepVisitorDetailsOut);
+test("an order's reference names the shop, the day and the day's count", AgentifiedSiteTest.testOrderReferencesCountTheDay);
 // The zone tests put the courier's table on the page, so they run last: every test above
 // that places a delivery order sends no zone, and the form only checks a zone when the
 // table is in hand.

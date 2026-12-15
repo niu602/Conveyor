@@ -289,7 +289,7 @@ await shot(page, "pizza-checkout-filled");
 await page.click("#place-order");
 await page.waitForTimeout(1500);
 const summary = (await textOf(page, "#order-summary")) || "";
-const orderId = (summary.match(/[A-Z]+-\d+/) || [null])[0];
+const orderId = (summary.match(/[A-Z]{2,}-\d{6}-\d+/) || [null])[0];
 keep("pizza", "orderSummary", summary);
 log(`pizza: order summary="${summary}" orderId=${orderId}`);
 await page.locator("#confirmation").scrollIntoViewIfNeeded().catch(() => {});
