@@ -48,3 +48,4 @@ if (check && drifted.length > 0) {
   console.log("Run: node sync-shared.mjs");
   process.exit(1);
 }
+console.log("Note: changes to courier-site/receipt-crypto.js must also be backfilled into counter-kit/receipt.js — sync-shared.mjs does not cover the kit.");

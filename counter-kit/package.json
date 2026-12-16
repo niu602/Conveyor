@@ -1,6 +1,6 @@
 {
   "name": "@niuzisen/counter-kit",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Cross-site transaction primitives for the agentic web: policy-bound delivery mandates, idempotent writes with an unknown-outcome state machine, and auditable signed receipts with non-breaking key rotation. WebCrypto only, zero dependencies.",
   "type": "module",
   "main": "./index.js",

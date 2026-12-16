@@ -8,7 +8,7 @@ Worker-only code):
 | --- | --- |
 | `mandate.js` | Policy-bound delivery mandates: checks a hand-over against the order facts the site locked, and builds the one request the agent should send — from code, not from a model's words. |
 | `idempotency.js` | Idempotent writes with an unknown-outcome state machine: settles one read into recorded / absent / unknown, and reads back until the outcome is settled or the budget runs out. |
-| `receipt.js` | Auditable signed receipts: ECDSA-P256 over the booking facts, with per-receipt `kid` and retired-key support so rotating the signing key never invalidates receipts already issued. |
+| `receipt.js` | Auditable signed receipts: ECDSA-P256 over the booking facts, with per-receipt `kid` and retired-key support so rotating the signing key never invalidates receipts already issued; plus completion receipts for the delivered step, signed with the same key and kid scheme. |
 
 ## Install
 
@@ -82,6 +82,28 @@ const ok = await verifyReceipt(publicJwk, signed);                  // true
 
 Rotation: give `createSigner` the previous public JWKs as `retiredPublicJwks`. New
 receipts carry the new `kid`; old receipts still verify against their own `kid`.
+
+### A completion receipt (the delivery step)
+
+When the job reaches delivered, the desk signs that fact separately, with the same key and
+kid scheme — over `{jobId, pizzaOrderRef, feeCents, status, deliveredAt}` instead of the
+booking facts (`RECEIPT_COMPLETION_FIELDS`; the only numeric field is `feeCents`):
+
+```js
+import { verifyCompletion } from "@niuzisen/counter-kit";
+
+const completion = { jobId: job.jobId, pizzaOrderRef: job.pizzaOrderRef,
+  feeCents: job.feeCents, status: "delivered", deliveredAt };
+const signed = await signer.signCompletion(completion);   // {kid, alg, signature}
+// The desk serves this as: completion: { kid, alg, signature, deliveredAt }
+
+// Any browser, later, after any number of rotations:
+const ok = await verifyCompletion(publicJwk, { ...completion, ...signed });   // true
+```
+
+`verifyCompletion` is a false, not a throw, on a malformed or tampered completion; a
+completion signed before a rotation still verifies against the retired key of its own
+`kid`, exactly as a booking receipt does.
 
 ## Tests
 

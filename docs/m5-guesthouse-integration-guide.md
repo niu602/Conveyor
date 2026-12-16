@@ -14,10 +14,11 @@
 - `GET /api/dispatch/outcome` 只读结算读回
 - `GET /api/pubkey` 已发布的收据验签公钥
 - `GET /api/jobs/:id` 工单状态
+- `POST /api/jobs/:id/delivered` 送达完成转移（幂等）并签发 completion 收据（1.1.0 起）
 
 调用方（第三方站点）不需要自己的接单口，只需要：**用 `@niuzisen/counter-kit` 做条款绑定与收据验签，站点侧算幂等键，向接单口发 HTTP**。
 
-## 接入五步（实证中真实执行的步骤）
+## 接入六步（前五步为实证中真实执行的步骤，第六步为 1.1.0 新增）
 
 ### 1. 部署接单口
 
@@ -126,11 +127,43 @@ const settled = await confirmOutcome(
 
 实证输出：已落单键结算为 `recorded`；无记录的键结算为 `absent`——全部只读，不重发。
 
+### 6. 送达完成：调 delivered 端点 → completion 验签（1.1.0 起）
+
+工单送到后，接单口对送达这一步单独签一张 completion 收据（与 booking 收据同钥同 kid 体系，载荷是 `jobId, pizzaOrderRef, feeCents, status, deliveredAt` 五个字段）：
+
+```js
+import { verifyCompletion } from "@niuzisen/counter-kit";
+
+const delivered = await fetch(`${DESK}/api/jobs/${encodeURIComponent(dispatch.jobId)}/delivered`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({}),
+}).then((r) => r.json());
+// delivered.ok、delivered.status === "delivered"
+// delivered.completion: { kid, alg, signature, deliveredAt }
+
+const completion = {
+  jobId: delivered.jobId,
+  pizzaOrderRef: delivered.pizzaOrderRef,
+  feeCents: delivered.feeCents,
+  status: delivered.status,
+  deliveredAt: delivered.completion.deliveredAt,
+  signature: delivered.completion.signature,
+};
+const key = pubkey.keys.find((k) => k.kid === delivered.completion.kid);
+const ok = await verifyCompletion(key, completion);   // true = 送达完成可信
+```
+
+- **幂等**：已是 `delivered` 的工单再调返回当前工单（`replayed: true`），不重签、不报错；
+  未知工单或非 `assigned` 状态按现有 `{ok: false, reason, field}` 形态拒绝。
+- completion 签名覆盖 `RECEIPT_COMPLETION_FIELDS` 的五个字段（数字字段只有 `feeCents`）；
+  篡改 `feeCents` / `deliveredAt` / `signature` 任一或签名缺失，`verifyCompletion` 判假不抛。
+
 ## 接入成本（实证实测）
 
 | 项 | 实测值 |
 |---|---|
-| 站点侧代码 | 5 步、约 60 行（询价、mandate、派单、验签、结算） |
+| 站点侧代码 | 6 步、约 70 行（询价、mandate、派单、验签、结算、送达 completion；前五步实证实测约 60 行） |
 | 接单口部署 | 1 个 Pages Functions 项目 + 2 个环境变量 |
 | 模型调用 | **0**（询价定价与幂等去重均为确定性逻辑；模型只在调用方站点自己的 agent 里） |
 | 第三方站点改动 | 只加一段调用代码，不改其 runtime、不做适配层 |
@@ -142,9 +175,15 @@ const settled = await confirmOutcome(
 3. **收据私钥只在接单口环境**（`RECEIPT_PRIVATE_KEY`），站点侧只有 `/api/pubkey` 的公钥。
 4. **不做适配层**——调用侧接缝是各站自己的业务数据（订单、房型、费用），没有通用接口可做；
    实证已证明每个站点按本指南五步直连即可。
+5. **`courier-site/receipt-crypto.js` 变更必须回填 `counter-kit`**——`sync-shared.mjs` 只同步
+   `courier-site → pizza-site` 的四个文件，不覆盖 kit；站点加签名字段而 kit 静默落后就是这么发生的
+   （12-14 的 completion 收据直到 1.1.0 才回填）。
 
 ## 已知边界
 
 - desk 定价表当前只有 `north/small` 一档（模板业务参数，实证未改动）；
   第三方站点按自己场景选档，或按 `counter-worker/DEPLOY.md` 说明调整定价表。
+- desk 的工单状态机只有 `assigned → delivered` 两步（`POST /api/jobs/:id/delivered`）；
+  1.1.0 起该端点同时签发 completion 收据。未配置签名私钥的 desk 仍可接单，但响应里没有
+  `completion` 块（与 booking 收据的行为一致）。
 - `confirmOutcome` 的读回预算与站点窗口一致（45 秒、5 次读），超时判 `unknown` 由站点处置。
