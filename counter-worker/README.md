@@ -21,7 +21,7 @@ outcome read-back and signed receipts — built on
 ```text
 _worker.js/index.js   Pages Functions entry (primary form)
 worker/index.js       the fetch router
-worker/desk.js        quote / dispatch / outcome / jobs / pubkey
+worker/desk.js        quote / dispatch / outcome / jobs / delivered / pubkey
 worker/store.js       in-memory store (swap in D1 for production)
 wrangler.toml         Workers alternative form
 DEPLOY.md            one-click deploy for both forms
@@ -36,6 +36,7 @@ DEPLOY.md            one-click deploy for both forms
 | `POST /api/dispatch` | Record a job, **once per idempotency key**; replays return the same job. |
 | `GET /api/dispatch/outcome?key=…` | Settle a lost answer by key — reads only, never resends. |
 | `GET /api/jobs/<jobId>` | One job's public receipt (no visitor details). |
+| `POST /api/jobs/<jobId>/delivered` | Move a job from assigned to delivered and sign the completion receipt; replayed on an already delivered job without re-signing. |
 | `GET /api/pubkey` | Published receipt keys: active first, retired ones after. |
 
 ## Running locally

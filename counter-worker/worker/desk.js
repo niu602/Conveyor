@@ -64,6 +64,10 @@ export async function deskFetch(request, env, ctx) {
   if (path === "/api/dispatch/outcome" && method === "GET") {
     return handleOutcome(url, env);
   }
+  const deliveredMatch = /^\/api\/jobs\/([^/]+)\/delivered$/.exec(path);
+  if (deliveredMatch && method === "POST") {
+    return handleDelivered(decodeURIComponent(deliveredMatch[1]), env);
+  }
   if (path.startsWith("/api/jobs/") && method === "GET") {
     return handleJob(path.slice("/api/jobs/".length), env);
   }
@@ -199,6 +203,41 @@ export async function deskFetch(request, env, ctx) {
     const job = env.store.getJob(jobId);
     if (!job) return text("No such job.", 404);
     return json(200, env.store.receipt(job));
+  }
+
+  /**
+   * Move a job from assigned to delivered and sign the delivery step.
+   *
+   * Idempotent: a job already delivered is returned as it stands, never re-signed. A job
+   * in any other status, or no job at all, is refused in the desk's usual
+   * {ok: false, reason, field} shape.
+   */
+  async function handleDelivered(jobId, env) {
+    const job = env.store.getJob(jobId);
+    if (!job) {
+      return json(200, { ok: false, reason: "No job with that number is on the desk.", field: "jobId" });
+    }
+    if (job.status === "delivered") {
+      return json(200, { ok: true, replayed: true, ...env.store.receipt(job) });
+    }
+    if (job.status !== "assigned") {
+      return json(200, { ok: false, reason: `A job that is ${job.status} cannot go to delivered.`, field: "status" });
+    }
+    const at = new Date().toISOString();
+    const completion = {
+      jobId: job.jobId,
+      pizzaOrderRef: job.pizzaOrderRef,
+      feeCents: job.feeCents,
+      status: "delivered",
+      deliveredAt: at,
+    };
+    const signer = await createSigner({
+      privateJwk: parsePrivate(env),
+      retiredPublicJwks: parseRetired(env),
+    });
+    const signed = signer ? await signer.signCompletion(completion) : null;
+    const updated = env.store.markDelivered(job.jobId, at, signed);
+    return json(200, { ok: true, ...env.store.receipt(updated) });
   }
 
   /**

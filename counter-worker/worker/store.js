@@ -1,10 +1,12 @@
 // The desk's store. This template ships an in-memory Map so it runs with zero setup;
 // for production swap in D1 (or any KV) by replacing this file only — desk.js talks to
-// the store through the five methods below and nothing else.
+// the store through the six methods below and nothing else.
 //
 //   - putQuote / getQuote
 //   - putJob / getJob / getJobByKey
-//   - receipt(job): the job's public shape, with the signature and never the details
+//   - markDelivered(jobId, at, completion): move a job to delivered, once, hanging the
+//     completion signature on it
+//   - receipt(job): the job's public shape, with the signatures and never the details
 
 export class DeskStore {
   constructor() {
@@ -44,7 +46,34 @@ export class DeskStore {
   }
 
   /**
-   * The job's public receipt shape: the signed fields, the signature, the kid. Never
+   * Move one job to delivered and hang its completion signature on it. A job already
+   * delivered is returned untouched, so a retry never re-signs.
+   *
+   * :param jobId: The job's id.
+   * :param at: The deliveredAt moment.
+   * :param completion: The signed {kid, alg, signature}, or null when no key is set.
+   * :return: The updated job, or null when no such job exists.
+   */
+  markDelivered(jobId, at, completion = null) {
+    const job = this.jobs.get(jobId);
+    if (!job) return null;
+    const updated = {
+      ...job,
+      status: "delivered",
+      updatedAt: at,
+      deliveredAt: job.deliveredAt || at,
+      ...(completion ? {
+        completionKid: completion.kid,
+        completionAlg: completion.alg,
+        completionSig: completion.signature,
+      } : {}),
+    };
+    this.jobs.set(jobId, updated);
+    return { ...updated };
+  }
+
+  /**
+   * The job's public receipt shape: the signed fields, the signatures, the kids. Never
    * the visitor's name, phone or address.
    *
    * :param job: The stored job.
@@ -66,6 +95,11 @@ export class DeskStore {
       status: job.status,
       updatedAt: job.updatedAt,
       ...(job.kid ? { kid: job.kid, alg: job.alg, signature: job.signature } : {}),
+      // Completion receipt: when the job is delivered, the desk signs that fact
+      // separately, over {jobId, pizzaOrderRef, feeCents, status, deliveredAt}.
+      ...(job.completionSig
+        ? { completion: { kid: job.completionKid, alg: job.completionAlg, signature: job.completionSig, deliveredAt: job.deliveredAt } }
+        : {}),
     };
   }
 }

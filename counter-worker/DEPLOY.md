@@ -42,6 +42,7 @@ deployed desk answers at:
 - `POST /api/dispatch` — record a job, once per idempotency key
 - `GET  /api/dispatch/outcome?key=…` — settle a lost answer (reads only)
 - `GET  /api/jobs/<jobId>` — one job's public receipt
+- `POST /api/jobs/<jobId>/delivered` — mark a job delivered, signing the completion receipt
 - `GET  /api/pubkey` — the published receipt keys (active first, retired after)
 
 Set the secret on the Pages project once (console or CLI):

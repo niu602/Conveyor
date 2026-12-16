@@ -32,6 +32,11 @@ const SIGNED_FIELDS = [
   "createdAt",
 ];
 
+// Completion fields: what the desk signs when the job reaches delivered.
+// Fixed order, fixed set. Same key and same kid scheme as the booking receipt, but the
+// payload is specifically the delivery step (job, amount, status, deliveredAt).
+const COMPLETION_FIELDS = ["jobId", "pizzaOrderRef", "feeCents", "status", "deliveredAt"];
+
 /**
  * The exact bytes a receipt is signed over.
  *
@@ -46,6 +51,29 @@ export function receiptPayload(receipt) {
   for (const field of SIGNED_FIELDS) {
     const value = receipt[field];
     if (field === "itemCount" || field === "feeCents" || field === "etaMinutes") {
+      out[field] = Number(value);
+    } else {
+      out[field] = String(value ?? "");
+    }
+  }
+  return JSON.stringify(out);
+}
+
+/**
+ * The exact bytes a completion receipt is signed over.
+ *
+ * This is the delivery step: jobId, pizzaOrderRef, feeCents, status (always "delivered"),
+ * and deliveredAt. Same pattern as receiptPayload: fixed order, fixed set, and the only
+ * numeric field is feeCents so an amount cannot be re-read as a string.
+ *
+ * :param completion: The completion object carrying the completion fields.
+ * :return: The canonical JSON string.
+ */
+export function completionPayload(completion) {
+  const out = {};
+  for (const field of COMPLETION_FIELDS) {
+    const value = completion[field];
+    if (field === "feeCents") {
       out[field] = Number(value);
     } else {
       out[field] = String(value ?? "");
@@ -176,6 +204,27 @@ export async function verifyReceipt(jwk, receipt) {
 }
 
 /**
+ * Verify one completion receipt against a published key.
+ *
+ * Malformed or wrong signature is a false, not a throw: the page shows a warning rather
+ * than breaking because one row is damaged.
+ *
+ * :param jwk: The published public JWK for the completion's kid.
+ * :param completion: The completion as served, with its signature.
+ * :return: A promise of true when the signature covers these exact delivery facts.
+ */
+export async function verifyCompletion(jwk, completion) {
+  try {
+    if (!completion || !completion.signature) return false;
+    const key = await importPublicKey(jwk);
+    const bytes = new TextEncoder().encode(completionPayload(completion));
+    return await crypto.subtle.verify({ name: "ECDSA", hash: HASH }, key, fromBase64Url(completion.signature), bytes);
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Build a signer from key material.
  *
  * The active key signs new receipts; retired public keys stay published so receipts
@@ -208,6 +257,18 @@ export async function createSigner({ privateJwk, retiredPublicJwks = [] } = {}) 
      */
     async sign(receipt) {
       return { kid, alg: ALG, signature: await signReceipt(key, receipt) };
+    },
+    /**
+     * Sign the delivery step. The same key and kid as booking receipts, over the
+     * completion payload instead of the booking payload.
+     *
+     * :param completion: The completion object for the delivered step.
+     * :return: A promise of {kid, alg, signature}.
+     */
+    async signCompletion(completion) {
+      const bytes = new TextEncoder().encode(completionPayload(completion));
+      const signature = await crypto.subtle.sign({ name: "ECDSA", hash: HASH }, key, bytes);
+      return { kid, alg: ALG, signature: toBase64Url(signature) };
     },
     /**
      * :return: The published keys, active first. Never contains d.
@@ -255,3 +316,5 @@ export async function signerFromEnv(env = {}) {
 
 export const RECEIPT_ALG = ALG;
 export const RECEIPT_SIGNED_FIELDS = SIGNED_FIELDS;
+export const RECEIPT_COMPLETION_FIELDS = COMPLETION_FIELDS;
+export { COMPLETION_FIELDS };
