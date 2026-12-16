@@ -19,7 +19,7 @@
     {
       "id": "dispatch-state",
       "name": "Read the desk's public state",
-      "description": "Delivery zones, fees and opening hours, shared read-only with any agent site.",
+      "description": "Delivery zones, fees and the couriers' pick-up window, shared read-only with any agent site.",
       "tags": ["read", "zones", "fees"]
     }
   ]

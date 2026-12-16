@@ -75,7 +75,7 @@
    - 验收：桌面与手机宽度各 5 次，10 次都由第一条消息完成交接。
    - 提交：见本记录末尾。
 
-4. ~~**营业时间之外没有测试。**~~ 12-15 晚测过，流程走得通；助手的说法和实际行为相反，见第 8 项。
+4. ~~**营业时间之外没有测试。**~~ 12-15 晚测过，流程走得通；助手的说法和实际行为相反，见第 8 项（12-16 已改）。
    - 关门后：访客时钟为北京时间 23:27。开门前：访客时钟为奥克兰时间 04:31。
    - 两轮的报价、授权、在跑腿站窗口确认、派单都成功，派单接口返回 201；页面显示已分配快递员并有取消按钮；两轮各有 20 张收据，全部验签通过。
    - 跑腿站的询价接口不看时间：关门后直接调用，城北报价 4.50 美元，海滨 3.00 美元，镇外被拒绝。
@@ -88,7 +88,13 @@
 
 7. **助手把厨房的营业时间当成跑腿站的时间。** 12-14 三次运行里助手都说了“跑腿站已关门、可能要等开门”，而派单实际成功——原因是厨房是周二至周日 12:00–21:00（`index.html` 的 `#opening-hours`），跑腿站是 10:00–22:00（`courier-data.js` 的 `HOURS`），模型只有一个时间源可用，就外推了。12-15 在 `#courier-note` 那段共享事实里写明“Their desk takes jobs from 10 am to 10 pm by your own clock, which is not the kitchen's hours.”，模型读到的是两个并列的时间源，不再需要外推；走数据层，不占指令字符预算。
 
-8. **营业时间之外，助手让访客明天再来，而系统其实马上接单。** 12-15 23:38（北京时间）在全新浏览器里问披萨站助手 “What are Conveyor Courier's hours, and are they open right now?”，回答是：“Right now it's 11:38 pm, so their desk is closed. If you'd like a courier delivery, you can try again tomorrow between 10 am and 10 pm”。同一时间直接要报价并同意交接，派单马上成功（第 4 项）。访客听助手的话就测不了，不听反而能成功。跑腿站页面的 “The desk takes jobs from 10:00 to 22:00, by your own clock.” 是同一个意思。接单接口 24 小时都收单，这个行为应该保留，否则评审在营业时间之外无法测试。待改的是说法：随时可以下单，快递员在 10:00–22:00 之间取件。涉及跑腿站页面的这一行、助手读到的 `#courier-note` 共享事实和助手的回答；改完后要在营业时间之外再问一次、再走一遍。
+8. ~~**营业时间之外，助手让访客明天再来，而系统其实马上接单。**~~ 已改（12-16）：随时接单，10:00–22:00 是快递员取送窗口，厨房同理。12-15 23:38（北京时间）在全新浏览器里问披萨站助手 “What are Conveyor Courier's hours, and are they open right now?”，回答是：“Right now it's 11:38 pm, so their desk is closed. If you'd like a courier delivery, you can try again tomorrow between 10 am and 10 pm”。同一时间直接要报价并同意交接，派单马上成功（第 4 项）。访客听助手的话就测不了，不听反而能成功。根因：三层都在说“10–22 是接单时间”，而没有任何行为执行它。改法把三层统一成“随时接单，10–22 是取送窗口”：
+   - 披萨站页面的厨房句和 `#courier-note` 的跑腿事实、跑腿站页面的 `#desk-hours`、跑腿站 `HOURS` 的注释（值不动），全部改成“随时可以下单/接单，10:00–22:00 是快递员取送窗口”；
+   - 桥状态字段 `deskOpen`（10–22 外为 `false`，唯一用途是被模型读到）换成 `takesJobs: true` 与 `pickupWindow: { open: "10:00", close: "22:00" }`，两处同步（`courier-site/script.js`、`courier-site/bridge/bridge-actions.js`）；`courier-data.js` 的 `openAt()` 与只被它调用的 `minutesOf()` 一并删掉；读状态的动作说明里的“whether the desk is open”“the desk's hours”也顺成窗口措辞；
+   - `pizza-site/site-actions.js` 的 `place_order` 说明里原本写着“if the kitchen is closed then, tell the visitor instead”，同口径改成“orders are taken at any hour… offer another hour, never turn them away for ordering now”；
+   - 披萨站的 `opening-hours` 精确断言改成新句；跑腿站状态断言改为 `takesJobs`/`pickupWindow`，并断言 `deskOpen` 已不存在、页面 `#desk-hours` 是新句；`worker.test.mjs` 的四条 `openAt` 断言随函数删掉。判伪：改回旧句各跑一次，披萨 62→61 过 1 红、跑腿 119→118 过 1 红。
+   - 指令（hocon / network.json）通篇无营业时间表述，未动，展开后仍 4845。
+   - 线上核验（12-16 部署后）：披萨与跑腿两站页面均为新句；两端状态都没有 `deskOpen`、`takesJobs: true`、`pickupWindow` 为 `{"open":"10:00","close":"22:00"}`。营业时间外再问一次归用户自己跑（通过标准：不出现 closed / tomorrow 字样）。
 
 ## 傍晚复核（12-14，部署修复之后）
 

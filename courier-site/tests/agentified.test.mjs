@@ -521,8 +521,19 @@ class CourierSiteTest {
     assert.deepEqual(CourierSiteTest.focusedIds(), [], "The read moved focus.");
     assert.equal(state.today, "2026-11-25");
     assert.match(state.todayLabel, /Wed/);
-    assert.equal(state.deskOpen, true);
-    assert.deepEqual(state.hours, { open: "10:00", close: "22:00" });
+    assert.equal(state.takesJobs, true);
+    assert.deepEqual(state.pickupWindow, { open: "10:00", close: "22:00" });
+    // The old "desk is shut outside 10-22" flag is gone, not renamed: no hour turns the
+    // desk away, so there must be no field left for the model to read as a shut desk.
+    assert.ok(!("deskOpen" in state), "The state still carries a deskOpen flag.");
+    // The desk's page says the same thing the state does: jobs at any hour, with the
+    // couriers' pick-up window as a window, not as a time that closes the desk. The stub
+    // document parses no text, so this reads the page's source.
+    const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+    assert.ok(
+      html.includes("The desk takes jobs at any hour; its couriers pick up and deliver between 10:00 and 22:00, by your own clock."),
+      "The desk's page does not state jobs at any hour with the couriers' pick-up window.",
+    );
     assert.equal(state.quoteValidMinutes, 15);
     assert.equal(state.perExtraItem, "$0.50");
     assert.deepEqual(state.zones.map((zone) => [zone.id, zone.baseFee, zone.minutes, zone.served]), [

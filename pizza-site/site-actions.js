@@ -163,7 +163,7 @@ class SiteActions {
   static placeDemoOrderAction() {
     return {
       name: "place_demo_order",
-      description: "Place the demo order for the whole current cart. First ask for the visitor's name and pickup or delivery, and the address for delivery; ask for a time only if they want one. The site does not check opening hours: check the time, or now for as soon as possible, against today and the opening hours from website_get_restaurant_state, and if the kitchen is closed then, tell the visitor instead. In the turn you call it, first call website_get_restaurant_state and wait for its result: this needs its current version, and results from earlier turns are not kept. The browser asks the visitor to confirm. The site refuses a stale expectedVersion. Returns the order with its number. No payment is taken.",
+      description: "Place the demo order for the whole current cart. First ask for the visitor's name and pickup or delivery, and the address for delivery; ask for a time only if they want one. The site does not check opening hours: it takes orders at any hour, and the kitchen's cooking hours are in the page facts from website_get_restaurant_state; if the visitor asks for a time when the kitchen is shut, say so and offer another hour, but never turn them away for ordering now. In the turn you call it, first call website_get_restaurant_state and wait for its result: this needs its current version, and results from earlier turns are not kept. The browser asks the visitor to confirm. The site refuses a stale expectedVersion. Returns the order with its number. No payment is taken.",
       effect: "irreversible",
       inputSchema: {
         type: "object",

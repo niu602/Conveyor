@@ -38,7 +38,9 @@ export class CourierData {
   static QUOTE_TTL_MINUTES = 15;
 
   /**
-   * The desk's opening hours, on a 24-hour clock, as [open, close] in minutes.
+   * The window when the desk's couriers pick up and deliver, on a 24-hour clock, as
+   * [open, close] in minutes. It is not a gate on taking jobs: the desk takes jobs at any
+   * hour, and no clock closes it.
    */
   static HOURS = { open: "10:00", close: "22:00" };
 
@@ -93,25 +95,6 @@ export class CourierData {
    */
   static money(cents) {
     return `$${(cents / 100).toFixed(2)}`;
-  }
-
-  /**
-   * Say a clock time as minutes since midnight.
-   *
-   * :param hhmm: A time such as "18:30".
-   * :return: The minutes, or null when the text is not a time.
-   */
-  static minutesOf(hhmm) {
-    const match = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || "").trim());
-    if (!match) {
-      return null;
-    }
-    const hours = Number(match[1]);
-    const minutes = Number(match[2]);
-    if (hours > 23 || minutes > 59) {
-      return null;
-    }
-    return hours * 60 + minutes;
   }
 
   /**
@@ -177,22 +160,6 @@ export class CourierData {
         perItemCents,
       },
     };
-  }
-
-  /**
-   * Check whether the desk is open at a time of day.
-   *
-   * :param hhmm: A time such as "18:30".
-   * :return: True when the desk takes jobs then.
-   */
-  static openAt(hhmm) {
-    const minutes = CourierData.minutesOf(hhmm);
-    const open = CourierData.minutesOf(CourierData.HOURS.open);
-    const close = CourierData.minutesOf(CourierData.HOURS.close);
-    if (minutes === null) {
-      return false;
-    }
-    return minutes >= open && minutes < close;
   }
 
   /**

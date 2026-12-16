@@ -575,10 +575,6 @@ test("the fee table's boundaries are the ones the desk publishes", () => {
   // The first item beyond the small bag's allowance is the first charged one.
   assert.equal(CourierData.priceOf({ dropZone: "harbor", parcelSize: "medium", itemCount: 2 }).feeCents, 500);
   assert.equal(CourierData.priceOf({ dropZone: "harbor", parcelSize: "medium", itemCount: 3 }).feeCents, 550);
-  assert.equal(CourierData.openAt("10:00"), true);
-  assert.equal(CourierData.openAt("21:59"), true);
-  assert.equal(CourierData.openAt("22:00"), false);
-  assert.equal(CourierData.openAt("09:59"), false);
 });
 
 test("the public key endpoint is open to anyone and publishes no private half", async () => {

@@ -282,8 +282,8 @@ export class App {
       today: now.toISOString().slice(0, 10),
       todayLabel: now.toLocaleDateString("en-US", { weekday: "short", year: "numeric", month: "short", day: "numeric" }),
       now: now.toISOString(),
-      deskOpen: CourierData.openAt(`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`),
-      hours: { ...CourierData.HOURS },
+      takesJobs: true, // The desk takes jobs at any hour; no time closes it.
+      pickupWindow: { ...CourierData.HOURS }, // When the desk's couriers pick up and deliver.
       zones: CourierData.ZONES.map((zone) => ({
         id: zone.id,
         name: zone.name,
