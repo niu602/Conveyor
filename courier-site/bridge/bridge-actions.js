@@ -56,7 +56,7 @@ class BridgeActions {
     return {
       // The page's own action has the same name, so the network's instructions fit both.
       name: "get_dispatch_state",
-      description: "Read the delivery zones with their base fees and trip times, the parcel sizes with their item limits and extra fees, the per-item charge, how long a quote lasts, that the desk takes jobs at any hour and the window when its couriers pick up and deliver, today's date and time, and the page's facts with links: service area, cancellation rule and phone. Changes nothing and holds no quote. Call it before naming a zone, a parcel size or a fee, and again in each turn that needs them.",
+      description: "Read the delivery zones with their base fees and trip times, the parcel sizes with their item limits and extra fees, the per-item charge, how long a quote lasts, that the desk takes jobs at any hour and the window when its couriers pick up and deliver, today's date and time in the visitor's own clock, and the page's facts with links: service area, cancellation rule and phone. Changes nothing and holds no quote. Call it before naming a zone, a parcel size or a fee, and again in each turn that needs them.",
       effect: "read",
       availability: "bridge",
       callerOrigins: BridgeActions.PUBLIC_CALLERS,
@@ -79,11 +79,14 @@ class BridgeActions {
   static async readState() {
     const page = await BridgeActions.readPage(BridgeActions.PAGE);
     const now = new Date();
+    // The desk shares the visitor's own clock, not UTC: the model reads this to judge
+    // the pickup window, so a UTC string makes "now" eight hours wrong here.
+    const clock = CourierData.localClock(now);
     const read = (selector) => page.querySelector(selector)?.textContent.trim() || "";
     return {
-      today: now.toISOString().slice(0, 10),
+      today: clock.today,
       todayLabel: now.toLocaleDateString("en-US", { weekday: "short", year: "numeric", month: "short", day: "numeric" }),
-      now: now.toISOString(),
+      now: clock.now,
       takesJobs: true, // The desk takes jobs at any hour; no time closes it.
       pickupWindow: { ...CourierData.HOURS }, // When the desk's couriers pick up and deliver.
       zones: CourierData.ZONES.map((zone) => ({

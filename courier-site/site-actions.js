@@ -32,7 +32,7 @@ class SiteActions {
   static readStateAction() {
     return {
       name: "get_dispatch_state",
-      description: "Read the delivery zones with their base fees and trip times, the parcel sizes with their limits and extra fees, the per-item charge, how long a quote lasts, today's date and time, that the desk takes jobs at any hour and the window when its couriers pick up and deliver, the page's facts with links (service area, cancellation rule, phone, the pizza partner), the current quote, the job list and the last job looked up. Call it before answering about any of these, and again in each turn that needs it: the visitor can also use the page.",
+      description: "Read the delivery zones with their base fees and trip times, the parcel sizes with their limits and extra fees, the per-item charge, how long a quote lasts, today's date and time in the visitor's own clock, that the desk takes jobs at any hour and the window when its couriers pick up and deliver, the page's facts with links (service area, cancellation rule, phone, the pizza partner), the current quote, the job list and the last job looked up. Call it before answering about any of these, and again in each turn that needs it: the visitor can also use the page.",
       effect: "read",
       inputSchema: {
         type: "object",

@@ -955,7 +955,7 @@ class AgentifiedSiteTest {
     assert.equal(state.pageFacts.sizeAndFees.text, "All pizzas are 12 inches. Prices in USD, with no additional demo taxes or fees.");
     assert.equal(state.pageFacts.delivery.text, "Delivery (free in this demo)");
     assert.equal(state.pageFacts.orderTimes.text, "Leave blank for as soon as possible. Times are for today.");
-    assert.equal(state.pageFacts.openingHours.text, "You can order any time. Our kitchen cooks Tuesday to Sunday, 12 pm to 9 pm, and is closed on Mondays.");
+    assert.equal(state.pageFacts.openingHours.text, "Order any time — a late order is cooked when the kitchen next opens. Our kitchen cooks Tuesday to Sunday, 12 pm to 9 pm, and is closed on Mondays.");
     assert.equal(state.pageFacts.addressAndPhone.text, "We're at 9 Ropewalk, a short walk up from Fish Quay. Call us on 555-0188.");
     assert.match(state.pageFacts.dietaryAndKitchen.text, /shared kitchen/);
     assert.match(state.pageFacts.demo.text, /simulated, with no payment/);

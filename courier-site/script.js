@@ -274,14 +274,18 @@ export class App {
   /**
    * Read the page's state as plain data, for the assistant and for the tests.
    *
-   * :return: The state, with today, the fee table, the page's facts and the current results.
+   * :return: The state, with today's local date and time, the fee table, the page's
+   *   facts and the current results.
    */
   getState() {
     const now = App.now();
+    // The desk shares the visitor's own clock, not UTC: the model reads this to judge
+    // the pickup window, so a UTC string makes "now" eight hours wrong here.
+    const clock = CourierData.localClock(now);
     return {
-      today: now.toISOString().slice(0, 10),
+      today: clock.today,
       todayLabel: now.toLocaleDateString("en-US", { weekday: "short", year: "numeric", month: "short", day: "numeric" }),
-      now: now.toISOString(),
+      now: clock.now,
       takesJobs: true, // The desk takes jobs at any hour; no time closes it.
       pickupWindow: { ...CourierData.HOURS }, // When the desk's couriers pick up and deliver.
       zones: CourierData.ZONES.map((zone) => ({

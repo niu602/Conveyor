@@ -95,6 +95,8 @@
    - 披萨站的 `opening-hours` 精确断言改成新句；跑腿站状态断言改为 `takesJobs`/`pickupWindow`，并断言 `deskOpen` 已不存在、页面 `#desk-hours` 是新句；`worker.test.mjs` 的四条 `openAt` 断言随函数删掉。判伪：改回旧句各跑一次，披萨 62→61 过 1 红、跑腿 119→118 过 1 红。
    - 指令（hocon / network.json）通篇无营业时间表述，未动，展开后仍 4845。
    - 线上核验（12-16 部署后）：披萨与跑腿两站页面均为新句；两端状态都没有 `deskOpen`、`takesJobs: true`、`pickupWindow` 为 `{"open":"10:00","close":"22:00"}`。营业时间外再问一次归用户自己跑（通过标准：不出现 closed / tomorrow 字样）。
+   - **12-17 营业时间外实测（22:16–22:27 北京时间，六轮、每轮全新会话、无密钥）**：「问就劝退」未再复现——六轮没有任何一轮拒绝访客现在下单/寄件，12-15 晚那种"明天 10 点到 10 点再来"式劝退消除。字面启发式（不含 closed / tomorrow）三轮命中：披萨 2 的 `closed` 出现在"厨房周一休息"的事实陈述里（内容正确，判过）；披萨 3（"order now anyway, or pop back tomorrow from 12 pm"把"明天再来"当并列选项）与跑腿 3（顺从访客"明天再寄"、未告知随时可下单）是措辞残留，均未拒绝下单；披萨 1、跑腿 1 直接接单。**同时发现一个状态数据 bug：跑腿站状态里的 `today`/`now` 用的是 UTC**（`courier-site/script.js:282/284` 与 `courier-site/bridge/bridge-actions.js:84/86` 两处平行实现），22:18 被报成 14:18，助手据此称"现在可以取件"——取送窗口的判断依据本身错了。修复指令已下发（见桌面 `Conveyor-时间与措辞修复指令.md`）。助手原话全份与九张截图在 `F:\Conveyor\footage\judge-path\2026-12-17-hours-wording\`。**「问就劝退」P1 以"实质消除 + 一个数据 bug + 两处措辞残留"收档，待修完复测后闭环。**
+   - 12-18 修复部署与线上核验：两站重新打包（134 个文件）并部署，披萨站 `https://98661425.conveyor-pizza.pages.dev`、跑腿站 `https://8bdfbe85.conveyor-courier.pages.dev`，正式地址与部署哈希地址的所有改动文件逐字节一致。线上无头浏览器读状态：跑腿站 `getState()` 与披萨站桥读 `courierState()` 的 `now` 都是 `2026-12-18 09:56`（同一时刻浏览器本地钟 09:56、UTC 钟 `2026-12-18T01:56Z`），`today` 为 `2026-12-18`，`takesJobs: true`、`pickupWindow` 为 10:00–22:00；**线上 `now` 为本地时钟**。两站页面 `#opening-hours`、`#desk-hours` 均为新句。
 
 ## 傍晚复核（12-14，部署修复之后）
 

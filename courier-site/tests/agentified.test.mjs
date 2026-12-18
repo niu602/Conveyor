@@ -508,6 +508,68 @@ class CourierSiteTest {
   }
 
   /**
+   * The visitor's clock, as the shared helper joins it: fed a moment with known local
+   * components, it keeps them as local date and time, with no timezone letter — so the
+   * result can never be a UTC stamp, whatever timezone the machine runs in.
+   */
+  static async testLocalClockKeepsLocalComponents() {
+    const clock = CourierData.localClock({
+      getFullYear: () => 2026,
+      getMonth: () => 0,
+      getDate: () => 5,
+      getHours: () => 23,
+      getMinutes: () => 7,
+    });
+    assert.deepEqual(clock, { today: "2026-01-05", now: "2026-01-05 23:07" });
+    assert.match(clock.now, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
+    assert.match(clock.today, /^\d{4}-\d{2}-\d{2}$/);
+  }
+
+  /**
+   * The bridge's public read uses the same visitor clock as the page: a partner site
+   * calling get_dispatch_state gets local date and time, never a UTC stamp.
+   */
+  static async testBridgeReadStateUsesTheVisitorsClock() {
+    const shared = await CourierSiteTest.bridgeActions();
+    const read = shared.get(READ_ACTION);
+    const saved = { fetch: globalThis.fetch, parser: globalThis.DOMParser };
+    globalThis.fetch = async () => ({
+      ok: true,
+      status: 200,
+      text: async () => await readFile(new URL("../index.html", import.meta.url), "utf8"),
+    });
+    class StubBridgeParser {
+      parseFromString() {
+        return {
+          head: { prepend() {} },
+          createElement() { return {}; },
+          querySelector(selector) {
+            return selector === "#courier-contact" ? { getAttribute: () => "tel:555-0170" } : { textContent: "stub" };
+          },
+        };
+      }
+    }
+    globalThis.DOMParser = StubBridgeParser;
+    let bridgeState = null;
+    try {
+      bridgeState = await read.execute({});
+    } finally {
+      globalThis.fetch = saved.fetch;
+      if (saved.parser === undefined) {
+        delete globalThis.DOMParser;
+      } else {
+        globalThis.DOMParser = saved.parser;
+      }
+    }
+    assert.equal(bridgeState.takesJobs, true);
+    assert.deepEqual(bridgeState.pickupWindow, { open: "10:00", close: "22:00" });
+    assert.match(bridgeState.today, /^\d{4}-\d{2}-\d{2}$/);
+    assert.match(bridgeState.now, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
+    assert.ok(bridgeState.now.startsWith(`${bridgeState.today} `), "The bridge's now must be its own local date.");
+    assert.ok(!bridgeState.now.includes("T") && !bridgeState.now.includes("Z"), "The bridge's now must not be an ISO UTC stamp.");
+  }
+
+  /**
    * The read gives today from the clock, the whole fee table, the desk's rules and each
    * page fact with its link, and changes nothing on the page.
    */
@@ -521,17 +583,34 @@ class CourierSiteTest {
     assert.deepEqual(CourierSiteTest.focusedIds(), [], "The read moved focus.");
     assert.equal(state.today, "2026-11-25");
     assert.match(state.todayLabel, /Wed/);
+    // The clock fields are the visitor's own clock, not UTC: local components joined,
+    // with no timezone letter, so a visitor east of UTC reads their own hour.
+    assert.equal(state.now, "2026-11-25 18:30");
+    assert.match(state.now, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
+    assert.notEqual(state.now, new Date(App.fixedNow).toISOString(), "now must not be the UTC stamp.");
+    assert.match(state.today, /^\d{4}-\d{2}-\d{2}$/);
+    // Just after local midnight the day is still the visitor's day, not UTC's.
+    App.fixedNow = "2026-11-25T01:30:00";
+    try {
+      const early = await CourierSiteTest.readState(registry);
+      assert.equal(early.today, "2026-11-25");
+      assert.equal(early.now, "2026-11-25 01:30");
+      assert.match(early.now, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
+    } finally {
+      App.fixedNow = "2026-11-25T18:30:00";
+    }
     assert.equal(state.takesJobs, true);
     assert.deepEqual(state.pickupWindow, { open: "10:00", close: "22:00" });
     // The old "desk is shut outside 10-22" flag is gone, not renamed: no hour turns the
     // desk away, so there must be no field left for the model to read as a shut desk.
     assert.ok(!("deskOpen" in state), "The state still carries a deskOpen flag.");
     // The desk's page says the same thing the state does: jobs at any hour, with the
-    // couriers' pick-up window as a window, not as a time that closes the desk. The stub
+    // couriers' pick-up window as a window, not as a time that closes the desk; and a
+    // job sent now is taken now, so ordering is never pushed to tomorrow. The stub
     // document parses no text, so this reads the page's source.
     const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
     assert.ok(
-      html.includes("The desk takes jobs at any hour; its couriers pick up and deliver between 10:00 and 22:00, by your own clock."),
+      html.includes("The desk takes jobs at any hour; its couriers pick up and deliver between 10:00 and 22:00, by your own clock. Send a job now and the desk takes it now; the couriers' pick-up starts when their window opens."),
       "The desk's page does not state jobs at any hour with the couriers' pick-up window.",
     );
     assert.equal(state.quoteValidMinutes, 15);
@@ -1093,3 +1172,5 @@ test("other bundles get the runtime's dialog", CourierSiteTest.testOtherBundlesG
 test("the consent card takes focus, then gives it back", CourierSiteTest.testConsentFocusesTheCardThenTheChat);
 test("the consent card leaves focus in the page's own form", CourierSiteTest.testConsentLeavesFocusInThePage);
 test("the greeting promises only what the desk does", CourierSiteTest.testGreetingMatchesTheSite);
+test("the local clock keeps local date and time, never UTC", CourierSiteTest.testLocalClockKeepsLocalComponents);
+test("the bridge's public read uses the visitor's clock", CourierSiteTest.testBridgeReadStateUsesTheVisitorsClock);

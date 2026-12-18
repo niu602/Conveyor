@@ -45,6 +45,23 @@ export class CourierData {
   static HOURS = { open: "10:00", close: "22:00" };
 
   /**
+   * Describe a moment in the visitor's own clock — the clock the model reads to judge
+   * the couriers' pick-up window. Built from the Date's local getters, never toISOString,
+   * so a visitor east of UTC does not read a UTC hour or date.
+   *
+   * :param now: The moment, as a Date whose local getters are the visitor's zone.
+   * :return: { today: "YYYY-MM-DD", now: "YYYY-MM-DD HH:MM" }.
+   */
+  static localClock(now) {
+    const pad = (n) => String(n).padStart(2, "0");
+    const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    return {
+      today,
+      now: `${today} ${pad(now.getHours())}:${pad(now.getMinutes())}`,
+    };
+  }
+
+  /**
    * The statuses a job goes through, in order.
    */
   static STATUSES = ["assigned", "picked_up", "delivered", "cancelled"];
