@@ -42,6 +42,15 @@ document.provide("#ns-input", [CHAT_INPUT]);
 globalThis.fetch = async () => {
   throw new Error("These tests reach no network.");
 };
+// The site's own marker, and the runtime's profile store, live in the browser's local
+// storage. This stand-in keeps them for the test, so the card's own memory is testable.
+const localStore = new Map();
+globalThis.localStorage = {
+  getItem: (key) => (localStore.has(key) ? localStore.get(key) : null),
+  setItem: (key, value) => { localStore.set(key, String(value)); },
+  removeItem: (key) => { localStore.delete(key); },
+  clear: () => { localStore.clear(); },
+};
 const { App } = await import("../script.js");
 const { registerActions } = await import("../site-actions.js");
 const { AssistantMount } = await import("../site.js");
@@ -358,8 +367,20 @@ class CourierSiteTest {
    * :return: A promise of the dialog's content.
    */
   static async dialogFor(args) {
+    return await CourierSiteTest.dialogForAction(IRREVERSIBLE_ACTION, args);
+  }
+
+  /**
+   * Open the dialog for one of this page's irreversible actions and read its details,
+   * without answering it yet.
+   *
+   * :param action: The action's name.
+   * :param args: The action's arguments.
+   * :return: A promise of the dialog's content.
+   */
+  static async dialogForAction(action, args) {
     return await AssistantMount.dialogContent({
-      action: IRREVERSIBLE_ACTION,
+      action,
       origin: BASE,
       effect: "irreversible",
       arguments: args,
@@ -473,7 +494,9 @@ class CourierSiteTest {
       }
     }
     assert.equal(registered.get(READ_ACTION).effect, "read");
-    assert.equal(registered.get(QUOTE_ACTION).effect, "read");
+    // The quote asks the visitor first, so the page marks it irreversible. The bridge's
+    // copy of the same read stays a read: a hidden frame has no visitor to ask.
+    assert.equal(registered.get(QUOTE_ACTION).effect, "irreversible");
     assert.equal(registered.get(LOOKUP_ACTION).effect, "read");
     assert.equal(registered.get(IRREVERSIBLE_ACTION).effect, "irreversible");
     const cancel = registered.get(IRREVERSIBLE_ACTION).description;
@@ -891,6 +914,130 @@ class CourierSiteTest {
   }
 
   /**
+   * The quote asks the visitor first: the tool is not offered without a confirmation
+   * callback, a decline leaves the desk with no quote, and the dialog names what it
+   * would ask for.
+   */
+  static async testQuoteAsksTheVisitorFirst() {
+    const loaded = await CourierSiteTest.load();
+    const registry = await CourierSiteTest.registry();
+    const registered = registry.catalog(CourierSiteTest.scope()).find((entry) => entry.name === QUOTE_ACTION);
+    assert.ok(registered, `${QUOTE_ACTION} is not registered.`);
+    assert.equal(registered.effect, "irreversible", "The quote is asked for, so it is irreversible.");
+    assert.ok(
+      registered.description.includes("The browser asks the visitor to confirm."),
+      "The description must say that the browser asks the visitor.",
+    );
+    assert.ok(registered.description.includes("hold the quote for 15 minutes"), "The facts stay in the description.");
+    assert.ok(registered.description.includes("books nothing"), "The facts stay in the description.");
+
+    // An irreversible tool is not offered at all without a confirmation callback.
+    const noConfirm = CourierSiteTest.context(loaded, registry, new ScriptedModel([]), undefined);
+    assert.equal(await CourierSiteTest.tool(loaded, noConfirm, QUOTE_ACTION), undefined);
+    const withConfirm = CourierSiteTest.context(loaded, registry, new ScriptedModel([]), CourierSiteTest.approve);
+    assert.ok(await CourierSiteTest.tool(loaded, withConfirm, QUOTE_ACTION));
+
+    // A decline runs nothing: the desk holds no quote.
+    const quotesBefore = App.page.desk.store.quotes.size;
+    const declined = await CourierSiteTest.call(
+      registry,
+      QUOTE_ACTION,
+      { dropZone: "harbor", parcelSize: "small", itemCount: 2 },
+      CourierSiteTest.decline,
+    );
+    assert.equal(declined.status, "cancelled");
+    assert.equal(App.page.desk.store.quotes.size, quotesBefore, "A declined quote reached the desk.");
+
+    // The dialog says what it would ask for, and only its confirm button confirms.
+    const content = await CourierSiteTest.dialogForAction(QUOTE_ACTION, {
+      dropZone: "north",
+      parcelSize: "medium",
+      itemCount: 3,
+    });
+    assert.equal(content.title, "Ask the desk for a price?");
+    assert.equal(content.confirm, "Ask for the price");
+    assert.equal(content.decline, "Don't ask");
+    assert.match(content.sentence, /Nothing is booked/);
+    assert.deepEqual(content.details, {
+      "Delivery zone": "North town",
+      "Parcel size": "Medium box (up to 6 items)",
+      "Items": "3",
+    });
+  }
+
+  /**
+   * The card that offers the visitor their own key appears once, says where this site's
+   * model runs, and after "Keep this site's model" the note names the provider.
+   */
+  static async testKeyCardOffersTheVisitorsOwnKey() {
+    const messages = new StubElement("div");
+    document.provide("#ns-msgs", [messages]);
+    const note = document.querySelector("#assistant-privacy-note");
+    const savedMarker = globalThis.localStorage.getItem(AssistantMount.KEY_CARD_MARKER);
+    const savedProfile = globalThis.localStorage.getItem("nsweb-byok-profiles-v1");
+    try {
+      globalThis.localStorage.removeItem(AssistantMount.KEY_CARD_MARKER);
+      globalThis.localStorage.removeItem("nsweb-byok-profiles-v1");
+
+      // No key of the visitor's own and no answer yet: the card appears.
+      const card = AssistantMount.showKeyCard();
+      assert.ok(card, "The card did not appear.");
+      const text = CourierSiteTest.textOf(card);
+      assert.ok(text.includes("China-based"), text);
+      assert.ok(text.includes("OpenAI-compatible"), text);
+      assert.ok(text.includes("Use my own key"), text);
+      assert.ok(text.includes("Keep this site's model"), text);
+      // It is not a question: it blocks nothing and asks for nothing. A modal card
+      // would stand between the visitor and their first message.
+      assert.notEqual(card.tag, "dialog", "A modal card would block the first message.");
+      const buttons = card.querySelectorAll("button");
+      assert.equal(buttons.length, 2, "The card offers a choice.");
+
+      // "Keep this site's model" closes it and names the provider in the note.
+      note.textContent = "";
+      buttons[1].dispatch("click");
+      assert.equal(card.removed, true, "The card stayed in the chat.");
+      assert.match(note.textContent, /no key is needed/);
+      assert.match(note.textContent, /China-based provider/);
+      assert.match(note.textContent, /cannot be undone/);
+      // The browser answered, so the card does not come back.
+      assert.equal(AssistantMount.keyCardAnswered(), true);
+      assert.equal(AssistantMount.showKeyCard(), null, "The card came back after the visitor answered.");
+
+      // A visitor who already has a key of their own is not asked again.
+      globalThis.localStorage.removeItem(AssistantMount.KEY_CARD_MARKER);
+      globalThis.localStorage.setItem("nsweb-byok-profiles-v1", JSON.stringify({ selectedId: "profile-1" }));
+      assert.equal(AssistantMount.hasOwnKey(), true);
+      assert.equal(AssistantMount.showKeyCard(), null, "A visitor with their own key was asked again.");
+    } finally {
+      if (savedMarker === null) {
+        globalThis.localStorage.removeItem(AssistantMount.KEY_CARD_MARKER);
+      } else {
+        globalThis.localStorage.setItem(AssistantMount.KEY_CARD_MARKER, savedMarker);
+      }
+      if (savedProfile === null) {
+        globalThis.localStorage.removeItem("nsweb-byok-profiles-v1");
+      } else {
+        globalThis.localStorage.setItem("nsweb-byok-profiles-v1", savedProfile);
+      }
+    }
+  }
+
+  /**
+   * Read the text of an element and of everything under it.
+   *
+   * :param element: The element.
+   * :return: The text.
+   */
+  static textOf(element) {
+    let text = String(element.textContent || "");
+    for (const child of element.children || []) {
+      text += CourierSiteTest.textOf(child);
+    }
+    return text;
+  }
+
+  /**
    * The bridge's public-facts read is open to any agent site ("*"); the quote, the job
    * read and the dispatch write still go to the pizza site's exact origin only. The write
    * confirms in its own window, and no shared action takes a person's details.
@@ -1158,6 +1305,8 @@ test("the read action runs as a model tool within the budget", CourierSiteTest.t
 test("the read gives the fee table, the rules and each page fact", CourierSiteTest.testReadStateGivesTableAndFacts);
 test("each quote matches a fee worked out by hand", CourierSiteTest.testQuotePricesMatchTheTable);
 test("the desk refuses a zone or parcel it cannot take", CourierSiteTest.testQuoteRefusals);
+test("the quote asks the visitor before the desk prices it", CourierSiteTest.testQuoteAsksTheVisitorFirst);
+test("the first chat offers the visitor their own key, once", CourierSiteTest.testKeyCardOffersTheVisitorsOwnKey);
 test("a lookup reads one job and refuses a near miss", CourierSiteTest.testLookupReadsOneJob);
 test("the cancellation dialog shows the job and only its confirm confirms", CourierSiteTest.testCancelDialog);
 test("each refused cancellation opens no dialog", CourierSiteTest.testRefusedCancelsOpenNoDialog);

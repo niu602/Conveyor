@@ -1,9 +1,11 @@
 // Mounts the assistant inside Conveyor Courier's page. Load it with:
 //   <script type="module" src="site.js"></script>
 // The page needs the mount markup from assistant-section.html.
-// reviewDetails() below uses App, the class the page script exports. This is the URL
-// index.html loads it from, so both share the one page object.
+// reviewDetails() below uses App, the class the page script exports, and CourierData,
+// the desk's own table. This is the URL index.html loads them from, so all three share
+// one page object.
 import { App } from "./script.js";
+import { CourierData } from "./courier-data.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -25,7 +27,36 @@ export class AssistantMount {
       confirm: "Cancel the job",
       decline: "Keep the job",
     },
+    "request_quote": {
+      title: "Ask the desk for a price?",
+      sentence: "We will ask the desk to price this run. The desk holds the quote for 15 minutes. Nothing is booked, nothing is charged and no job is created.",
+      confirm: "Ask for the price",
+      decline: "Don't ask",
+    },
   };
+
+  /**
+   * The site's own marker that the visitor has answered the key question.
+   *
+   * It is not the runtime's store key: this is the site's own card with the site's own
+   * answer, and the marker only says that the card has been seen in this browser.
+   */
+  static KEY_CARD_MARKER = "conveyor-courier-key-card-v1";
+
+  /**
+   * The card's words: the choice the visitor gets, in this site's own English.
+   */
+  static KEY_CARD = {
+    title: "Bring your own key?",
+    text: "You are chatting on this site's model, which runs on a China-based AI provider. You can also run this assistant on your own key — OpenAI, Anthropic, Otari, OpenRouter, or any OpenAI-compatible endpoint. Open ⚙ AI model settings and paste it (choose your provider or its URL there, so the key goes to the right place). Nothing is required either way.",
+    use: "Use my own key",
+    keep: "Keep this site's model",
+  };
+
+  /**
+   * What the privacy note says once the visitor keeps this site's model.
+   */
+  static PUBLISHER_NOTE = "This site pays for its own LLM, so no key is needed. It runs on a China-based provider, so your messages and this page's data go there. You confirm anything that cannot be undone before it happens.";
 
   /**
    * Boot the runtime and report the result in the status line.
@@ -66,6 +97,11 @@ export class AssistantMount {
       if (!needsKey) {
         AssistantMount.greet();
       }
+      if (booted.engine.publisherFundedLLM) {
+        // This site pays for the model, so nobody needs a key. The card says the visitor
+        // may still bring one; it is not a question and it blocks nothing.
+        AssistantMount.showKeyCard();
+      }
       return booted.engine;
     } catch (error) {
       // The page must keep working without the assistant.
@@ -83,6 +119,118 @@ export class AssistantMount {
     if (first) {
       first.textContent = AssistantMount.GREETING;
     }
+  }
+
+  /**
+   * Say whether this browser has already answered the key question.
+   *
+   * :return: True when it has.
+   */
+  static keyCardAnswered() {
+    try {
+      return globalThis.localStorage?.getItem(AssistantMount.KEY_CARD_MARKER) === "done";
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Remember that this browser has answered the key question, so the card shows once.
+   */
+  static markKeyCardAnswered() {
+    try {
+      globalThis.localStorage?.setItem(AssistantMount.KEY_CARD_MARKER, "done");
+    } catch {
+      // A browser that keeps no storage shows the card again. That is all it costs.
+    }
+  }
+
+  /**
+   * Say whether the visitor has already chosen a key of their own.
+   *
+   * The runtime keeps those profiles under its own store key; the site only reads it to
+   * know that the visitor is already running on their own key.
+   *
+   * :return: True when a profile is selected.
+   */
+  static hasOwnKey() {
+    try {
+      const raw = globalThis.localStorage?.getItem("nsweb-byok-profiles-v1");
+      if (!raw) {
+        return false;
+      }
+      const store = JSON.parse(raw);
+      return Boolean(store && store.selectedId);
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Open the runtime's settings and put the cursor in the key field.
+   */
+  static openKeySettings() {
+    const app = document.querySelector("#agent-app");
+    const panel = app ? app.querySelector("details") : null;
+    if (panel) {
+      panel.open = true;
+    }
+    const key = document.querySelector("#ns-key");
+    if (key) {
+      key.focus();
+    }
+  }
+
+  /**
+   * Show the visitor, once per browser, that they may bring their own key.
+   *
+   * The card blocks nothing: the chat works with or without it, and it answers no
+   * question the assistant asked. It only appears when this site pays for the model and
+   * the visitor has no key of their own, so nobody has to think one is needed.
+   *
+   * :return: The card, or null when there is nothing to show.
+   */
+  static showKeyCard() {
+    if (AssistantMount.keyCardAnswered() || AssistantMount.hasOwnKey()) {
+      return null;
+    }
+    const messages = document.querySelector("#ns-msgs");
+    if (!messages) {
+      return null;
+    }
+    const card = document.createElement("div");
+    card.className = "ns-msg bot ns-consent ns-keycard";
+    const title = document.createElement("div");
+    title.className = "ns-consent-title";
+    title.textContent = AssistantMount.KEY_CARD.title;
+    const text = document.createElement("div");
+    text.className = "ns-consent-req";
+    text.textContent = AssistantMount.KEY_CARD.text;
+    const actions = document.createElement("div");
+    actions.className = "ns-consent-actions";
+    const use = document.createElement("button");
+    use.textContent = AssistantMount.KEY_CARD.use;
+    const keep = document.createElement("button");
+    keep.className = "ghost";
+    keep.textContent = AssistantMount.KEY_CARD.keep;
+    actions.append(use, keep);
+    card.append(title, text, actions);
+    // The greeting is the only message at this point, so the card lands under it.
+    messages.append(card);
+    use.addEventListener("click", () => {
+      AssistantMount.markKeyCardAnswered();
+      card.remove();
+      AssistantMount.openKeySettings();
+    });
+    keep.addEventListener("click", () => {
+      AssistantMount.markKeyCardAnswered();
+      card.remove();
+      const note = document.querySelector("#assistant-privacy-note");
+      if (note) {
+        note.textContent = AssistantMount.PUBLISHER_NOTE;
+      }
+    });
+    return card;
   }
 
   /**
@@ -183,10 +331,31 @@ export class AssistantMount {
    * :return: A promise of details by label, or {refusal: reason}.
    */
   static async reviewDetails(action, args) {
+    if (action === "request_quote") {
+      return AssistantMount.quoteDetails(args);
+    }
     if (action !== "cancel_job") {
       return {};
     }
     return await App.page.checkCancel(args.jobId, args.expectedStatus);
+  }
+
+  /**
+   * The readable details of a price request: what the desk would be asked to price,
+   * in the desk's own words for the zone and the parcel.
+   *
+   * :param args: The action's arguments.
+   * :return: Details by label.
+   */
+  static quoteDetails(args) {
+    const request = args || {};
+    const zone = CourierData.zone(request.dropZone);
+    const size = CourierData.size(request.parcelSize);
+    return {
+      "Delivery zone": zone ? zone.name : String(request.dropZone || ""),
+      "Parcel size": size ? size.name : String(request.parcelSize || ""),
+      "Items": String(request.itemCount ?? ""),
+    };
   }
 
   /**

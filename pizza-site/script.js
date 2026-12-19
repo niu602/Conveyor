@@ -94,6 +94,15 @@ export class App {
   static COURIER_BRIDGE = "https://conveyor-courier.pages.dev/bridge/action-bridge.html";
 
   /**
+   * The hook that asks the visitor before this page contacts the courier desk.
+   *
+   * site.js installs it when the assistant starts, and it shows a card that names the
+   * partner and the purpose. Without it this page contacts nobody: a page that cannot
+   * ask does not ask, and it sends nothing either.
+   */
+  static courierConsent = null;
+
+  /**
    * How often the page re-reads a job's status from the desk while it is still moving.
    */
   static JOB_POLL_MS = 15000;
@@ -217,6 +226,21 @@ export class App {
     // The courier is somewhere the page cannot reach: the zones stay unknown, and
     // the form says so instead of guessing a delivery area.
     return Array.isArray(zones) ? zones : [];
+  }
+
+  /**
+   * Ask the visitor, through the page's own hook, before this page contacts the
+   * courier desk.
+   *
+   * @param info: The partner's name and origin, and what the contact is for.
+   * @return: A promise of "allow" or "decline".
+   */
+  static async askCourier(info) {
+    if (typeof App.courierConsent !== "function") {
+      return "decline";
+    }
+    const answer = await App.courierConsent(info);
+    return answer === "allow" ? "allow" : "decline";
   }
 
   /**
@@ -1001,6 +1025,10 @@ export class App {
    * so the page asks for it here. That leaves the partner message free for the hand-over,
    * which is the one step the visitor has to agree to before anything moves.
    *
+   * The read reaches another site, so the visitor is asked first: the page shows a card
+   * that names the courier desk and the purpose, and sends nothing until they agree.
+   * A refusal is a refusal, not a failure: the desk is never contacted.
+   *
    * :return: A promise of {ok: true, quoteId, dropZone, parcelSize, itemCount, feeCents,
    *   feeText, etaMinutes, expiresAt}, or a refusal.
    */
@@ -1013,6 +1041,14 @@ export class App {
     }
     if (!this.latestOrder.zone) {
       return App.refusal("Choose a delivery zone on the order form first, then ask for the fee.", "zone");
+    }
+    const consent = await App.askCourier({
+      partner: "Conveyor Courier",
+      origin: App.COURIER_DESK,
+      purpose: "a read-only price request for this delivery. Nothing is booked and nothing is sent to them.",
+    });
+    if (consent !== "allow") {
+      return App.refusal("The visitor did not agree to contact the courier desk, so no quote was made.", "quoteId");
     }
     const quote = await App.courierQuote(this.latestOrder);
     if (!quote.ok) {

@@ -59,6 +59,15 @@ const CUT_PARTNERS = ["tidewhistle_guesthouse", "marrow_point_harbor_tours"];
 // It knows the ids in index.html, so a mistyped id fails instead of passing silently.
 const PAGE_HTML = await readFile(new URL("../index.html", import.meta.url), "utf8");
 globalThis.document = StubDocument.fromHtml(PAGE_HTML, `${BASE}/`);
+// The site's own marker, and the runtime's profile store, live in the browser's local
+// storage. This stand-in keeps them for the test, so the card's own memory is testable.
+const localStore = new Map();
+globalThis.localStorage = {
+  getItem: (key) => (localStore.has(key) ? localStore.get(key) : null),
+  setItem: (key, value) => { localStore.set(key, String(value)); },
+  removeItem: (key) => { localStore.delete(key); },
+  clear: () => { localStore.clear(); },
+};
 const { registerActions } = await import("../site-actions.js");
 // The same module URL as site-actions.js, so this is the same page object.
 const { App } = await import("../script.js");
@@ -2645,6 +2654,10 @@ class AgentifiedSiteTest {
     assert.ok(registered, `${QUOTE_ACTION} is not registered.`);
     assert.equal(registered.effect, "read", "The quote changes nothing on the desk, so it is a read.");
     const savedQuote = App.courierQuote;
+    const savedConsent = App.courierConsent;
+    // The page asks the visitor before it reaches the desk. This test is about the
+    // quote itself, so the visitor says yes here.
+    App.courierConsent = async () => "allow";
     const asked = [];
     App.courierQuote = async (order) => {
       asked.push({
@@ -2701,7 +2714,186 @@ class AgentifiedSiteTest {
       assert.equal(asked.length, 1, "A pickup order must not reach the courier.");
     } finally {
       App.courierQuote = savedQuote;
+      App.courierConsent = savedConsent;
     }
+  }
+
+  /**
+   * The quote reaches the courier desk only after the visitor agrees: a refusal sends
+   * nothing and says so, and a page with no way to ask sends nothing either.
+   */
+  static async testQuoteWaitsForTheVisitorsYes() {
+    const registry = await AgentifiedSiteTest.registry();
+    const savedConsent = App.courierConsent;
+    const savedQuote = App.courierQuote;
+    const reached = [];
+    App.courierQuote = async (order) => {
+      reached.push(order.orderId);
+      return {
+        ok: true,
+        quoteId: "Q-9f2c1d",
+        dropZone: order.zone,
+        parcelSize: "medium",
+        itemCount: 6,
+        feeCents: 550,
+        feeText: "$5.50",
+        etaMinutes: 20,
+        expiresAt: "2026-12-15T03:00:00.000Z",
+      };
+    };
+    try {
+      // A placed delivery order, so the quote has something to price.
+      await AgentifiedSiteTest.arrangeIrreversibleState(registry);
+      App.page.setZones(AgentifiedSiteTest.courierZones());
+      const before = await AgentifiedSiteTest.readState(registry);
+      const placed = App.page.placeOrder({ ...AgentifiedSiteTest.irreversibleArguments(before), zone: "north" });
+      assert.equal(placed.ok, true, placed.reason);
+
+      // The visitor says no: the desk is never contacted.
+      const asked = [];
+      App.courierConsent = async (info) => {
+        asked.push(info);
+        return "decline";
+      };
+      const refused = await AgentifiedSiteTest.call(QUOTE_ACTION, {});
+      assert.equal(refused.result.ok, false, "A refusal must not be a quote.");
+      assert.equal(refused.result.field, "quoteId");
+      assert.match(refused.result.reason, /did not agree to contact the courier desk/);
+      assert.deepEqual(reached, [], "A refusal reached the courier desk.");
+      // The card named the partner and the purpose before the desk was touched.
+      assert.equal(asked.length, 1);
+      assert.equal(asked[0].partner, "Conveyor Courier");
+      assert.equal(asked[0].origin, "https://conveyor-courier.pages.dev");
+      assert.match(asked[0].purpose, /read-only price request/);
+
+      // The visitor says yes: the quote comes.
+      App.courierConsent = async () => "allow";
+      const quote = await AgentifiedSiteTest.call(QUOTE_ACTION, {});
+      assert.equal(quote.result.ok, true, quote.result.reason);
+      assert.equal(quote.result.feeCents, 550);
+      assert.deepEqual(reached.length, 1, "The desk was contacted more than once.");
+
+      // A page that cannot ask does not send: no hook, no contact.
+      App.courierConsent = null;
+      const noAsk = await AgentifiedSiteTest.call(QUOTE_ACTION, {});
+      assert.equal(noAsk.result.ok, false);
+      assert.match(noAsk.result.reason, /did not agree to contact the courier desk/);
+      assert.deepEqual(reached.length, 1, "Without a way to ask, the desk must not be contacted.");
+    } finally {
+      App.courierConsent = savedConsent;
+      App.courierQuote = savedQuote;
+    }
+  }
+
+  /**
+   * The card the page shows before it reaches the courier desk names the partner, its
+   * address and the purpose, and the visitor's answer settles it.
+   */
+  static async testCourierCardNamesThePartnerAndThePurpose() {
+    const messages = AgentifiedSiteTest.chat();
+    const before = messages.children.length;
+    const answer = AssistantMount.askCourier({
+      partner: "Conveyor Courier",
+      origin: "https://conveyor-courier.pages.dev",
+      purpose: "a read-only price request for this delivery. Nothing is booked and nothing is sent to them.",
+    });
+    assert.equal(messages.children.length, before + 1, "The card did not appear in the chat.");
+    const card = messages.children.at(-1);
+    const text = AgentifiedSiteTest.textOf(card);
+    assert.ok(text.includes("Conveyor Courier"), text);
+    assert.ok(text.includes("https://conveyor-courier.pages.dev"), text);
+    assert.ok(text.includes("read-only price request"), text);
+    assert.ok(text.includes("Nothing is booked"), text);
+    const buttons = card.querySelectorAll("button");
+    assert.equal(buttons.length, 2, "The card offers a choice.");
+    assert.equal(buttons[0].textContent, "Ask for the price");
+    assert.equal(buttons[1].textContent, "Don't contact them");
+    // The decline button answers the card, and the card says what was answered.
+    buttons[1].dispatch("click");
+    assert.equal(await answer, "decline");
+    assert.ok(AgentifiedSiteTest.textOf(card).includes("Not asked"), "The card did not say what happened.");
+  }
+
+  /**
+   * The card that offers the visitor their own key appears once, says where this site's
+   * model runs, and after "Keep this site's model" the note names the provider.
+   */
+  static async testKeyCardOffersTheVisitorsOwnKey() {
+    const messages = AgentifiedSiteTest.chat();
+    const note = document.querySelector("#assistant-privacy-note");
+    const savedMarker = globalThis.localStorage.getItem(AssistantMount.KEY_CARD_MARKER);
+    const savedProfile = globalThis.localStorage.getItem("nsweb-byok-profiles-v1");
+    try {
+      globalThis.localStorage.removeItem(AssistantMount.KEY_CARD_MARKER);
+      globalThis.localStorage.removeItem("nsweb-byok-profiles-v1");
+
+      // No key of the visitor's own and no answer yet: the card appears.
+      const card = AssistantMount.showKeyCard();
+      assert.ok(card, "The card did not appear.");
+      const text = AgentifiedSiteTest.textOf(card);
+      assert.ok(text.includes("China-based"), text);
+      assert.ok(text.includes("OpenAI-compatible"), text);
+      assert.ok(text.includes("Use my own key"), text);
+      assert.ok(text.includes("Keep this site's model"), text);
+      // It is not a question: it blocks nothing and asks for nothing. A modal card
+      // would stand between the visitor and their first message.
+      assert.notEqual(card.tag, "dialog", "A modal card would block the first message.");
+      const buttons = card.querySelectorAll("button");
+      assert.equal(buttons.length, 2, "The card offers a choice.");
+
+      // "Keep this site's model" closes it and names the provider in the note.
+      note.textContent = "";
+      buttons[1].dispatch("click");
+      assert.equal(card.removed, true, "The card stayed in the chat.");
+      assert.match(note.textContent, /no key is needed/);
+      assert.match(note.textContent, /China-based provider/);
+      assert.match(note.textContent, /cannot be undone/);
+      // The browser answered, so the card does not come back.
+      assert.equal(AssistantMount.keyCardAnswered(), true);
+      assert.equal(AssistantMount.showKeyCard(), null, "The card came back after the visitor answered.");
+
+      // A visitor who already has a key of their own is not asked again.
+      globalThis.localStorage.removeItem(AssistantMount.KEY_CARD_MARKER);
+      globalThis.localStorage.setItem("nsweb-byok-profiles-v1", JSON.stringify({ selectedId: "profile-1" }));
+      assert.equal(AssistantMount.hasOwnKey(), true);
+      assert.equal(AssistantMount.showKeyCard(), null, "A visitor with their own key was asked again.");
+    } finally {
+      if (savedMarker === null) {
+        globalThis.localStorage.removeItem(AssistantMount.KEY_CARD_MARKER);
+      } else {
+        globalThis.localStorage.setItem(AssistantMount.KEY_CARD_MARKER, savedMarker);
+      }
+      if (savedProfile === null) {
+        globalThis.localStorage.removeItem("nsweb-byok-profiles-v1");
+      } else {
+        globalThis.localStorage.setItem("nsweb-byok-profiles-v1", savedProfile);
+      }
+    }
+  }
+
+  /**
+   * Read the text of an element and of everything under it.
+   *
+   * :param element: The element.
+   * :return: The text.
+   */
+  static textOf(element) {
+    let text = String(element.textContent || "");
+    for (const child of element.children || []) {
+      text += AgentifiedSiteTest.textOf(child);
+    }
+    return text;
+  }
+
+  /**
+   * Give the page a chat container, as the runtime's mount does.
+   *
+   * :return: The container.
+   */
+  static chat() {
+    const messages = new StubElement("div");
+    document.provide("#ns-msgs", [messages]);
+    return messages;
   }
 }
 
@@ -2762,3 +2954,6 @@ test("the delivery zone dropdown lists the courier's served zones", AgentifiedSi
 test("the address field follows the zone the visitor picks", AgentifiedSiteTest.testAddressFollowsTheZoneChoice);
 test("a delivery order needs a zone the courier serves", AgentifiedSiteTest.testDeliveryOrderNeedsAServedZone);
 test("the delivery fee comes from the desk's own quote read", AgentifiedSiteTest.testCourierQuoteComesFromTheDeskRead);
+test("the quote waits for the visitor's yes, and a refusal reaches nobody", AgentifiedSiteTest.testQuoteWaitsForTheVisitorsYes);
+test("the card before the courier desk names the partner and the purpose", AgentifiedSiteTest.testCourierCardNamesThePartnerAndThePurpose);
+test("the first chat offers the visitor their own key, once", AgentifiedSiteTest.testKeyCardOffersTheVisitorsOwnKey);

@@ -38,6 +38,29 @@ export class AssistantMount {
   };
 
   /**
+   * The site's own marker that the visitor has answered the key question.
+   *
+   * It is not the runtime's store key: this is the site's own card with the site's own
+   * answer, and the marker only says that the card has been seen in this browser.
+   */
+  static KEY_CARD_MARKER = "little-oven-key-card-v1";
+
+  /**
+   * The card's words: the choice the visitor gets, in this site's own English.
+   */
+  static KEY_CARD = {
+    title: "Bring your own key?",
+    text: "You are chatting on this site's model, which runs on a China-based AI provider. You can also run this assistant on your own key — OpenAI, Anthropic, Otari, OpenRouter, or any OpenAI-compatible endpoint. Open ⚙ AI model settings and paste it (choose your provider or its URL there, so the key goes to the right place). Nothing is required either way.",
+    use: "Use my own key",
+    keep: "Keep this site's model",
+  };
+
+  /**
+   * What the privacy note says once the visitor keeps this site's model.
+   */
+  static PUBLISHER_NOTE = "This site pays for its own LLM, so no key is needed. It runs on a China-based provider, so your messages and this page's data go there. You confirm anything that cannot be undone before it happens.";
+
+  /**
    * Boot the runtime and report the result in the status line.
    *
    * :return: The runtime engine, or null when boot failed.
@@ -57,6 +80,9 @@ export class AssistantMount {
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
+      // The page asks the visitor before it reaches the courier desk. The quote read is
+      // the one path that gets there, and it goes through this card.
+      AssistantMount.installCourierConsent();
       // Without a key the chat cannot answer yet. This is the same test as the
       // runtime's "API key required" badge in runtime/ui.js: a publisher-funded
       // router also answers without a key, so it counts as connected.
@@ -76,6 +102,11 @@ export class AssistantMount {
       if (!needsKey) {
         AssistantMount.greet();
       }
+      if (booted.engine.publisherFundedLLM) {
+        // This site pays for the model, so nobody needs a key. The card says the visitor
+        // may still bring one; it is not a question and it blocks nothing.
+        AssistantMount.showKeyCard();
+      }
       return booted.engine;
     } catch (error) {
       // The page must keep working without the assistant.
@@ -94,6 +125,179 @@ export class AssistantMount {
     if (first) {
       first.textContent = AssistantMount.GREETING;
     }
+  }
+
+  /**
+   * Give the page its way of asking the visitor before it contacts the courier desk.
+   *
+   * The page asks through this card, so the visitor sees which site is about to be
+   * contacted and what for, and nothing is sent until they agree.
+   */
+  static installCourierConsent() {
+    App.courierConsent = (info) => AssistantMount.askCourier(info);
+  }
+
+  /**
+   * Ask the visitor, in the chat, before this page contacts the courier desk.
+   *
+   * The card names the partner site and what the contact is for, and the visitor's
+   * answer decides: nothing reaches the courier desk until they agree. The card is the
+   * same shape as the one the runtime shows before a partner message.
+   *
+   * :param info: The partner's name and origin, and the purpose of the contact.
+   * :return: A promise of "allow" or "decline".
+   */
+  static askCourier(info) {
+    const messages = document.querySelector("#ns-msgs");
+    if (!messages) {
+      return Promise.resolve("decline");
+    }
+    return new Promise((resolve) => {
+      const card = document.createElement("div");
+      card.className = "ns-msg bot ns-consent";
+      const title = document.createElement("div");
+      title.className = "ns-consent-title";
+      title.textContent = `Ask ${info.partner} for a price?`;
+      title.tabIndex = -1;
+      const origin = document.createElement("div");
+      origin.className = "ns-consent-sub";
+      origin.textContent = info.origin;
+      const purpose = document.createElement("div");
+      purpose.className = "ns-consent-req";
+      purpose.textContent = `“${info.purpose}”`;
+      const actions = document.createElement("div");
+      actions.className = "ns-consent-actions";
+      const allow = document.createElement("button");
+      allow.textContent = "Ask for the price";
+      const decline = document.createElement("button");
+      decline.className = "ghost";
+      decline.textContent = "Don't contact them";
+      actions.append(allow, decline);
+      card.append(title, origin, purpose, actions);
+      messages.append(card);
+      title.focus();
+      const answer = (decision) => {
+        const done = document.createElement("div");
+        done.className = "ns-consent-done";
+        done.textContent = decision === "allow" ? "✓ Asked for a price" : "✕ Not asked";
+        actions.replaceChildren(done);
+        resolve(decision);
+      };
+      allow.addEventListener("click", () => answer("allow"));
+      decline.addEventListener("click", () => answer("decline"));
+    });
+  }
+
+  /**
+   * Say whether this browser has already answered the key question.
+   *
+   * :return: True when it has.
+   */
+  static keyCardAnswered() {
+    try {
+      return globalThis.localStorage?.getItem(AssistantMount.KEY_CARD_MARKER) === "done";
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Remember that this browser has answered the key question, so the card shows once.
+   */
+  static markKeyCardAnswered() {
+    try {
+      globalThis.localStorage?.setItem(AssistantMount.KEY_CARD_MARKER, "done");
+    } catch {
+      // A browser that keeps no storage shows the card again. That is all it costs.
+    }
+  }
+
+  /**
+   * Say whether the visitor has already chosen a key of their own.
+   *
+   * The runtime keeps those profiles under its own store key; the site only reads it to
+   * know that the visitor is already running on their own key.
+   *
+   * :return: True when a profile is selected.
+   */
+  static hasOwnKey() {
+    try {
+      const raw = globalThis.localStorage?.getItem("nsweb-byok-profiles-v1");
+      if (!raw) {
+        return false;
+      }
+      const store = JSON.parse(raw);
+      return Boolean(store && store.selectedId);
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Open the runtime's settings and put the cursor in the key field.
+   */
+  static openKeySettings() {
+    const app = document.querySelector("#agent-app");
+    const panel = app ? app.querySelector("details") : null;
+    if (panel) {
+      panel.open = true;
+    }
+    const key = document.querySelector("#ns-key");
+    if (key) {
+      key.focus();
+    }
+  }
+
+  /**
+   * Show the visitor, once per browser, that they may bring their own key.
+   *
+   * The card blocks nothing: the chat works with or without it, and it answers no
+   * question the assistant asked. It only appears when this site pays for the model and
+   * the visitor has no key of their own, so nobody has to think one is needed.
+   *
+   * :return: The card, or null when there is nothing to show.
+   */
+  static showKeyCard() {
+    if (AssistantMount.keyCardAnswered() || AssistantMount.hasOwnKey()) {
+      return null;
+    }
+    const messages = document.querySelector("#ns-msgs");
+    if (!messages) {
+      return null;
+    }
+    const card = document.createElement("div");
+    card.className = "ns-msg bot ns-consent ns-keycard";
+    const title = document.createElement("div");
+    title.className = "ns-consent-title";
+    title.textContent = AssistantMount.KEY_CARD.title;
+    const text = document.createElement("div");
+    text.className = "ns-consent-req";
+    text.textContent = AssistantMount.KEY_CARD.text;
+    const actions = document.createElement("div");
+    actions.className = "ns-consent-actions";
+    const use = document.createElement("button");
+    use.textContent = AssistantMount.KEY_CARD.use;
+    const keep = document.createElement("button");
+    keep.className = "ghost";
+    keep.textContent = AssistantMount.KEY_CARD.keep;
+    actions.append(use, keep);
+    card.append(title, text, actions);
+    // The greeting is the only message at this point, so the card lands under it.
+    messages.append(card);
+    use.addEventListener("click", () => {
+      AssistantMount.markKeyCardAnswered();
+      card.remove();
+      AssistantMount.openKeySettings();
+    });
+    keep.addEventListener("click", () => {
+      AssistantMount.markKeyCardAnswered();
+      card.remove();
+      const note = document.querySelector("#assistant-privacy-note");
+      if (note) {
+        note.textContent = AssistantMount.PUBLISHER_NOTE;
+      }
+    });
+    return card;
   }
 
   /**

@@ -3,10 +3,17 @@
 // The page reads the desk itself, with no model involved: verification is something the
 // visitor's browser computes, not something an assistant can assert. If the desk cannot
 // be reached the section says so, and the rest of the page keeps working.
-import { readLedger, renderLedger, tamperCheck } from "./receipt-ledger.js";
+//
+// Reading the desk reaches another site when this page is the pizza site, so there the
+// visitor asks for it: the panel waits for the button, and the page contacts the desk
+// only once they have. On the desk's own site the read stays where it was, at load.
+import { readLedger, renderLedger, tamperCheck, LEDGER_DESK_BASE } from "./receipt-ledger.js";
 
 const root = document.getElementById("receipts-ledger");
 const refresh = document.getElementById("refresh-receipts");
+// The desk's own site reads itself. From another site the read reaches a third party,
+// so the visitor asks for it first.
+const ownDesk = new URL(LEDGER_DESK_BASE).origin === location.origin;
 
 if (root) {
   let latest = null;
@@ -25,6 +32,18 @@ if (root) {
     latest = await readLedger({ limit: 20 });
     renderLedger(root, latest, { onTamper });
     if (refresh) refresh.disabled = false;
+  }
+
+  /**
+   * Say that the desk has not been read yet, and that the visitor decides when it is.
+   *
+   * :return: Nothing.
+   */
+  function waitForAsk() {
+    root.replaceChildren(Object.assign(document.createElement("p"), {
+      className: "ledger-summary",
+      textContent: `Not read yet. This reads ${LEDGER_DESK_BASE}, so we only do it when you ask: press the button below.`,
+    }));
   }
 
   /**
@@ -49,5 +68,9 @@ if (root) {
   }
 
   if (refresh) refresh.addEventListener("click", load);
-  load();
+  if (ownDesk) {
+    load();
+  } else {
+    waitForAsk();
+  }
 }

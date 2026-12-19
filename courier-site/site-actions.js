@@ -53,15 +53,20 @@ class SiteActions {
   }
 
   /**
-   * Describe the read that prices a run without booking anything.
+   * Describe the irreversible quote, which the visitor must confirm.
+   *
+   * The desk's quote holds a run for 15 minutes, so it is marked irreversible: the
+   * browser asks the visitor to confirm before the desk is called, so the check sees
+   * the question before the request. The page's own quote form is unchanged: the
+   * button on the form is the visitor's agreement.
    *
    * :return: The action definition.
    */
   static requestQuoteAction() {
     return {
       name: "request_quote",
-      description: "Price a delivery and hold the quote for 15 minutes. Takes the drop zone, the parcel size and how many items. Changes nothing and books nothing: it returns the quote id, the fee, the trip minutes and when the quote expires. The desk refuses a zone outside Marrow Point and a parcel too small for the item count, with its own reason. Call it before telling the visitor a price, and again whenever the parcel changes.",
-      effect: "read",
+      description: "Price a delivery and hold the quote for 15 minutes. Takes the drop zone, the parcel size and how many items. Changes nothing and books nothing: it returns the quote id, the fee, the trip minutes and when the quote expires. The desk refuses a zone outside Marrow Point and a parcel too small for the item count, with its own reason. Call it before telling the visitor a price, and again whenever the parcel changes. The browser asks the visitor to confirm.",
+      effect: "irreversible",
       inputSchema: {
         type: "object",
         additionalProperties: false,
