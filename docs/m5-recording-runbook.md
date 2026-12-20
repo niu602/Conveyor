@@ -8,25 +8,21 @@
 - **披萨站（调用方）**：https://conveyor-pizza.pages.dev
 - **跑腿站（被调方）**：https://conveyor-courier.pages.dev
 
-模型默认 **flash**（`glm-5.3-flash`，站方付费、无需 key）。
-**最终结论（2026-12-04，HEAD `7503f2e` 线上实测）**：默认 flash 路径**已验证可用**——
-用最终版捕获脚本在线上完整跑通：询价 → 90 秒预算等待 → 派单，`POST /api/dispatch => 201`，
-工单字段、jobs 页可见、收据独立验签四项验收全过。**录屏按 flash 默认档进行，无需切模型**。
+模型档位：**重录在 12-28 切 `glm-4-plus` 之后进行**（flash 专属额度 12-28 作废）——届时把本节的模型名、降级预案的 wrangler.toml 改动方向一并更新；切模型与重录之间务必留一次线上流程验证。
+默认路径为站方付费、无需 key（`publisher_funded`）；页面加载后问候语下方会出现「Bring your own key?」卡片（`9d0129d` 起），`--auto` 工具自动点 **Keep this site's model**（保持默认、记录标记，绝不点 Use my own key）；`--headed` 人工录时也点 Keep，或提前在 localStorage 设 `little-oven-key-card-v1` = `done`（跑腿站 `conveyor-courier-key-card-v1`）让卡不出现。
 
-降级预案（**仅当**录屏中模型链路出现 flash 行为缺陷——如反复触发 `render_cruse: Invalid info component`、
-工具调用停滞或派单不落地——才启用）：临时切 **`glm-4-plus`**。操作步骤：
-**只修改 `deploy/courier/wrangler.toml`** 的 `UPSTREAM_MODEL = "glm-4-plus"`，
-**然后重新部署**（`npx --yes wrangler@4 pages deploy --cwd deploy/courier --project-name conveyor-courier --branch main`），
+降级预案（**仅当**录屏中模型链路出现行为缺陷——如工具调用停滞、派单不落地、反复报错——才启用）：临时把
+**`deploy/courier/wrangler.toml`** 的 `UPSTREAM_MODEL` 换一个档位，**然后重新部署**
+（`npx --yes wrangler@4 pages deploy --cwd deploy/courier --project-name conveyor-courier --branch main`），
 **不要直接改 Cloudflare 控制台的生产环境变量**（会让仓库与线上漂移）。
-跑通后切回 flash（同一文件改回 `glm-5.3-flash` 再重新部署）。
-两轮消耗都记 `docs/usage-log.md`。
+跑通后改回当期默认档再重新部署。两轮消耗都记 `docs/usage-log.md`。
 
-> **消息与预算（录屏全程遵守）**：每条消息（每个回合）只能联系跑腿站**一次**——运行期对同一伙伴每 90 秒组合限一次调用。
-> **询价（镜头 ②/③）与派单（镜头 ④）必须分两条消息发**，不能在同一句里既询价又派单，否则第二次调用会被预算拒绝。
-> 两条消息之间若间隔不足 90 秒，派单消息会被拒（"the network was already consulted for this query"），**等满 90 秒再发下一条**。
+> **消息与预算（录屏全程遵守）**：报价（`11ae5c5` 起）是披萨页的**页面侧读取**，不占运行时的伙伴调用预算；**派单（镜头 ④）是全程唯一的伙伴调用**。
+> 询价（镜头 ②/③）与派单仍**分两条消息发**：报价要先点「Ask for the price」同意卡，派单是另一轮伙伴消息，混在一句话里模型可能跳过报价直接派单。
+> 报价同意卡（`9d0129d` 起）由**披萨站页面**画（`Ask Conveyor Courier for a price?`），不再只靠运行时的伙伴消息卡——`--auto` 工具会自动点允许并让卡片在帧内停留 3.2 秒。
 >
-> **"Authorize this fee" 确认框由人点**：派单链路中披萨站的 `Authorize this fee` 助手审查确认框，**由人亲手点击确认**，
-> 不经模型、不自动通过；录屏时要拍到人点确认的动作。
+> **「Authorize this fee」确认框由人点**（`--headed` 时）：派单链路中披萨站的 `Authorize this fee` 助手审查确认框，**由人亲手点击确认**，
+> 不经模型、不自动通过；`--auto` 无头模式下由脚本点。录屏时要拍到人点确认的动作（仅 headed）。
 
 ---
 
@@ -51,7 +47,7 @@
 - **入口页面**：https://conveyor-pizza.pages.dev ，直接进 `#assistant`（Ask us）。
 - **要说的那句话**（一句话一回合，别拆）：
   > "place the demo delivery order now: customer Sam Lee, delivery to 12 Ropewalk, Marrow Point, one Margherita."
-- **画面上应出现**：助手确认落单，回一句订单已下的话，带订单号（`DEMO-…` 开头）。
+- **画面上应出现**：助手确认落单，回一句订单已下的话，带订单号（`LO-YYMMDD-NNNN` 格式，如 `LO-261220-0001`；`39e005f` 起不再是 `DEMO-<时间戳>`）。
 - **时长预算**：30–45 秒。
 - **失败重试说法**：若助手反问姓名/地址，**这正是 schema 必填 customerName / address 的正常行为**，
   再发一句同样的话术补全占位值即可，不算失败。**必须下 delivery 单并给地址**——下成 pickup 会被正确拒绝
@@ -63,10 +59,11 @@
 - **入口页面**：同上，仍在披萨站 `#assistant`。紧接镜头 ① 或在其后再问一句派送。
 - **要说的那句话**：
   > "ask the courier for a delivery quote for this order."
-- **画面上应出现**：**consent 卡先出现**，指名跑腿 host（`conveyor-courier.pages.dev`）与请求前 140 字符；
-  点 **allow** 后才发请求。卡片文案与 `link_labels` 一致。
+- **画面上应出现**：**同意卡先出现**——披萨站页面画的一张卡片（`9d0129d` 起，报价改页面侧后补回）：
+  标题 `Ask Conveyor Courier for a price?`、指明跑腿 host（`conveyor-courier.pages.dev`）与只读请求内容；
+  点 **Ask for the price** 后才发请求。卡片类名与运行时同意卡同为 `ns-consent`，录制工具已适配（按按钮文本点）。
 - **时长预算**：20–40 秒。
-- **失败重试说法**：若卡片未出现或直接发请求，重发同一句；若卡片文案对不上，检查披萨 manifest 的 `allowed_peers` 是否为线上域名。
+- **失败重试说法**：若卡片未出现或直接发请求，重发同一句；若助手把报价和派单混在一轮里，New chat 重来，分两条消息。
 
 ## 镜头 ③ · 只读报价
 
@@ -95,14 +92,14 @@
 ## 镜头 ⑤ · 回披萨站看收据 verified
 
 - **入口页面**：回到 https://conveyor-pizza.pages.dev ，滚到 `#receipts`（Delivery receipts）。
-- **要说的那句话**：无需输入，点 **Check the receipts again** 刷新。
-- **画面上应出现**：刚才落单的工单收据显示 **verified**（页面本地 WebCrypto 验签，**不烧模型额度**，可任意次数重录）。
+- **要说的那句话**：无需输入。面板先显示 `Not read yet. This reads https://conveyor-courier.pages.dev, so we only do it when you ask`（`9d0129d` 起，读别站台账前先征求）；点 **Read the courier desk's receipts**（即 `#refresh-receipts`）后读取并验签。
+- **画面上应出现**：按钮按下后，刚才落单的工单收据显示 **verified**（页面本地 WebCrypto 验签，**不烧模型额度**，可任意次数重录）。
 - **时长预算**：15–30 秒。
-- **失败重试说法**：若显示 not signed / not matching，点刷新再等几秒；连续两次不对，回镜头 ④ 确认工单是否真的落库。
+- **失败重试说法**：按钮点后仍显 not signed / not matching，再点一次等几秒；连续两次不对，回镜头 ④ 确认工单是否真的落库。**注意跑腿站自己的 `#receipts` 仍是加载即读**（自家 origin，无需征求），只有披萨站读别家时走按钮。
 
 ## 镜头 ⑥ · 对账页
 
-- **入口页面**：仍在披萨站 `#receipts`（或跑腿站 `#receipts`，两站都有同一对账账本，逐字节一致的共享组件）。
+- **入口页面**：**跑腿站 `#receipts`**（工具 shot 6 走跑腿站自家 origin，仍是加载即读；披萨站的那份是按钮触发，已在镜头 ⑤ 拍过）。
 - **要说的那句话**：无需输入，观察账本。
 - **画面上应出现**：对账账本列出已签收据，`verified` / `not signed` 分列；
   **收据与页面均无 PII**（只有 quoteId / orderRef / dropZone / parcelSize / itemCount / feeCents）。
@@ -149,7 +146,8 @@
 2. 镜头 ④ 写窗口提交后，跑腿站 `#jobs` 可见工单；披萨站 `#receipts` 收据 **verified**。
 3. 镜头 ⑦ unknown 面板**入帧 ≥2 秒**，DOM 文本与 rec11 一致。
 4. 画面里**无第三方商标、无未授权音乐/素材**；无浏览器个人信息（账号头像、书签栏）。
-5. 若中途按降级预案切过 `glm-4-plus`：确认是通过**修改 `deploy/courier/wrangler.toml` 后重新部署**完成的、
-   未直接改控制台变量，两轮消耗已记 `docs/usage-log.md`，并已切回 flash 重新部署。
+5. 画面里**无「Bring your own key?」卡片残留**（工具已自动点 Keep；若人工录时点了 Use my own key，重录该镜）。
+6. 若按降级预案临时换过模型：确认是通过**修改 `deploy/courier/wrangler.toml` 后重新部署**完成的、
+   未直接改控制台变量，两轮消耗已记 `docs/usage-log.md`，并已切回当期默认档重新部署。
 
 **哪一步不稳就改本手册或剧本，不带着问题交片。**

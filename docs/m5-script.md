@@ -17,10 +17,10 @@ One line in the pizza site's assistant places a demo order. Reading is the entry
 ## 镜头 ② · consent 卡 · 00:12–00:26
 
 **中文讲解**
-跨站调用之前，先弹出一张同意卡，指名跑腿站的地址和请求内容，点允许才会发出去。
+报价是一次跨站读取，页面先问访客：同意卡指名跑腿站地址与请求内容，点允许才会发出去。
 
 **英文字幕**
-Before any cross-site call, a consent card names the courier and the request. Allow, and it goes out.
+The quote is a cross-site read, so the page asks first: the card names the courier and the request. Allow, and it goes out.
 
 ## 镜头 ③ · 只读报价 · 00:26–00:42
 
@@ -41,10 +41,10 @@ The difference is cross-site write: the dispatch window opens on the courier's o
 ## 镜头 ⑤ · 回披萨站看收据 verified · 01:05–01:20
 
 **中文讲解**
-回到披萨站，收据显示已验证。带回来的只有不含个人信息的签名收据。
+回到披萨站，按一下按钮才读取对端的收据台账——读的是别站，所以由访客决定什么时候读。带回来的只有不含个人信息的签名收据。
 
 **英文字幕**
-Back on the pizza site, the receipt reads verified. What comes back is a signed receipt with no personal data.
+Back on the pizza site, one press reads the ledger and every receipt verifies. A signed receipt, with no personal data.
 
 ## 镜头 ⑥ · 对账页 · 01:20–01:35
 

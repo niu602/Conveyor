@@ -1,0 +1,426 @@
+M5 shots 1-6 - unattended HEADLESS recording, real clock - 2026-12-20T04:37:47.355Z
+git HEAD 9c9780a. Harness tools/m5-shots-rec.mjs --auto. Live sites only, no source change, no redeploy.
+Clock NOT pinned: Sun Dec 20 2026 12:34:10 GMT+0800 (中国标准时间). pizzaOpen=true courierOpen=true.
+Model tier line: ⚙ AI model settings | In use: a real large language model · paid for by this site, no key needed (site default, no override)
+Every action driven by the script. Typing is key by key at 75ms. Key content holds >= 3s.
+Video clock origin (main page): 2026-12-20T04:34:08.980Z
+Order LO-261220-0001. Job recorded: J-3bd6e901-1fcc-460f-a41e-cb20fe6d78c9. Dispatch attempts: 1.
+Jobs before 20, after 20. New: J-3bd6e901-1fcc-460f-a41e-cb20fe6d78c9 (assigned, $4.50)
+
+=== shot timings on the main recording ===
+shot 1: 3.10s - 16.88s (13.78s) | 2026-12-20T04:34:12.076Z .. 2026-12-20T04:34:25.855Z | pizza page form places a demo delivery order with the drop address
+shot 2: 16.88s - 50.32s (33.45s) | 2026-12-20T04:34:25.855Z .. 2026-12-20T04:34:59.301Z | quote message in the assistant, consent card names the courier, Allow
+shot 3: 50.32s - 54.62s (4.30s) | 2026-12-20T04:34:59.301Z .. 2026-12-20T04:35:03.601Z | read-only quote returned from the courier's pricing
+shot 4: 55.63s - 184.39s (128.76s) | 2026-12-20T04:35:04.610Z .. 2026-12-20T04:37:13.371Z | dispatch, Authorize this fee, write window typed and submitted, job recorded
+shot 5: 184.39s - 196.09s (11.70s) | 2026-12-20T04:37:13.372Z .. 2026-12-20T04:37:25.073Z | pizza receipts page verifies the signed receipt
+shot 6: 196.09s - 209.21s (13.11s) | 2026-12-20T04:37:25.073Z .. 2026-12-20T04:37:38.185Z | courier receipts ledger checks each signature in the browser
+
+=== counts ===
+gateway requests 9, 200 responses 9
+
+=== footage (not committed) ===
+main-raw: F:/Conveyor/footage/2026-12-20/shots-main-raw-p98.webm (35899120 bytes)
+shot4-window-p98: F:/Conveyor/footage/2026-12-20/shot4-window-p98.webm (1245567 bytes)
+shot6-courier-ledger-p98: F:/Conveyor/footage/2026-12-20/shot6-courier-ledger-p98.webm (2509735 bytes)
+shot1-main: F:/Conveyor/footage/2026-12-20/shot1-main-p98.webm (3055736 bytes)
+shot2-main: F:/Conveyor/footage/2026-12-20/shot2-main-p98.webm (5416774 bytes)
+shot3-main: F:/Conveyor/footage/2026-12-20/shot3-main-p98.webm (1232781 bytes)
+shot4-main: F:/Conveyor/footage/2026-12-20/shot4-main-p98.webm (24402653 bytes)
+shot5-main: F:/Conveyor/footage/2026-12-20/shot5-main-p98.webm (2100836 bytes)
+shot6-main: F:/Conveyor/footage/2026-12-20/shot6-main-p98.webm (1869702 bytes)
+
+=== wire, chat and phase log ===
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/","at":"2026-12-20T04:34:08.989Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/","at":"2026-12-20T04:34:09.296Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/styles.css","at":"2026-12-20T04:34:09.310Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/receipt-ledger.css","at":"2026-12-20T04:34:09.310Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/script.js","at":"2026-12-20T04:34:09.310Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/site.js","at":"2026-12-20T04:34:09.310Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/receipt-page.js","at":"2026-12-20T04:34:09.310Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/receipt-ledger.css","at":"2026-12-20T04:34:09.386Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/styles.css","at":"2026-12-20T04:34:09.402Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/site.js","at":"2026-12-20T04:34:09.435Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/receipt-page.js","at":"2026-12-20T04:34:09.435Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/receipt-ledger.js","at":"2026-12-20T04:34:09.435Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/script.js","at":"2026-12-20T04:34:09.438Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/action-transport.js","at":"2026-12-20T04:34:09.438Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/receipt-crypto.js","at":"2026-12-20T04:34:09.438Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/receipt-ledger.js","at":"2026-12-20T04:34:09.515Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/receipt-crypto.js","at":"2026-12-20T04:34:09.515Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/action-transport.js","at":"2026-12-20T04:34:09.535Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/actions.js","at":"2026-12-20T04:34:09.535Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/form-actions.js","at":"2026-12-20T04:34:09.535Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/discovered-actions.js","at":"2026-12-20T04:34:09.535Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/actions.js","at":"2026-12-20T04:34:09.610Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/form-actions.js","at":"2026-12-20T04:34:09.630Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/trusted-types.js","at":"2026-12-20T04:34:09.630Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/discovered-actions.js","at":"2026-12-20T04:34:09.638Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/web-crypto.js","at":"2026-12-20T04:34:09.638Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/trusted-types.js","at":"2026-12-20T04:34:09.708Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/web-crypto.js","at":"2026-12-20T04:34:09.738Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/index.js","at":"2026-12-20T04:34:09.751Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/index.js","at":"2026-12-20T04:34:09.827Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/engine.js","at":"2026-12-20T04:34:09.828Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/trace.js","at":"2026-12-20T04:34:09.828Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/ui.js","at":"2026-12-20T04:34:09.828Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/kernel.js","at":"2026-12-20T04:34:09.828Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/hocon.js","at":"2026-12-20T04:34:09.828Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/byok.js","at":"2026-12-20T04:34:09.828Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/openrouter-connect.js","at":"2026-12-20T04:34:09.828Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/otari-connect.js","at":"2026-12-20T04:34:09.828Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/trace.js","at":"2026-12-20T04:34:09.900Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/otari-connect.js","at":"2026-12-20T04:34:09.903Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/hocon.js","at":"2026-12-20T04:34:09.906Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/openrouter-connect.js","at":"2026-12-20T04:34:09.906Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/byok.js","at":"2026-12-20T04:34:09.906Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/model.js","at":"2026-12-20T04:34:09.906Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/engine.js","at":"2026-12-20T04:34:09.909Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/llm.js","at":"2026-12-20T04:34:09.909Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/sandbox.js","at":"2026-12-20T04:34:09.909Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/remote.js","at":"2026-12-20T04:34:09.909Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/runner.js","at":"2026-12-20T04:34:09.909Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/mcp.js","at":"2026-12-20T04:34:09.909Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/cruse.js","at":"2026-12-20T04:34:09.909Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/execution-stream.js","at":"2026-12-20T04:34:09.909Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/turn-control.js","at":"2026-12-20T04:34:09.909Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/kernel.js","at":"2026-12-20T04:34:09.938Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/generated/graph.gen.mjs","at":"2026-12-20T04:34:09.938Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/generated/validation.gen.mjs","at":"2026-12-20T04:34:09.938Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/ui.js","at":"2026-12-20T04:34:09.939Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/cruse-render.js","at":"2026-12-20T04:34:09.940Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/turn-status.js","at":"2026-12-20T04:34:09.940Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/in-use-line.js","at":"2026-12-20T04:34:09.940Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/enter-key.js","at":"2026-12-20T04:34:09.940Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/model.js","at":"2026-12-20T04:34:09.979Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/mcp.js","at":"2026-12-20T04:34:09.988Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/execution-stream.js","at":"2026-12-20T04:34:09.989Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/sandbox.js","at":"2026-12-20T04:34:09.989Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/llm.js","at":"2026-12-20T04:34:09.991Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/runtime/provider-error.js","at":"2026-12-20T04:34:09.991Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/runner.js","at":"2026-12-20T04:34:09.991Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/remote.js","at":"2026-12-20T04:34:09.997Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/cruse.js","at":"2026-12-20T04:34:10.008Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/generated/graph.gen.mjs","at":"2026-12-20T04:34:10.011Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/enter-key.js","at":"2026-12-20T04:34:10.015Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/turn-control.js","at":"2026-12-20T04:34:10.015Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/cruse-render.js","at":"2026-12-20T04:34:10.021Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/generated/validation.gen.mjs","at":"2026-12-20T04:34:10.025Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/in-use-line.js","at":"2026-12-20T04:34:10.026Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/provider-error.js","at":"2026-12-20T04:34:10.067Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/runtime/turn-status.js","at":"2026-12-20T04:34:10.095Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/agent-manifest.json","at":"2026-12-20T04:34:10.098Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/agent-manifest.json","at":"2026-12-20T04:34:10.171Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/little_oven_pizza.network.json","at":"2026-12-20T04:34:10.171Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/little_oven_pizza.network.json","at":"2026-12-20T04:34:10.247Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/links.json","at":"2026-12-20T04:34:10.248Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/links.json","at":"2026-12-20T04:34:10.323Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-pizza.pages.dev/site-actions.js","at":"2026-12-20T04:34:10.325Z"}
+{"kind":"response","status":200,"url":"https://conveyor-pizza.pages.dev/site-actions.js","at":"2026-12-20T04:34:10.425Z"}
+[2026-12-20T04:34:10.619Z] real page clock: Sun Dec 20 2026 12:34:10 GMT+0800 (中国标准时间) (12:34) pizzaOpen=true courierOpen=true
+[2026-12-20T04:34:10.619Z] mode: HEADLESS 1920x1080, jobs before=20
+[2026-12-20T04:34:11.548Z] model tier line: ⚙ AI model settings | In use: a real large language model · paid for by this site, no key needed
+[2026-12-20T04:34:12.078Z] SHOT 1 START 3.10s - pizza page form places a demo delivery order with the drop address
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/bridge/action-bridge.html","at":"2026-12-20T04:34:14.877Z"}
+{"kind":"response","status":308,"url":"https://conveyor-courier.pages.dev/bridge/action-bridge.html","at":"2026-12-20T04:34:15.189Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/bridge/action-bridge","at":"2026-12-20T04:34:15.189Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/bridge/action-bridge","at":"2026-12-20T04:34:15.305Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/action-bridge.js","at":"2026-12-20T04:34:15.312Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/action-bridge.js","at":"2026-12-20T04:34:15.424Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/action-transport.js","at":"2026-12-20T04:34:15.425Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/action-transport.js","at":"2026-12-20T04:34:15.552Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/actions.js","at":"2026-12-20T04:34:15.553Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/form-actions.js","at":"2026-12-20T04:34:15.553Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/discovered-actions.js","at":"2026-12-20T04:34:15.553Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/form-actions.js","at":"2026-12-20T04:34:15.646Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/trusted-types.js","at":"2026-12-20T04:34:15.646Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/discovered-actions.js","at":"2026-12-20T04:34:15.674Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/web-crypto.js","at":"2026-12-20T04:34:15.674Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/actions.js","at":"2026-12-20T04:34:15.674Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/trusted-types.js","at":"2026-12-20T04:34:15.759Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/web-crypto.js","at":"2026-12-20T04:34:15.759Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/bridge/agent-manifest.json","at":"2026-12-20T04:34:15.760Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/bridge/agent-manifest.json","at":"2026-12-20T04:34:15.866Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/bridge/bridge-actions.js","at":"2026-12-20T04:34:15.867Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/bridge/bridge-actions.js","at":"2026-12-20T04:34:15.977Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/courier-data.js","at":"2026-12-20T04:34:15.978Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/desk-client.js","at":"2026-12-20T04:34:15.978Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/bridge/dispatch-window.js","at":"2026-12-20T04:34:15.978Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/courier-data.js","at":"2026-12-20T04:34:16.099Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/desk-client.js","at":"2026-12-20T04:34:16.123Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/bridge/dispatch-window.js","at":"2026-12-20T04:34:16.123Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/index.html","at":"2026-12-20T04:34:16.126Z"}
+{"kind":"response","status":308,"url":"https://conveyor-courier.pages.dev/index.html","at":"2026-12-20T04:34:16.243Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/","at":"2026-12-20T04:34:16.243Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/","at":"2026-12-20T04:34:16.335Z"}
+[2026-12-20T04:34:22.137Z] order placed: LO-261220-0001 | "Sam Lee, your order LO-261220-0001 is received. Delivery to 12 Ropewalk, Marrow Point, as soon as possible."
+[2026-12-20T04:34:25.855Z] SHOT 1 END 16.88s (13.78s)
+[2026-12-20T04:34:25.856Z] SHOT 2 START 16.88s - quote message in the assistant, consent card names the courier, Allow
+{"kind":"request","method":"POST","url":"https://conveyor-courier.pages.dev/llm-gateway/chat/completions","at":"2026-12-20T04:34:37.370Z"}
+[2026-12-20T04:34:37.372Z] sent: "Request a courier delivery quote for order LO-261220-0001: small bag parcel, drop zone North town, 1 item. Just request the quote."
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/llm-gateway/chat/completions","at":"2026-12-20T04:34:39.402Z"}
+[2026-12-20T04:34:40.640Z] shot2: consent keep-site-model clicked
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/bridge/action-bridge.html","at":"2026-12-20T04:34:57.035Z"}
+{"kind":"response","status":308,"url":"https://conveyor-courier.pages.dev/bridge/action-bridge.html","at":"2026-12-20T04:34:57.039Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/bridge/action-bridge","at":"2026-12-20T04:34:57.039Z"}
+[2026-12-20T04:34:57.041Z] shot2: consent quote clicked
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/bridge/action-bridge","at":"2026-12-20T04:34:57.143Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/action-bridge.js","at":"2026-12-20T04:34:57.156Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/action-bridge.js","at":"2026-12-20T04:34:57.231Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/action-transport.js","at":"2026-12-20T04:34:57.231Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/action-transport.js","at":"2026-12-20T04:34:57.333Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/actions.js","at":"2026-12-20T04:34:57.333Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/form-actions.js","at":"2026-12-20T04:34:57.333Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/discovered-actions.js","at":"2026-12-20T04:34:57.333Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/discovered-actions.js","at":"2026-12-20T04:34:57.415Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/web-crypto.js","at":"2026-12-20T04:34:57.415Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/trusted-types.js","at":"2026-12-20T04:34:57.415Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/form-actions.js","at":"2026-12-20T04:34:57.422Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/actions.js","at":"2026-12-20T04:34:57.433Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/web-crypto.js","at":"2026-12-20T04:34:57.489Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/trusted-types.js","at":"2026-12-20T04:34:57.490Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/bridge/agent-manifest.json","at":"2026-12-20T04:34:57.491Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/bridge/agent-manifest.json","at":"2026-12-20T04:34:57.567Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/bridge/bridge-actions.js","at":"2026-12-20T04:34:57.568Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/bridge/bridge-actions.js","at":"2026-12-20T04:34:57.647Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/courier-data.js","at":"2026-12-20T04:34:57.647Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/desk-client.js","at":"2026-12-20T04:34:57.647Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/bridge/dispatch-window.js","at":"2026-12-20T04:34:57.647Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/desk-client.js","at":"2026-12-20T04:34:57.726Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/courier-data.js","at":"2026-12-20T04:34:57.726Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/bridge/dispatch-window.js","at":"2026-12-20T04:34:57.726Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/index.html","at":"2026-12-20T04:34:57.729Z"}
+{"kind":"response","status":308,"url":"https://conveyor-courier.pages.dev/index.html","at":"2026-12-20T04:34:57.730Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/","at":"2026-12-20T04:34:57.730Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/","at":"2026-12-20T04:34:57.823Z"}
+{"kind":"request","method":"POST","url":"https://conveyor-courier.pages.dev/api/quote","at":"2026-12-20T04:34:57.836Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/api/quote","at":"2026-12-20T04:34:58.374Z"}
+{"kind":"request","method":"POST","url":"https://conveyor-courier.pages.dev/llm-gateway/chat/completions","at":"2026-12-20T04:34:58.378Z"}
+[2026-12-20T04:34:59.301Z] shot2/3 drive: done, consent seen=true, quote recorded=true
+[2026-12-20T04:34:59.301Z] SHOT 2 END 50.32s (33.45s)
+[2026-12-20T04:34:59.316Z] SHOT 3 START 50.32s - read-only quote returned from the courier's pricing
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/llm-gateway/chat/completions","at":"2026-12-20T04:35:00.157Z"}
+{"kind":"chat","shot":3,"text":"I can tell you about our pizzas, allergens, address and opening hours, fill your cart and place a demo order for you. I can also ask Conveyor Courier what a delivery costs and hand it to their desk once you agree to the fee. For rooms or boat trips I can only point you at the neighbors on this page.\nRequest a courier delivery quote for order LO-261220-0001: small bag parcel, drop zone North town, 1 item. Just request the quote.\nAsk Conveyor Courier for a price?\nhttps://conveyor-courier.pages.dev\n“a read-only price request for this delivery. Nothing is booked and nothing is sent to them.”\n✓ Asked for a price"}
+[2026-12-20T04:35:03.601Z] SHOT 3 END 54.62s (4.30s)
+[2026-12-20T04:35:04.610Z] quote probed from the desk: Q-e1103444-b886-406f-9b3f-e95ddb2e0e29 (450 cents)
+[2026-12-20T04:35:04.612Z] SHOT 4 START 55.63s - dispatch, Authorize this fee, write window typed and submitted, job recorded
+{"kind":"request","method":"POST","url":"https://conveyor-courier.pages.dev/llm-gateway/chat/completions","at":"2026-12-20T04:35:40.353Z"}
+[2026-12-20T04:35:40.355Z] sent: "Now complete the delivery hand-over for order LO-261220-0001. First call website_get_restaurant_state to read the current cart version, then call website_authorize_delivery with orderId=LO-261220-0001, quoteId=Q-e1103444-b886-406f-9b3f-e95ddb2e0e29, dropZone="north", parcelSize="small", itemCount=1, feeCents=450 and that version. Then send the mandate's request to courier_dispatch verbatim. Do NOT request a new quote."
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/llm-gateway/chat/completions","at":"2026-12-20T04:35:41.991Z"}
+{"kind":"request","method":"POST","url":"https://conveyor-courier.pages.dev/llm-gateway/chat/completions","at":"2026-12-20T04:36:09.102Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/llm-gateway/chat/completions","at":"2026-12-20T04:36:11.187Z"}
+{"kind":"request","method":"POST","url":"https://conveyor-courier.pages.dev/llm-gateway/chat/completions","at":"2026-12-20T04:36:34.176Z"}
+[2026-12-20T04:36:34.177Z] shot4-a1: confirmed assistant-review dialog (Authorize this fee)
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/llm-gateway/chat/completions","at":"2026-12-20T04:36:36.512Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/agent-manifest.json","at":"2026-12-20T04:36:39.856Z"}
+[2026-12-20T04:36:39.861Z] shot4-a1: consent partner-allow clicked
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/agent-manifest.json","at":"2026-12-20T04:36:39.971Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/courier_dispatch.network.json","at":"2026-12-20T04:36:39.973Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/courier_dispatch.network.json","at":"2026-12-20T04:36:40.059Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/links.json","at":"2026-12-20T04:36:40.060Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/links.json","at":"2026-12-20T04:36:40.144Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/bridge/action-bridge.html","at":"2026-12-20T04:36:40.148Z"}
+{"kind":"response","status":308,"url":"https://conveyor-courier.pages.dev/bridge/action-bridge.html","at":"2026-12-20T04:36:40.149Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/bridge/action-bridge","at":"2026-12-20T04:36:40.149Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/bridge/action-bridge","at":"2026-12-20T04:36:40.242Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/action-bridge.js","at":"2026-12-20T04:36:40.253Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/action-bridge.js","at":"2026-12-20T04:36:40.333Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/action-transport.js","at":"2026-12-20T04:36:40.333Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/action-transport.js","at":"2026-12-20T04:36:40.409Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/actions.js","at":"2026-12-20T04:36:40.410Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/form-actions.js","at":"2026-12-20T04:36:40.410Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/discovered-actions.js","at":"2026-12-20T04:36:40.410Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/discovered-actions.js","at":"2026-12-20T04:36:40.487Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/web-crypto.js","at":"2026-12-20T04:36:40.487Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/trusted-types.js","at":"2026-12-20T04:36:40.487Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/actions.js","at":"2026-12-20T04:36:40.489Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/form-actions.js","at":"2026-12-20T04:36:40.491Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/web-crypto.js","at":"2026-12-20T04:36:40.564Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/trusted-types.js","at":"2026-12-20T04:36:40.566Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/bridge/agent-manifest.json","at":"2026-12-20T04:36:40.569Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/bridge/agent-manifest.json","at":"2026-12-20T04:36:40.643Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/bridge/bridge-actions.js","at":"2026-12-20T04:36:40.643Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/bridge/bridge-actions.js","at":"2026-12-20T04:36:40.722Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/courier-data.js","at":"2026-12-20T04:36:40.722Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/desk-client.js","at":"2026-12-20T04:36:40.722Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/bridge/dispatch-window.js","at":"2026-12-20T04:36:40.722Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/courier-data.js","at":"2026-12-20T04:36:40.794Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/desk-client.js","at":"2026-12-20T04:36:40.799Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/bridge/dispatch-window.js","at":"2026-12-20T04:36:40.799Z"}
+{"kind":"request","method":"POST","url":"https://conveyor-courier.pages.dev/llm-gateway/chat/completions","at":"2026-12-20T04:36:40.808Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/llm-gateway/chat/completions","at":"2026-12-20T04:36:42.406Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/bridge/action-bridge.html","at":"2026-12-20T04:36:46.856Z"}
+[2026-12-20T04:36:46.868Z] shot4-a1: action-window Open clicked
+[2026-12-20T04:36:46.869Z] shot4 attempt 1 phase 1: window-opened
+{"kind":"response","status":308,"url":"https://conveyor-courier.pages.dev/bridge/action-bridge.html","at":"2026-12-20T04:36:47.095Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/bridge/action-bridge","at":"2026-12-20T04:36:47.096Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/bridge/action-bridge","at":"2026-12-20T04:36:47.232Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/action-bridge.js","at":"2026-12-20T04:36:47.298Z"}
+{"kind":"response","status":304,"url":"https://conveyor-courier.pages.dev/runtime/action-bridge.js","at":"2026-12-20T04:36:47.342Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/action-transport.js","at":"2026-12-20T04:36:47.342Z"}
+{"kind":"response","status":304,"url":"https://conveyor-courier.pages.dev/runtime/action-transport.js","at":"2026-12-20T04:36:47.420Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/actions.js","at":"2026-12-20T04:36:47.420Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/form-actions.js","at":"2026-12-20T04:36:47.420Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/discovered-actions.js","at":"2026-12-20T04:36:47.420Z"}
+{"kind":"response","status":304,"url":"https://conveyor-courier.pages.dev/runtime/form-actions.js","at":"2026-12-20T04:36:47.528Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/trusted-types.js","at":"2026-12-20T04:36:47.528Z"}
+{"kind":"response","status":304,"url":"https://conveyor-courier.pages.dev/runtime/actions.js","at":"2026-12-20T04:36:47.528Z"}
+{"kind":"response","status":304,"url":"https://conveyor-courier.pages.dev/runtime/discovered-actions.js","at":"2026-12-20T04:36:47.537Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/web-crypto.js","at":"2026-12-20T04:36:47.537Z"}
+{"kind":"response","status":304,"url":"https://conveyor-courier.pages.dev/runtime/web-crypto.js","at":"2026-12-20T04:36:47.621Z"}
+{"kind":"response","status":304,"url":"https://conveyor-courier.pages.dev/runtime/trusted-types.js","at":"2026-12-20T04:36:47.700Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/bridge/agent-manifest.json","at":"2026-12-20T04:36:47.700Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/bridge/agent-manifest.json","at":"2026-12-20T04:36:47.767Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/bridge/bridge-actions.js","at":"2026-12-20T04:36:47.768Z"}
+{"kind":"response","status":304,"url":"https://conveyor-courier.pages.dev/bridge/bridge-actions.js","at":"2026-12-20T04:36:47.867Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/courier-data.js","at":"2026-12-20T04:36:47.868Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/desk-client.js","at":"2026-12-20T04:36:47.868Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/bridge/dispatch-window.js","at":"2026-12-20T04:36:47.868Z"}
+{"kind":"response","status":304,"url":"https://conveyor-courier.pages.dev/courier-data.js","at":"2026-12-20T04:36:47.937Z"}
+{"kind":"response","status":304,"url":"https://conveyor-courier.pages.dev/bridge/dispatch-window.js","at":"2026-12-20T04:36:47.940Z"}
+{"kind":"response","status":304,"url":"https://conveyor-courier.pages.dev/desk-client.js","at":"2026-12-20T04:36:47.949Z"}
+{"kind":"request","method":"POST","url":"https://conveyor-courier.pages.dev/api/dispatch/check","at":"2026-12-20T04:36:47.960Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/api/dispatch/check","at":"2026-12-20T04:36:48.534Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/styles.css","at":"2026-12-20T04:36:48.646Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/styles.css","at":"2026-12-20T04:36:48.652Z"}
+[2026-12-20T04:36:48.806Z] shot4: write window ready at https://conveyor-courier.pages.dev/bridge/action-bridge
+[2026-12-20T04:36:58.521Z] shot4: opener nulled - return channel cut so the success panel stays in frame
+{"kind":"request","method":"POST","url":"https://conveyor-courier.pages.dev/api/dispatch","at":"2026-12-20T04:36:58.651Z"}
+[2026-12-20T04:36:58.654Z] shot4: submitted
+{"kind":"response","status":201,"url":"https://conveyor-courier.pages.dev/api/dispatch","at":"2026-12-20T04:36:59.759Z"}
+{"kind":"window-panel","shot":4,"text":"Conveyor Courier\nOn the desk\n\nYour job number is J-3bd6e901-1fcc-460f-a41e-cb20fe6d78c9.\n\nStatus assigned · North town · $4.50 · about 18 minutes after pickup.\n\nReceiving: Sam Lee, 555-0142, 12 Ropewalk, Marrow Point\n\nThis window closes now. The chat on conveyor-pizza.pages.dev shows the job number and the fee, not these details."}
+[2026-12-20T04:37:03.340Z] shot4: success panel held, job J-3bd6e901-1fcc-460f-a41e-cb20fe6d78c9
+{"kind":"request","method":"POST","url":"https://conveyor-courier.pages.dev/llm-gateway/chat/completions","at":"2026-12-20T04:37:06.782Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/llm-gateway/chat/completions","at":"2026-12-20T04:37:08.398Z"}
+{"kind":"request","method":"POST","url":"https://conveyor-courier.pages.dev/llm-gateway/chat/completions","at":"2026-12-20T04:37:10.254Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/llm-gateway/chat/completions","at":"2026-12-20T04:37:11.903Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/api/jobs/J-3bd6e901-1fcc-460f-a41e-cb20fe6d78c9","at":"2026-12-20T04:37:12.514Z"}
+{"kind":"request","method":"POST","url":"https://conveyor-courier.pages.dev/llm-gateway/chat/completions","at":"2026-12-20T04:37:12.515Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/api/jobs/J-3bd6e901-1fcc-460f-a41e-cb20fe6d78c9","at":"2026-12-20T04:37:13.022Z"}
+{"kind":"chat","shot":4,"text":"I can tell you about our pizzas, allergens, address and opening hours, fill your cart and place a demo order for you. I can also ask Conveyor Courier what a delivery costs and hand it to their desk once you agree to the fee. For rooms or boat trips I can only point you at the neighbors on this page.\nRequest a courier delivery quote for order LO-261220-0001: small bag parcel, drop zone North town, 1 item. Just request the quote.\nAsk Conveyor Courier for a price?\nhttps://conveyor-courier.pages.dev\n“a read-only price request for this delivery. Nothing is booked and nothing is sent to them.”\n✓ Asked for a price\n\nThe courier quote is in for order LO-261220-0001:\n\nDetail\tValue\nQuote reference\tQ-e287a873-a4e9-401a-8dd5-fbdc05c13832\nDrop zone\tNorth town\nParcel size\tSmall bag\nItem count\t1\nFee\t$4.50\nTrip time\t~18 minutes\nHeld for\t15 minutes\n\nNothing has been booked — the quote just holds the price. If you'd like me to go ahead and hand the delivery to Conveyor Courier at this fee, say the word.\n\nNow complete the delivery hand-over for order LO-261220-0001. First call website_get_restaurant_state to read the current cart version, then call website_authorize_delivery with orderId=LO-261220-0001, quoteId=Q-e1103444-b886-406f-9b3f-e95ddb2e0e29, dropZone=\"north\", parcelSize=\"small\", itemCount=1, feeCents=450 and that version. Then send the mandate's request to courier_dispatch verbatim. Do NOT request a new quote.\n🔗 Contact Conveyor Courier on your behalf?\nconveyor-courier.pages.dev · est. ~208 tokens\n“Dispatch LO-261220-0001, quote Q-e1103444-b886-406f-9b3f-e95ddb2e0e29: north, small, 1 items, fee $4.50 (450 cents).”\n✓ Allowed\nConveyor Courier will open its own window, so you can check and finish this there.\nOpens on conveyor-courier.pages.dev\n✓ Opened Conveyor Courier"}
+[2026-12-20T04:37:13.371Z] SHOT 4 END 184.39s (128.76s)
+[2026-12-20T04:37:13.377Z] SHOT 5 START 184.39s - pizza receipts page verifies the signed receipt
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/llm-gateway/chat/completions","at":"2026-12-20T04:37:14.207Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/api/pubkey","at":"2026-12-20T04:37:15.322Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/api/pubkey","at":"2026-12-20T04:37:15.443Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/api/jobs?limit=20","at":"2026-12-20T04:37:15.444Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/api/jobs?limit=20","at":"2026-12-20T04:37:15.765Z"}
+{"kind":"ledger","site":"pizza","shot":5,"text":"20 verified of 20 · 0 not signed · 0 not matching · 0 with an unpublished key\n\nSigning keys published by the desk: a2ojpdxvnryk8cvh, e9tenikxahzfu45m\n\nJOB NUMBER\tORDER REFERENCE\tFEE\tRECORDED AT\tKEY\tSIGNATURE\nJ-3bd6e901-1fcc-460f-a41e-cb20fe6d78c9\tLO-261220-0001\t$4.50\t2026-12-20T04:37:01.278Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-6d40d3ce-c982-4024-824d-00103eddab3d\tLO-261217-0001\t$3.00\t2026-12-17T14:26:02.781Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-c9439c7f-d7fe-4754-992c-8d07e0df164e\tLO-261216-0001\t$3.00\t2026-12-15T15:35:06.933Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-825bb052-b7bf-4121-b90a-a687f69752a5\tLO-261215-0001\t$3.00\t2026-12-15T15:30:43.001Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-050753be-0812-4b8b-a1f8-7792e7d700fb\tLO-261214-0001\t$3.00\t2026-12-15T03:22:54.666Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-2cdc1c02-448b-4a4a-9691-f25901ec2040\tLO-261214-0001\t$3.00\t2026-12-15T03:17:17.638Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-a523e142-16cc-480d-b21b-5bb71723e8fe\tLO-261214-0001\t$3.00\t2026-12-15T03:15:34.137Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-b2ab3694-fb83-4862-9a9a-51b11a6f1789\tLO-261214-0001\t$3.00\t2026-12-15T03:13:45.621Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-3b0a7c01-5c95-42b3-b14b-ee3c87978465\tLO-261214-0001\t$3.00\t2026-12-15T03:12:05.551Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-a93c2868-f7cc-4a62-bbb7-a86f3488bcbf\tLO-261214-0001\t$3.00\t2026-12-15T03:10:22.240Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-5ff2e0f0-e72e-4627-9d06-159af36a91cd\tLO-261214-0001\t$3.00\t2026-12-15T03:08:50.005Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-29f89ce3-c683-498d-b49d-b1320efa1e14\tLO-261214-0001\t$3.00\t2026-12-15T03:07:05.242Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-a7e8df0b-2d10-4145-9990-83159be8733f\tLO-261214-0001\t$3.00\t2026-12-15T03:05:25.652Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-ef56cd11-6bc3-4b65-aad1-1752fa6b10cd\tLO-261214-0001\t$3.00\t2026-12-15T03:03:45.485Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-b5264a87-1ab6-4570-bad6-ed694638d989\tDEMO-1797303098190\t$3.00\t2026-12-15T02:52:58.141Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-f754cc04-fec1-45c1-ade0-547c393a8f84\tDEMO-1797302997593\t$3.00\t2026-12-15T02:51:14.635Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-ae6973a2-41dc-4e1e-becb-21c876f5e559\tDEMO-1797302888617\t$3.00\t2026-12-15T02:49:33.878Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-0a6bb90e-c632-4018-a58b-9fa7a1549af1\tDEMO-1797302790016\t$3.00\t2026-12-15T02:47:43.279Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-657fe38c-b0d6-49f2-9464-77770a5e1f06\tDEMO-1797302693747\t$3.00\t2026-12-15T02:46:06.298Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-a2aebd63-401e-4897-85d5-658a00b82009\tDEMO-1797302598673\t$3.00\t2026-12-15T02:44:28.348Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\n\nA receipt carries the booking only. The recipient's name, phone and address stay on the desk and never appear here."}
+[2026-12-20T04:37:22.871Z] shot5: pizza ledger verified=true
+[2026-12-20T04:37:25.073Z] SHOT 5 END 196.09s (11.70s)
+[2026-12-20T04:37:25.077Z] SHOT 6 START 196.09s - courier receipts ledger checks each signature in the browser
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/","at":"2026-12-20T04:37:25.193Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/","at":"2026-12-20T04:37:25.307Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/styles.css","at":"2026-12-20T04:37:25.332Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/receipt-ledger.css","at":"2026-12-20T04:37:25.332Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/script.js","at":"2026-12-20T04:37:25.332Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/site.js","at":"2026-12-20T04:37:25.332Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/receipt-page.js","at":"2026-12-20T04:37:25.333Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/styles.css","at":"2026-12-20T04:37:25.408Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/receipt-ledger.css","at":"2026-12-20T04:37:25.409Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/script.js","at":"2026-12-20T04:37:25.532Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/receipt-page.js","at":"2026-12-20T04:37:25.534Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/site.js","at":"2026-12-20T04:37:25.534Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/courier-data.js","at":"2026-12-20T04:37:25.535Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/courier-desk.js","at":"2026-12-20T04:37:25.535Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/demo-job.js","at":"2026-12-20T04:37:25.535Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/desk-client.js","at":"2026-12-20T04:37:25.535Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/receipt-ledger.js","at":"2026-12-20T04:37:25.535Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/courier-desk.js","at":"2026-12-20T04:37:25.625Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/demo-job.js","at":"2026-12-20T04:37:25.635Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/desk-client.js","at":"2026-12-20T04:37:25.636Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/courier-data.js","at":"2026-12-20T04:37:25.636Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/receipt-ledger.js","at":"2026-12-20T04:37:25.637Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/index.js","at":"2026-12-20T04:37:25.647Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/receipt-crypto.js","at":"2026-12-20T04:37:25.648Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/index.js","at":"2026-12-20T04:37:25.738Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/engine.js","at":"2026-12-20T04:37:25.740Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/trace.js","at":"2026-12-20T04:37:25.740Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/ui.js","at":"2026-12-20T04:37:25.740Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/kernel.js","at":"2026-12-20T04:37:25.741Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/hocon.js","at":"2026-12-20T04:37:25.743Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/actions.js","at":"2026-12-20T04:37:25.743Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/byok.js","at":"2026-12-20T04:37:25.743Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/openrouter-connect.js","at":"2026-12-20T04:37:25.743Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/otari-connect.js","at":"2026-12-20T04:37:25.743Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/receipt-crypto.js","at":"2026-12-20T04:37:25.745Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/api/pubkey","at":"2026-12-20T04:37:25.746Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/api/pubkey","at":"2026-12-20T04:37:25.817Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/api/jobs?limit=20","at":"2026-12-20T04:37:25.818Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/trace.js","at":"2026-12-20T04:37:25.832Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/hocon.js","at":"2026-12-20T04:37:25.840Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/byok.js","at":"2026-12-20T04:37:25.842Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/engine.js","at":"2026-12-20T04:37:25.846Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/model.js","at":"2026-12-20T04:37:25.846Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/actions.js","at":"2026-12-20T04:37:25.846Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/otari-connect.js","at":"2026-12-20T04:37:25.847Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/llm.js","at":"2026-12-20T04:37:25.848Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/sandbox.js","at":"2026-12-20T04:37:25.848Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/remote.js","at":"2026-12-20T04:37:25.850Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/runner.js","at":"2026-12-20T04:37:25.850Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/mcp.js","at":"2026-12-20T04:37:25.850Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/cruse.js","at":"2026-12-20T04:37:25.850Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/execution-stream.js","at":"2026-12-20T04:37:25.850Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/turn-control.js","at":"2026-12-20T04:37:25.850Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/action-transport.js","at":"2026-12-20T04:37:25.850Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/web-crypto.js","at":"2026-12-20T04:37:25.850Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/kernel.js","at":"2026-12-20T04:37:25.864Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/generated/graph.gen.mjs","at":"2026-12-20T04:37:25.865Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/generated/validation.gen.mjs","at":"2026-12-20T04:37:25.865Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/openrouter-connect.js","at":"2026-12-20T04:37:25.873Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/ui.js","at":"2026-12-20T04:37:25.877Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/cruse-render.js","at":"2026-12-20T04:37:25.878Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/turn-status.js","at":"2026-12-20T04:37:25.878Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/in-use-line.js","at":"2026-12-20T04:37:25.879Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/enter-key.js","at":"2026-12-20T04:37:25.879Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/trusted-types.js","at":"2026-12-20T04:37:25.879Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/web-crypto.js","at":"2026-12-20T04:37:25.937Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/action-transport.js","at":"2026-12-20T04:37:25.938Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/form-actions.js","at":"2026-12-20T04:37:25.938Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/discovered-actions.js","at":"2026-12-20T04:37:25.938Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/model.js","at":"2026-12-20T04:37:25.949Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/sandbox.js","at":"2026-12-20T04:37:25.957Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/llm.js","at":"2026-12-20T04:37:25.980Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/runtime/provider-error.js","at":"2026-12-20T04:37:25.981Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/mcp.js","at":"2026-12-20T04:37:25.986Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/remote.js","at":"2026-12-20T04:37:25.987Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/cruse.js","at":"2026-12-20T04:37:25.989Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/execution-stream.js","at":"2026-12-20T04:37:25.989Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/generated/graph.gen.mjs","at":"2026-12-20T04:37:25.991Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/turn-control.js","at":"2026-12-20T04:37:25.991Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/generated/validation.gen.mjs","at":"2026-12-20T04:37:25.991Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/runner.js","at":"2026-12-20T04:37:25.993Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/cruse-render.js","at":"2026-12-20T04:37:25.993Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/turn-status.js","at":"2026-12-20T04:37:25.994Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/trusted-types.js","at":"2026-12-20T04:37:25.995Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/enter-key.js","at":"2026-12-20T04:37:25.997Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/in-use-line.js","at":"2026-12-20T04:37:25.997Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/discovered-actions.js","at":"2026-12-20T04:37:26.025Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/form-actions.js","at":"2026-12-20T04:37:26.028Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/api/jobs?limit=20","at":"2026-12-20T04:37:26.121Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/runtime/provider-error.js","at":"2026-12-20T04:37:26.121Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/agent-manifest.json","at":"2026-12-20T04:37:26.133Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/agent-manifest.json","at":"2026-12-20T04:37:26.221Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/courier_dispatch.network.json","at":"2026-12-20T04:37:26.223Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/courier_dispatch.network.json","at":"2026-12-20T04:37:26.311Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/links.json","at":"2026-12-20T04:37:26.314Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/links.json","at":"2026-12-20T04:37:26.405Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/site-actions.js","at":"2026-12-20T04:37:26.408Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/site-actions.js","at":"2026-12-20T04:37:26.494Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/api/pubkey","at":"2026-12-20T04:37:27.894Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/api/pubkey","at":"2026-12-20T04:37:27.978Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/api/jobs?limit=20","at":"2026-12-20T04:37:27.978Z"}
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/api/jobs/J-3bd6e901-1fcc-460f-a41e-cb20fe6d78c9","at":"2026-12-20T04:37:28.013Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/api/jobs?limit=20","at":"2026-12-20T04:37:28.269Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/api/jobs/J-3bd6e901-1fcc-460f-a41e-cb20fe6d78c9","at":"2026-12-20T04:37:28.541Z"}
+{"kind":"ledger","site":"courier","shot":6,"text":"20 verified of 20 · 0 not signed · 0 not matching · 0 with an unpublished key\n\nSigning keys published by the desk: a2ojpdxvnryk8cvh, e9tenikxahzfu45m\n\nJOB NUMBER\tORDER REFERENCE\tFEE\tRECORDED AT\tKEY\tSIGNATURE\nJ-3bd6e901-1fcc-460f-a41e-cb20fe6d78c9\tLO-261220-0001\t$4.50\t2026-12-20T04:37:01.278Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-6d40d3ce-c982-4024-824d-00103eddab3d\tLO-261217-0001\t$3.00\t2026-12-17T14:26:02.781Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-c9439c7f-d7fe-4754-992c-8d07e0df164e\tLO-261216-0001\t$3.00\t2026-12-15T15:35:06.933Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-825bb052-b7bf-4121-b90a-a687f69752a5\tLO-261215-0001\t$3.00\t2026-12-15T15:30:43.001Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-050753be-0812-4b8b-a1f8-7792e7d700fb\tLO-261214-0001\t$3.00\t2026-12-15T03:22:54.666Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-2cdc1c02-448b-4a4a-9691-f25901ec2040\tLO-261214-0001\t$3.00\t2026-12-15T03:17:17.638Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-a523e142-16cc-480d-b21b-5bb71723e8fe\tLO-261214-0001\t$3.00\t2026-12-15T03:15:34.137Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-b2ab3694-fb83-4862-9a9a-51b11a6f1789\tLO-261214-0001\t$3.00\t2026-12-15T03:13:45.621Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-3b0a7c01-5c95-42b3-b14b-ee3c87978465\tLO-261214-0001\t$3.00\t2026-12-15T03:12:05.551Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-a93c2868-f7cc-4a62-bbb7-a86f3488bcbf\tLO-261214-0001\t$3.00\t2026-12-15T03:10:22.240Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-5ff2e0f0-e72e-4627-9d06-159af36a91cd\tLO-261214-0001\t$3.00\t2026-12-15T03:08:50.005Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-29f89ce3-c683-498d-b49d-b1320efa1e14\tLO-261214-0001\t$3.00\t2026-12-15T03:07:05.242Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-a7e8df0b-2d10-4145-9990-83159be8733f\tLO-261214-0001\t$3.00\t2026-12-15T03:05:25.652Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-ef56cd11-6bc3-4b65-aad1-1752fa6b10cd\tLO-261214-0001\t$3.00\t2026-12-15T03:03:45.485Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-b5264a87-1ab6-4570-bad6-ed694638d989\tDEMO-1797303098190\t$3.00\t2026-12-15T02:52:58.141Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-f754cc04-fec1-45c1-ade0-547c393a8f84\tDEMO-1797302997593\t$3.00\t2026-12-15T02:51:14.635Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-ae6973a2-41dc-4e1e-becb-21c876f5e559\tDEMO-1797302888617\t$3.00\t2026-12-15T02:49:33.878Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-0a6bb90e-c632-4018-a58b-9fa7a1549af1\tDEMO-1797302790016\t$3.00\t2026-12-15T02:47:43.279Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-657fe38c-b0d6-49f2-9464-77770a5e1f06\tDEMO-1797302693747\t$3.00\t2026-12-15T02:46:06.298Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\nJ-a2aebd63-401e-4897-85d5-658a00b82009\tDEMO-1797302598673\t$3.00\t2026-12-15T02:44:28.348Z\ta2ojpdxvnryk8cvh\t\nVerified\nThe signature covers this job, parcel and fee.\nTest a changed amount\n\nA receipt carries the booking only. The recipient's name, phone and address stay on the desk and never appear here."}
+[2026-12-20T04:37:35.461Z] shot6: courier ledger verified=true
+[2026-12-20T04:37:38.185Z] SHOT 6 END 209.21s (13.11s)
+[2026-12-20T04:37:39.928Z] jobs before=20 after=20; new: J-3bd6e901-1fcc-460f-a41e-cb20fe6d78c9
+{"kind":"request","method":"GET","url":"https://conveyor-courier.pages.dev/api/jobs/J-3bd6e901-1fcc-460f-a41e-cb20fe6d78c9","at":"2026-12-20T04:37:43.545Z"}
+{"kind":"response","status":200,"url":"https://conveyor-courier.pages.dev/api/jobs/J-3bd6e901-1fcc-460f-a41e-cb20fe6d78c9","at":"2026-12-20T04:37:44.038Z"}
+[2026-12-20T04:37:47.004Z] shot1 segment -> F:/Conveyor/footage/2026-12-20/shot1-main-p98.webm (3055736 bytes, 3.10-16.88s)
+[2026-12-20T04:37:47.073Z] shot2 segment -> F:/Conveyor/footage/2026-12-20/shot2-main-p98.webm (5416774 bytes, 16.88-50.32s)
+[2026-12-20T04:37:47.137Z] shot3 segment -> F:/Conveyor/footage/2026-12-20/shot3-main-p98.webm (1232781 bytes, 50.32-54.62s)
+[2026-12-20T04:37:47.216Z] shot4 segment -> F:/Conveyor/footage/2026-12-20/shot4-main-p98.webm (24402653 bytes, 55.63-184.39s)
+[2026-12-20T04:37:47.288Z] shot5 segment -> F:/Conveyor/footage/2026-12-20/shot5-main-p98.webm (2100836 bytes, 184.39-196.09s)
+[2026-12-20T04:37:47.354Z] shot6 segment -> F:/Conveyor/footage/2026-12-20/shot6-main-p98.webm (1869702 bytes, 196.09-209.21s)

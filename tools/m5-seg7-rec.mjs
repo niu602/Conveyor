@@ -229,6 +229,11 @@ await page.locator('button[aria-label="Add Margherita to cart"]').click();
 await page.waitForTimeout(500);
 await typeInto(page, "#customer-name", "Sam Lee");
 await page.selectOption("#fulfillment", "delivery");
+// The zone dropdown is filled asynchronously from the courier's zone table the first
+// time delivery is picked, so wait for the options before choosing the one the dispatch
+// message names (North town = "north").
+await page.waitForFunction(() => document.querySelector("#zone")?.options.length > 1, null, { timeout: 15000 }).catch(() => {});
+await page.selectOption("#zone", "north").catch(() => {});
 await typeInto(page, "#address", "12 Ropewalk, Marrow Point");
 await page.locator("#place-order").click();
 await page.waitForTimeout(1000);
@@ -245,12 +250,24 @@ async function clickConsents(label) {
     let visible = false;
     try { visible = await card.isVisible(); } catch { continue; }
     if (!visible) continue;
-    const allow = await card.$('button[data-d="allow"]');
+    // The runtime's partner-consent card carries data-d="allow". The page's own cards
+    // (9d0129d) do not: the quote consent's button reads "Ask for the price" and the
+    // bring-your-own-key card's reads "Keep this site's model". Match those by text.
+    // Never click "Use my own key" — recording runs on the site-paid default model.
+    let allow = await card.$('button[data-d="allow"]');
+    let kind = "partner-allow";
+    if (!allow) {
+      for (const b of await card.$$("button")) {
+        const t = await b.evaluate((el) => el.textContent.trim()).catch(() => "");
+        if (t === "Ask for the price") { allow = b; kind = "quote"; break; }
+        if (t === "Keep this site's model") { allow = b; kind = "keep-site-model"; break; }
+      }
+    }
     if (!allow) continue;
     await chatInView();
     await dwell(3200); // the card must be readable in frame before it is accepted
     try { await allow.click({ timeout: 4000 }); } catch { try { await allow.evaluate((b) => b.click()); } catch { /* ignore */ } }
-    log(`${label}: consent Allow clicked`);
+    log(`${label}: consent ${kind} clicked`);
     await page.waitForTimeout(1200);
   }
 }
