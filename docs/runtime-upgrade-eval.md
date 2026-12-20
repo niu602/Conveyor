@@ -169,8 +169,11 @@ Page check:   the check answered Allow to "Use my own key Keep this site's model
 90 秒截止时间对访客说人话、流式工具调用归位、代付网关的短错误提示）与旧副本里那个
 每轮都带的 demo sly_data 一并清掉。
 
-- 分支 `evaluate-runtime-upgrade` 已合 main（`--no-ff`），main 重新部署并再跑一次
-  conformance 作最终闸门。
+- 分支 `evaluate-runtime-upgrade` 已合 main（`--no-ff`，合并提交 `06feba9`），main 重新部署
+  （披萨 `https://cf03347d.conveyor-pizza.pages.dev`，跑腿 `https://3770d232.conveyor-courier.pages.dev`）
+  并再跑一次 conformance 作最终闸门：**披萨 P1/P3/P4/P5/P6 全 PASS（P2 仍是裁定不修的那条 WARN），
+  跑腿 P1/P2/P3/P5/P6 全 PASS（P4 仍是基线里就有的 cancel_job 那条 WARN）**，与 12-18 基线逐项一致。
+  最终输出：`F:\Conveyor\footage\conformance-2026-12-20\pizza-final.txt` 与 `courier-final.txt`。
 - 待办（不阻塞参赛）：把 `modelLabel` 那段（只说真伪、不说模型名）提到上游，
   之后两站的 runtime 就能整份取上游的；上游 #197/#172 的私有数据与伙伴失败语义，
   我们的两站还没用到，但用 counter-kit 做第三方接入的站点会用到。
