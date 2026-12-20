@@ -64,7 +64,7 @@ open-source base, and what is new work here. Nothing from the base is claimed as
 | `build_network.mjs`, `serve_site.mjs`, `check_partner.mjs` | Official skill scripts | Apache-2.0 | Used as-is from the pinned base; not vendored into this repository. |
 | `pizza-site/` | Derived from official `examples/marrow_point_pizza_agentified` | Apache-2.0 | M1: courier partner added — `courier_dispatch` partner tool, its `link_labels` entry and `allowed_peers` origin, a "How to work" line, the `#courier-note` paragraph and its page fact, greeting and sample query, and a third entry in the partner tests. Everything else is the official example. Full list at the top of `pizza-site/README.md`. |
 | `courier-site/` | New site in this repository | Apache-2.0 | Built on the skill's templates and runtime. Real dispatch business (quote, intake, jobs, status, cancellation), three bridge reads sharing the page's own action names, one bridge write confirmed in the site's own window, and a same-origin Worker intake with quote-keyed idempotency. |
-| `counter-kit/` | New library in this repository, also published to npm as `@niuzisen/counter-kit@1.0.0` | Apache-2.0 | Mandates (confirmation binding), idempotency with unknown-outcome state machine, signed receipts, settlement records. Independent tests and docs. Install with `npm install @niuzisen/counter-kit`. |
+| `counter-kit/` | New library in this repository, also published to npm as `@niuzisen/counter-kit@1.1.0` | Apache-2.0 | Mandates (confirmation binding), idempotency with unknown-outcome state machine, signed receipts, settlement records. Independent tests and docs. Install with `npm install @niuzisen/counter-kit`. |
 | `concierge-site/` (optional, M6) | New site in this repository | Apache-2.0 | Third site: discovers peers and convenes them for one multi-party demo. Reuses `counter-kit` unchanged. |
 
 Secrets policy: no API keys, tokens, personal data or customer records are committed.
@@ -90,7 +90,7 @@ concierge-site/  M6 (optional): third site that convenes peers
 | M1 One needle | 11-25 → 11-29 | **Done.** Courier bridge write + Worker intake, pizza handoff, full flow in a real browser — [`docs/m1-acceptance.md`](docs/m1-acceptance.md) |
 | M2 Transaction | 11-30 → 12-8 | **Done.** Business surfaces, mandates, idempotency, unknown outcome, signed receipts, reconciliation page — [`docs/m2-acceptance.md`](docs/m2-acceptance.md) |
 | M3 Hosting | 12-9 → 12-13 | **Done.** Cloudflare Pages + Workers/D1, community listing PR, Stage 1 self-check on the live URLs — [`docs/stage1-checklist.md`](docs/stage1-checklist.md) |
-| M4 Extraction | 12-7 | **Done.** `counter-kit` extracted and published as `@niuzisen/counter-kit@1.0.0` on npm — `npm install @niuzisen/counter-kit` |
+| M4 Extraction | 12-7 | **Done.** `counter-kit` extracted and published as `@niuzisen/counter-kit@1.1.0` on npm — `npm install @niuzisen/counter-kit` |
 | M5 Materials | 12-21 → 1-3 | English README, screenshots, demo video script and recording, Devpost draft |
 | M6 Optional | 1-4 → 1-8 | `concierge-site` multi-party demo, only if the schedule holds |
 
@@ -134,8 +134,8 @@ Build and test:
 
 ```shell
 node "$SKILL_DIR/scripts/build_network.mjs" courier-site/courier_dispatch.hocon --manifest courier-site/agent-manifest.json
-node --test "pizza-site/tests/*.test.mjs"     # 53 tests
-node --test "courier-site/tests/*.test.mjs"   # 116 tests
+node --test "pizza-site/tests/*.test.mjs"     # 67 tests
+node --test "courier-site/tests/*.test.mjs"   # 124 tests
 node "$SKILL_DIR/scripts/check_partner.mjs" http://localhost:8085/courier_dispatch --origin http://127.0.0.1:8084
 ```
 

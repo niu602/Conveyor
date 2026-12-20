@@ -9,7 +9,7 @@
 > 正处此位。
 >
 > 已核实事实（不凭记忆）：PR #160 已合并（2026-12-07，ofrancon，"docs: add Conveyor
-> (pizza site + courier desk) to the agentic websites list"）；`@niuzisen/counter-kit@1.0.0`
+> (pizza site + courier desk) to the agentic websites list"）；`@niuzisen/counter-kit@1.1.0`
 > 已在 npm 上线。
 
 ## 1. Submission text（Devpost "text description" 字段，英文，可直接粘贴）
@@ -69,9 +69,9 @@ https://github.com/niu602/Conveyor
 
 | 评审标准 | 规则原文要求 | 文案对应 | 事实依据（已核实） |
 |---|---|---|---|
-| **Technological Implementation** | How well is the project built, and how effectively does it use the open agentic web specification? | 「Technological implementation」段：counter-kit 零依赖纯函数、WebCrypto 签名、两站跑官方 runtime、无构建步骤、被官方清单收录 | M1 验收 `docs/m1-acceptance.md`；kit 24/24 测试；PR #160 已合并（2026-12-07）；签名钥旋转两代并存实证 `docs/m4-rotation-*` |
+| **Technological Implementation** | How well is the project built, and how effectively does it use the open agentic web specification? | 「Technological implementation」段：counter-kit 零依赖纯函数、WebCrypto 签名、两站跑官方 runtime、无构建步骤、被官方清单收录 | M1 验收 `docs/m1-acceptance.md`；kit 34/34 测试；PR #160 已合并（2026-12-07）；签名钥旋转两代并存实证 `docs/m4-rotation-*` |
 | **Design** | Does the project deliver a complete, coherent product experience not just a technical proof of concept? | 「Design」段：店面/接单台/确认窗口/状态栏/隐私说明/收据页全链路体验 | 两站线上可访问；收据页账本截图 `docs/m4-rotation-ledger.png`；代付提示修复后的状态栏截图 `docs/m5-funded-status-*.png` |
-| **Potential Impact** | Credible, specific case for solving a real problem for a real audience; any tools/services shared with the community? | 「Potential impact」段：npm 包 + 接入指南 + guesthouse 实证（真实业务数据跑通完整跨站交易，接单口零模型调用） | `@niuzisen/counter-kit@1.0.0` 已上线；`docs/m5-guesthouse-integration-guide.md`；实证证据 `docs/raw-m5-guesthouse-integration.txt`（8/8） |
+| **Potential Impact** | Credible, specific case for solving a real problem for a real audience; any tools/services shared with the community? | 「Potential impact」段：npm 包 + 接入指南 + guesthouse 实证（真实业务数据跑通完整跨站交易，接单口零模型调用） | `@niuzisen/counter-kit@1.1.0` 已上线；`docs/m5-guesthouse-integration-guide.md`；实证证据 `docs/raw-m5-guesthouse-integration.txt`（8/8） |
 | **Quality of the Idea** | Creative, non-obvious use; genuine understanding of the problem space? | 「Quality of the idea」段：spec §7 首项扩展的三原语，社区站点止步于只读问答，一方向网络实证 | README「The gap this targets」段；spec 引用与 MVP §7 一致 |
 
 ## 3. 链接清单（提交页各字段）
