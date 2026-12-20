@@ -745,11 +745,13 @@ class AgentifiedSiteTest {
     const spec = loaded.network.getAgentSpec(loaded.network.findFrontMan());
     const table = await buildToolTable(ctx, spec, [], null);
     for (const [name, partner] of Object.entries(PARTNERS)) {
-      assert.deepEqual(table.toolByName.get(name), {
-        kind: "remote",
-        url: partner.url,
-        label: partner.label,
-      });
+      const entry = table.toolByName.get(name);
+      assert.equal(entry.kind, "remote");
+      assert.equal(entry.url, partner.url);
+      assert.equal(entry.label, partner.label);
+      // The runtime now hands each tool the calling agent's spec, so the private-data
+      // rules know whose call this is (upstream #197, merged 2026-12-11).
+      assert.equal(entry.callerSpec, spec, `${name} does not carry the calling agent's spec.`);
       assert.ok(loaded.manifest.allowed_peers.includes(new URL(partner.url).origin), `allowed_peers lacks ${new URL(partner.url).origin}.`);
       assert.ok(spec.instructions.includes(partner.ask), `The instructions do not say what to ask ${name}.`);
     }
