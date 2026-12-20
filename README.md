@@ -45,7 +45,7 @@ courier's own page — the bridge does not share it.
 | Item | Value |
 | --- | --- |
 | Base repository | [`cognizant-ai-labs/agentic-web`](https://github.com/cognizant-ai-labs/agentic-web) |
-| Pinned commit | `f154be8f43fb6152be221279cada7da6a1e931ea` (2026-11-20) |
+| Pinned commit | `f154be8f43fb6152be221279cada7da6a1e931ea` (2026-11-20) for the example site and the spec; `588a6b150af31d513a3a8df1be2349d51eabeb58` (2026-12-19) for the runtime |
 | License of the base | Apache-2.0 |
 | Spec | Worldwide Agentic Web MVP spec, in `docs/` of the base |
 | Prompt/asset source for the sites | `skills/agentify-website/` (SKILL.md, `runtime/`, `templates/`, `references/`) |
@@ -60,7 +60,7 @@ open-source base, and what is new work here. Nothing from the base is claimed as
 
 | Component | Origin | License | What changed |
 | --- | --- | --- | --- |
-| `runtime/` in each site | Official `skills/agentify-website/runtime/` | Apache-2.0 | Copied from the pinned base's skill runtime, one copy per site. All files but three are untouched; `llm.js`, `ui.js` and `README.md` are edited in both copies for the publisher-funded model gateway (a funded router is called with no visitor key) and the Enter-key confirm / Otari panel. |
+| `runtime/` in each site | Official `skills/agentify-website/runtime/` | Apache-2.0 | Copied from the official skill runtime, one copy per site. Since 2026-12-20 both copies are upstream `588a6b1` (2026-12-19) byte for byte, with one exception: `pizza-site/runtime/in-use-line.js` keeps this project's model-transparency edit, so the settings line says whether the chat runs a real model instead of naming it. The publisher-funded model gateway, the Enter-key confirm and the Otari panel are upstream's own, not local edits. See [`docs/runtime-upgrade-eval.md`](docs/runtime-upgrade-eval.md). |
 | `build_network.mjs`, `serve_site.mjs`, `check_partner.mjs` | Official skill scripts | Apache-2.0 | Used as-is from the pinned base; not vendored into this repository. |
 | `pizza-site/` | Derived from official `examples/marrow_point_pizza_agentified` | Apache-2.0 | M1: courier partner added — `courier_dispatch` partner tool, its `link_labels` entry and `allowed_peers` origin, a "How to work" line, the `#courier-note` paragraph and its page fact, greeting and sample query, and a third entry in the partner tests. Everything else is the official example. Full list at the top of `pizza-site/README.md`. |
 | `courier-site/` | New site in this repository | Apache-2.0 | Built on the skill's templates and runtime. Real dispatch business (quote, intake, jobs, status, cancellation), three bridge reads sharing the page's own action names, one bridge write confirmed in the site's own window, and a same-origin Worker intake with quote-keyed idempotency. |
