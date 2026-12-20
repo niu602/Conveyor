@@ -10,3 +10,6 @@ _baseline/
 *.log
 .DS_Store
 Thumbs.db
+
+# 开发工具产物（每次运行都会重新生成）
+*.miora

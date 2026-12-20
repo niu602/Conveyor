@@ -8,7 +8,7 @@
 - **披萨站（调用方）**：https://conveyor-pizza.pages.dev
 - **跑腿站（被调方）**：https://conveyor-courier.pages.dev
 
-模型档位：**重录在 12-28 切 `glm-4-plus` 之后进行**（flash 专属额度 12-28 作废）——届时把本节的模型名、降级预案的 wrangler.toml 改动方向一并更新；切模型与重录之间务必留一次线上流程验证。
+模型档位：**参赛视频已于 12-20 用默认档 `glm-5.3-flash` 录制完成**（镜头清单与成片见 `docs/m5-shot-list-2026-12-20.md`）。12-28 切 `glm-4-plus` 之后，若流程稳定可补录一遍（用哪一版由作者定）；补录时把本节的模型名、降级预案的 wrangler.toml 改动方向一并更新，切模型与补录之间务必留一次线上流程验证。
 默认路径为站方付费、无需 key（`publisher_funded`）；页面加载后问候语下方会出现「Bring your own key?」卡片（`9d0129d` 起），`--auto` 工具自动点 **Keep this site's model**（保持默认、记录标记，绝不点 Use my own key）；`--headed` 人工录时也点 Keep，或提前在 localStorage 设 `little-oven-key-card-v1` = `done`（跑腿站 `conveyor-courier-key-card-v1`）让卡不出现。
 
 降级预案（**仅当**录屏中模型链路出现行为缺陷——如工具调用停滞、派单不落地、反复报错——才启用）：临时把
