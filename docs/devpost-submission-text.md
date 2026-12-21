@@ -12,6 +12,13 @@
 > (pizza site + courier desk) to the agentic websites list"）；`@niuzisen/counter-kit@1.1.0`
 > 已在 npm 上线。
 
+## 0. 实际提交状态（2026-12-21 核对）
+
+- Devpost 提交 1333200（“Conveyor — Cross-Site Transactions for the Open Agentic Web”）已是 **SUBMITTED** 状态，五个步骤齐全；截止（北京时间 2027-01-12 00:00）前仍可修改。
+- 演示视频已于 2026-12-21 重新上传并公开：`https://youtu.be/_VrvjxY0Rtc`（1 分 45 秒，中文旁白 + 英文字幕，简介内有英文旁白全文）。旧的 `https://youtu.be/1oholsm16sc`（12-06 的 1 分 32 秒版本）不再被提交页引用，仍留在频道里。
+- 提交页 “About the project” 已按项目现状更新：说明视频语言、补充“结果不明”的处理、写明 `@niuzisen/counter-kit` 已发布、两站已被官方清单收录（PR #160）、在官方示例站上的接入测试；运行时的描述改为“与上游保持一致，仅一处状态行脚本为本地改动”。
+- 下文第 1 节是 12-10 起草的另一版文案，未用于提交页，保留作对照。
+
 ## 1. Submission text（Devpost "text description" 字段，英文，可直接粘贴）
 
 ```
