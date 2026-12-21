@@ -1,0 +1,112 @@
+1
+00:00:02,000 --> 00:00:09,010
+Conveyor is an open-source toolkit. It lets a site's AI assistant
+carry out a transaction on another website — with the visitor's permission.
+
+2
+00:00:09,770 --> 00:00:16,140
+Two live sites: a visitor orders a pizza
+and wants the courier site next door to deliver it.
+
+3
+00:00:17,050 --> 00:00:18,180
+Delivery needs a price first.
+
+4
+00:00:18,590 --> 00:00:23,200
+Reading another site is a cross-site step,
+so the page asks the visitor first.
+
+5
+00:00:23,200 --> 00:00:25,610
+The card names the other site and the request.
+
+6
+00:00:25,610 --> 00:00:28,000
+Only when the visitor allows it is the request sent.
+
+7
+00:00:28,060 --> 00:00:33,590
+After that, the quote comes back from the courier's pricing:
+$4.50, about 18 minutes.
+
+8
+00:00:34,470 --> 00:00:37,040
+The numbers come from a tool, not from the model.
+
+9
+00:00:38,090 --> 00:00:40,240
+Now the key step: the write.
+
+10
+00:00:40,980 --> 00:00:44,860
+The delivery costs the visitor money,
+so the visitor confirms the fee in person.
+
+11
+00:00:45,250 --> 00:00:47,300
+This step does not go through the model.
+
+12
+00:00:47,480 --> 00:00:50,360
+The page asks once more: may it contact the courier site?
+
+13
+00:00:51,050 --> 00:00:55,000
+Once allowed, the courier opens a window on its own domain.
+
+14
+00:00:55,090 --> 00:01:00,520
+The visitor types the name, phone and address
+in that window, then submits.
+
+15
+00:01:00,520 --> 00:01:04,400
+Only then does the courier record the job.
+
+16
+00:01:04,520 --> 00:01:07,960
+Back on the pizza site,
+receipts are read only when the visitor asks.
+
+17
+00:01:08,510 --> 00:01:11,810
+One press, and the page reads the courier's ledger of receipts.
+
+18
+00:01:12,530 --> 00:01:16,300
+Every signed receipt verifies —
+and none of them contains personal data.
+
+19
+00:01:17,110 --> 00:01:21,060
+The ledger checks every signature,
+so neither side has to take the other's word for it.
+
+20
+00:01:21,790 --> 00:01:24,750
+What if the network drops after submit,
+and the result can't be read?
+
+21
+00:01:25,320 --> 00:01:28,670
+The page says so plainly: it could not confirm the job,
+so treat it as not booked.
+
+22
+00:01:29,420 --> 00:01:32,200
+Nothing is made up, and success is never faked.
+
+23
+00:01:32,370 --> 00:01:35,070
+The assistant reports the same to the visitor.
+
+24
+00:01:35,750 --> 00:01:41,770
+Reading is the entry point.
+Visitor-authorized cross-site writes are what Conveyor adds.
+
+25
+00:01:42,410 --> 00:01:44,800
+Thanks for watching.
+
