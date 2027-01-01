@@ -307,4 +307,24 @@ $ curl -s https://conveyor-courier.pages.dev/api/pubkey
 
 ## 声明 c 补充：离线验签示例
 
-（将在「④ 离线验签示例」提交时补入实际输出与复核命令。）
+**文件**：`counter-kit/examples/verify-receipt.mjs`；用法说明见
+`counter-kit/README.md` 的「Offline verification (no network) — 离线验签（无需联网）」小节。
+样例收据与公钥由示例自身调用 `generateKeyPair` / `createSigner` 生成（`--print-sample`
+可重新生成新样例），私钥丢弃，不使用线上真实收据，也不含访客信息。
+
+**复核命令与实际输出**：
+
+```text
+$ node counter-kit/examples/verify-receipt.mjs
+offline sample receipt J-EXAMPLE-0001 (fee 450 cents, kid lhktrjcsmx5kq1y7)
+verifyReceipt -> true
+```
+
+按脚本注释把 `SAMPLE_RECEIPT` 的 `feeCents` 从 `450` 改成 `451`（改一位）后重跑，
+再还原：
+
+```text
+$ node counter-kit/examples/verify-receipt.mjs
+offline sample receipt J-EXAMPLE-0001 (fee 451 cents, kid lhktrjcsmx5kq1y7)
+verifyReceipt -> false
+```
