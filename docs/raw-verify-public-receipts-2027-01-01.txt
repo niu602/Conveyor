@@ -1,0 +1,30 @@
+git HEAD 9855917 (dirty)
+verify-public-receipts 2027-01-01T01:14:49.016Z
+desk https://conveyor-courier.pages.dev
+kit @niuzisen/counter-kit (this repository's counter-kit/)
+GET /api/pubkey -> 200
+keys published: 2 [a2ojpdxvnryk8cvh, e9tenikxahzfu45m]
+GET /api/jobs?limit=20 -> 200
+receipts read: 20
+J-9cc39163-5f5c-4962-b7cf-e01cae7c8488 kid=a2ojpdxvnryk8cvh createdAt=2026-12-20T09:28:12.683Z verdict=verified
+J-91db6b1f-1e29-4f3a-bd30-3eab5a27d8ec kid=a2ojpdxvnryk8cvh createdAt=2026-12-20T08:36:17.224Z verdict=verified
+J-13e39f62-a28a-4f36-be65-f5b5b9a8d5ab kid=a2ojpdxvnryk8cvh createdAt=2026-12-20T08:29:42.870Z verdict=verified
+J-57b6fe70-2dc6-4f63-94a0-821a5c742906 kid=a2ojpdxvnryk8cvh createdAt=2026-12-20T05:14:13.819Z verdict=verified
+J-3bd6e901-1fcc-460f-a41e-cb20fe6d78c9 kid=a2ojpdxvnryk8cvh createdAt=2026-12-20T04:37:01.278Z verdict=verified
+J-6d40d3ce-c982-4024-824d-00103eddab3d kid=a2ojpdxvnryk8cvh createdAt=2026-12-17T14:26:02.781Z verdict=verified
+J-c9439c7f-d7fe-4754-992c-8d07e0df164e kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T15:35:06.933Z verdict=verified
+J-825bb052-b7bf-4121-b90a-a687f69752a5 kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T15:30:43.001Z verdict=verified
+J-050753be-0812-4b8b-a1f8-7792e7d700fb kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T03:22:54.666Z verdict=verified
+J-2cdc1c02-448b-4a4a-9691-f25901ec2040 kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T03:17:17.638Z verdict=verified
+J-a523e142-16cc-480d-b21b-5bb71723e8fe kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T03:15:34.137Z verdict=verified
+J-b2ab3694-fb83-4862-9a9a-51b11a6f1789 kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T03:13:45.621Z verdict=verified
+J-3b0a7c01-5c95-42b3-b14b-ee3c87978465 kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T03:12:05.551Z verdict=verified
+J-a93c2868-f7cc-4a62-bbb7-a86f3488bcbf kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T03:10:22.240Z verdict=verified
+J-5ff2e0f0-e72e-4627-9d06-159af36a91cd kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T03:08:50.005Z verdict=verified
+J-29f89ce3-c683-498d-b49d-b1320efa1e14 kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T03:07:05.242Z verdict=verified
+J-a7e8df0b-2d10-4145-9990-83159be8733f kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T03:05:25.652Z verdict=verified
+J-ef56cd11-6bc3-4b65-aad1-1752fa6b10cd kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T03:03:45.485Z verdict=verified
+J-b5264a87-1ab6-4570-bad6-ed694638d989 kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T02:52:58.141Z verdict=verified
+J-f754cc04-fec1-45c1-ade0-547c393a8f84 kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T02:51:14.635Z verdict=verified
+counts: verified=20 changed=0 no-key=0 unsigned=0
+PASS: 20/20 receipts verified against the published key(s).
