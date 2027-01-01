@@ -81,6 +81,10 @@ test("the generated Pages entry sends /api/* to the desk and the rest to the ass
     const pubkey = await entry.fetch(new Request("https://example.pages.dev/api/pubkey"), env, ctx);
     assert.equal(pubkey.status, 200);
     assert.equal(pubkey.headers.get("Access-Control-Allow-Origin"), "*", "The public key stays readable from any origin.");
+    const jwks = await entry.fetch(new Request("https://example.pages.dev/.well-known/jwks.json"), env, ctx);
+    assert.equal(jwks.status, 200, "the well-known JWK Set fell through to the static bundle");
+    assert.equal(jwks.headers.get("Access-Control-Allow-Origin"), "*");
+    assert.deepEqual(await jwks.json(), { keys: [] });
 
     // The gateway shares this deployment on its own prefix. It must reach the worker, not
     // the asset server: falling through to assets answers 405 with an HTML page.

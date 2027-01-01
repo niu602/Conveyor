@@ -604,6 +604,45 @@ test("the public key endpoint is open to anyone and publishes no private half", 
   assert.equal(stillClosed.acao, null);
 });
 
+test("the well-known JWK Set publishes the same kids and key material as /api/pubkey", async () => {
+  const store = new MemoryStore();
+  // Without a signing key both paths answer 200 with an empty set, from any origin.
+  for (const path of ["/api/pubkey", "/.well-known/jwks.json"]) {
+    const empty = await send(store, "GET", path, null, "http://evil.example");
+    assert.equal(empty.status, 200, path);
+    assert.equal(empty.acao, "*", path);
+  }
+  assert.deepEqual((await send(store, "GET", "/.well-known/jwks.json", null, null)).body, { keys: [] });
+  const preflight = await send(store, "OPTIONS", "/.well-known/jwks.json", null, "http://evil.example");
+  assert.equal(preflight.status, 204);
+  assert.equal((await send(store, "POST", "/.well-known/jwks.json", {}, CALLER)).status, 405);
+
+  const active = await generateKeyPair();
+  const retired = await generateKeyPair();
+  const signer = await createSigner({ privateJwk: active.privateJwk, retiredPublicJwks: [retired.publicJwk] });
+  const pubkey = (await send(store, "GET", "/api/pubkey", null, CALLER, NOW, signer)).body;
+  const jwks = (await send(store, "GET", "/.well-known/jwks.json", null, CALLER, NOW, signer)).body;
+  assert.equal(jwks.keys.length, pubkey.keys.length);
+  assert.equal(jwks.keys.length, 2, "Both the active and the retired key are published.");
+  assert.deepEqual(jwks.keys.map((entry) => entry.kid), pubkey.keys.map((entry) => entry.kid));
+  for (let i = 0; i < pubkey.keys.length; i += 1) {
+    for (const field of ["kty", "crv", "x", "y"]) {
+      assert.equal(jwks.keys[i][field], pubkey.keys[i][field], `${field} differs for ${pubkey.keys[i].kid}`);
+    }
+    assert.equal(jwks.keys[i].kid, pubkey.keys[i].kid);
+    assert.equal(jwks.keys[i].use, "sig");
+    assert.equal(jwks.keys[i].alg, "ES256");
+    assert.equal("d" in jwks.keys[i], false, "A published key must never carry its private half.");
+  }
+  // A receipt signed by the active key verifies against the JWK Set entry itself.
+  const held = await quote(store, { dropZone: "harbor", parcelSize: "small", itemCount: 1 });
+  const signed = await send(store, "POST", "/api/dispatch", dispatchBody(held, `dispatch:LO-77:${held.quoteId}`), CALLER, NOW, signer);
+  assert.equal(signed.status, 201);
+  const entry = jwks.keys.find((key) => key.kid === signed.body.kid);
+  assert.ok(entry, "The signing key is listed in the JWK Set.");
+  assert.equal(await verifyReceipt(entry, signed.body), true);
+});
+
 test("a recorded dispatch carries a verifiable receipt that a replay does not re-sign", async () => {
   const store = new MemoryStore();
   const pair = await generateKeyPair();

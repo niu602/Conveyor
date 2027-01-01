@@ -226,6 +226,85 @@ job 号，且用 `/api/pubkey` 发布的公钥可验证；状态推进后收据�
 
 ---
 
+## 声明 f：公钥同时以 `/.well-known/jwks.json`（JWK Set）发布，与 `/api/pubkey` 一致
+
+**声明**：跑腿站 desk 在 `/.well-known/jwks.json` 以标准 JWK Set（RFC 7517）形式发布与
+`/api/pubkey` **相同的 kid、相同的公钥材料（`kty`/`crv`/`x`/`y`）与相同顺序**，不含私钥
+`d`；两条路径由同一个 worker handler 回答，均返回 `200` 且 `Access-Control-Allow-Origin: *`。
+JWK Set 每项用 RFC 7518 的 `alg: "ES256"`、`use: "sig"`；`/api/pubkey` 保持原格式
+（`ok: true`、`alg: "ECDSA-P256-SHA256"` 与 `keys` 数组）。
+
+**实现位置**：
+
+- `courier-site/worker/index.js` — `jwksFrom(published)`；`handle()` 中
+  `path === "/api/pubkey" || path === "/.well-known/jwks.json"` 共用同一公开通道。
+- `tools/pack-pages.mjs` — 生成的 Pages 入口把 `/.well-known/jwks.json` 路由到 desk
+  handler，而不是静态资源。
+- 测试：`courier-site/tests/worker.test.mjs`（`the well-known JWK Set publishes the same kids and key material as /api/pubkey`）、
+  `courier-site/tests/pages-pack.test.mjs`（Pages 入口路由断言）。
+
+**复核命令与实际输出**：
+
+```text
+$ node --test --test-name-pattern "the well-known JWK Set" courier-site/tests/worker.test.mjs 2>&1 | grep -E "^(ok|not ok|# (tests|pass|fail))"; echo "exit=${PIPESTATUS[0]}"
+ok 1 - the well-known JWK Set publishes the same kids and key material as /api/pubkey
+# tests 1
+# pass 1
+# fail 0
+exit=0
+```
+
+```text
+$ node --test --test-name-pattern "the generated Pages entry" courier-site/tests/pages-pack.test.mjs 2>&1 | grep -E "^(ok|not ok|# (tests|pass|fail))"; echo "exit=${PIPESTATUS[0]}"
+ok 1 - the generated Pages entry sends /api/* to the desk and the rest to the assets
+# tests 1
+# pass 1
+# fail 0
+exit=0
+```
+
+两地址内容一致的实际比对（用临时生成的签名密钥直接调用 worker handler，kid 因每次
+运行随机生成而异；断言为 `kid`/`kty`/`crv`/`x`/`y` 逐字段相同）：
+
+```text
+$ node --input-type=module -e '
+import { handle } from "./courier-site/worker/index.js";
+import { generateKeyPair } from "./courier-site/receipt-crypto.js";
+import { createSigner } from "./courier-site/worker/receipt-signer.mjs";
+const pair = await generateKeyPair();
+const signer = await createSigner({ privateJwk: pair.privateJwk });
+const req = (p) => new Request("http://localhost:8086" + p, { headers: { Origin: "http://evil.example" } });
+const a = await handle(req("/api/pubkey"), null, undefined, signer);
+const b = await handle(req("/.well-known/jwks.json"), null, undefined, signer);
+const pa = await a.json(), pb = await b.json();
+console.log("GET /api/pubkey ->", a.status, "ACAO", a.headers.get("Access-Control-Allow-Origin"));
+console.log("GET /.well-known/jwks.json ->", b.status, "ACAO", b.headers.get("Access-Control-Allow-Origin"));
+console.log("kids /api/pubkey:", pa.keys.map(k=>k.kid).join(","));
+console.log("kids /.well-known/jwks.json:", pb.keys.map(k=>k.kid).join(","));
+const same = pa.keys.every((k,i)=>["kid","kty","crv","x","y"].every(f=>k[f]===pb.keys[i][f]));
+console.log("same kid+kty+crv+x+y, same order:", same, "count:", pb.keys.length);
+console.log("jwks entry fields:", Object.keys(pb.keys[0]).join(","), "d present:", "d" in pb.keys[0]);
+'
+GET /api/pubkey -> 200 ACAO *
+GET /.well-known/jwks.json -> 200 ACAO *
+kids /api/pubkey: 91csrh9iyqve9bac
+kids /.well-known/jwks.json: 91csrh9iyqve9bac
+same kid+kty+crv+x+y, same order: true count: 1
+jwks entry fields: kty,crv,x,y,kid,use,alg d present: false
+```
+
+**部署状态（重要）**：本项按约束不部署线上。截至 2027-01-01 运行 `curl` 时，
+`https://conveyor-courier.pages.dev/.well-known/jwks.json` 仍由静态回退命中页面
+（`status=200 content-type=text/html`），而 `/api/pubkey` 为 `200` JSON。主 agent 部署
+courier 站后，该地址应返回 `application/json` 且 kid 与 `/api/pubkey` 一致，复核命令：
+
+```text
+$ curl -s https://conveyor-courier.pages.dev/.well-known/jwks.json
+$ curl -s https://conveyor-courier.pages.dev/api/pubkey
+```
+
+---
+
 ## 声明 c 补充：离线验签示例
 
 （将在「④ 离线验签示例」提交时补入实际输出与复核命令。）

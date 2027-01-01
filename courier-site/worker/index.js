@@ -25,6 +25,31 @@ export const ALLOWED_ORIGINS = [
 ];
 
 /**
+ * The public key list, in the standard JWK Set form (RFC 7517), for the well-known path.
+ *
+ * It carries the same kid and the same public key material (kty, crv, x, y) as /api/pubkey;
+ * only the wrapper and the algorithm name differ. JWK Set uses the RFC 7518 identifier
+ * "ES256" for ECDSA on P-256 with SHA-256, while /api/pubkey keeps the desk's own
+ * RECEIPT_ALG name.
+ *
+ * :param published: The keys from signer.publicKeys(), each with kid and public JWK fields.
+ * :return: The JWK Set object.
+ */
+export function jwksFrom(published) {
+  return {
+    keys: published.map((entry) => ({
+      kty: entry.kty,
+      crv: entry.crv,
+      x: entry.x,
+      y: entry.y,
+      kid: entry.kid,
+      use: "sig",
+      alg: "ES256",
+    })),
+  };
+}
+
+/**
  * Handle one request to the desk.
  *
  * :param request: The incoming Request.
@@ -42,7 +67,9 @@ export async function handle(request, store, now, signer) {
   // The public key is a public channel: anyone may fetch it to verify a receipt, from any
   // origin. It carries no secret and no visitor data, so it is the one endpoint that
   // answers with "*". Every business endpoint below stays on the exact-origin list.
-  if (path === "/api/pubkey") {
+  // The same keys are also served as a JWK Set at /.well-known/jwks.json, the path
+  // verifiers look for by convention; the kid and key material are the same.
+  if (path === "/api/pubkey" || path === "/.well-known/jwks.json") {
     const open = {
       "Content-Type": "application/json; charset=utf-8",
       "Access-Control-Allow-Origin": "*",
@@ -53,7 +80,8 @@ export async function handle(request, store, now, signer) {
       return new Response(JSON.stringify({ ok: false, reason: "Use GET." }), { status: 405, headers: open });
     }
     const keys = signer ? signer.publicKeys() : [];
-    return new Response(JSON.stringify({ ok: true, alg: RECEIPT_ALG, keys }), { status: 200, headers: open });
+    const body = path === "/.well-known/jwks.json" ? jwksFrom(keys) : { ok: true, alg: RECEIPT_ALG, keys };
+    return new Response(JSON.stringify(body), { status: 200, headers: open });
   }
 
   const allowed = ALLOWED_ORIGINS.includes(origin);
