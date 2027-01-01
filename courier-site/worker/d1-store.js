@@ -77,8 +77,8 @@ export class D1Store {
       .prepare(
         `INSERT INTO jobs (id, quote_id, idempotency_key, request_digest, pizza_order_ref, item_summary, drop_zone,
            parcel_size, item_count, customer_name, phone, address, note, fee_cents, eta_minutes,
-           status, created_at, updated_at, receipt_kid, receipt_alg, receipt_sig)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21)
+           status, created_at, updated_at, receipt_kid, receipt_alg, receipt_sig, confirmed_in_window)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22)
          ON CONFLICT(idempotency_key) DO NOTHING`,
       )
       .bind(
@@ -103,6 +103,7 @@ export class D1Store {
         job.receiptKid || "",
         job.receiptAlg || "",
         job.receiptSig || "",
+        job.confirmedInWindow ? 1 : 0,
       )
       .run();
     // Whether or not this insert landed, the key now names exactly one job.
@@ -233,6 +234,7 @@ export class D1Store {
       completionAlg: row.completion_alg || "",
       completionSig: row.completion_sig || "",
       deliveredAt: row.delivered_at || "",
+      confirmedInWindow: Number(row.confirmed_in_window) === 1,
     };
   }
 }

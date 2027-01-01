@@ -102,7 +102,7 @@ test("a desk with no signing key says so instead of implying the receipts are ba
 test("the drawn ledger shows the booking and the verdict, and no visitor detail", async () => {
   const pair = await generateKeyPair();
   const signer = await createSigner({ privateJwk: pair.privateJwk });
-  const good = receipt();
+  const good = receipt({ confirmedInWindow: true });
   const signed = { ...good, ...(await signer.sign(good)) };
   const ledger = await readLedger({ fetchImpl: fakeDesk(signer.publicKeys(), [signed, receipt({ jobId: "J-old" })]).fetchImpl });
   const root = new StubElement("div");
@@ -118,8 +118,14 @@ test("the drawn ledger shows the booking and the verdict, and no visitor detail"
   assert.equal(cells[2], "$4.50");
   assert.equal(cells[3], signed.createdAt);
   assert.equal(cells[4], signer.kid);
+  // The visitor-confirmed mark is drawn as its own column, and its absence for older rows
+  // is worded as "not recorded" rather than as a denial.
+  assert.equal(cells[5], "In the courier window");
+  const oldCells = rows[1].querySelectorAll("td").map((cell) => cell.textContent);
+  assert.equal(oldCells[5], "Not recorded");
+  assert.equal(rows[0].querySelectorAll("td")[5].className, "ledger-confirmed");
   const headings = root.querySelectorAll("th").map((cell) => cell.textContent);
-  assert.deepEqual(headings, ["Job number", "Order reference", "Fee", "Recorded at", "Key", "Signature"]);
+  assert.deepEqual(headings, ["Job number", "Order reference", "Fee", "Recorded at", "Key", "Confirmed in window", "Signature"]);
 
   // Nothing a visitor typed may be drawn, even though the desk holds it.
   const drawn = JSON.stringify(root, (key, value) => (key === "provided" ? undefined : value));

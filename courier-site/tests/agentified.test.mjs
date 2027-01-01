@@ -1285,6 +1285,41 @@ class CourierSiteTest {
   }
 
   /**
+   * The job desk and the lookup draw whether the run was confirmed in the courier window.
+   */
+  static async testVisitorConfirmedMarkIsDrawn() {
+    const desk = App.page.desk;
+    const quote = await desk.quote({ dropZone: "north", parcelSize: "small", itemCount: 1 });
+    const partner = await desk.dispatch(
+      {
+        quoteId: quote.quoteId,
+        expectedFeeCents: quote.feeCents,
+        dropZone: "north",
+        parcelSize: "small",
+        itemCount: 1,
+        itemSummary: "1 items",
+        pizzaOrderRef: "LO-window-mark",
+        idempotencyKey: "window-mark-test",
+        source: "partner",
+      },
+      { customerName: "Edith C", phone: "555-0177", address: "5 Quay Steps" },
+    );
+    assert.equal(partner.ok, true, partner.reason);
+    assert.equal(partner.confirmedInWindow, true);
+    await App.page.refreshJobs();
+    const listText = document.querySelector("#jobs-list").children.map((item) => item.textContent).join("\n");
+    assert.match(listText, new RegExp(`${partner.jobId}.*In the courier window`));
+    assert.match(listText, new RegExp(`${DEMO_JOB}.*Not recorded`));
+    // The lookup used before cancelling carries the same wording.
+    await App.page.lookupJob(partner.jobId);
+    App.page.render();
+    assert.match(document.querySelector("#job-result").textContent, /In the courier window/);
+    await App.page.lookupJob(DEMO_JOB);
+    App.page.render();
+    assert.match(document.querySelector("#job-result").textContent, /Not recorded/);
+  }
+
+  /**
    * The build refuses instructions over 5000 characters. This keeps a working margin, so
    * a new site line has somewhere to go without first breaking the build.
    */
@@ -1323,3 +1358,4 @@ test("the consent card leaves focus in the page's own form", CourierSiteTest.tes
 test("the greeting promises only what the desk does", CourierSiteTest.testGreetingMatchesTheSite);
 test("the local clock keeps local date and time, never UTC", CourierSiteTest.testLocalClockKeepsLocalComponents);
 test("the bridge's public read uses the visitor's clock", CourierSiteTest.testBridgeReadStateUsesTheVisitorsClock);
+test("the job desk and lookup draw the visitor-confirmed mark", CourierSiteTest.testVisitorConfirmedMarkIsDrawn);

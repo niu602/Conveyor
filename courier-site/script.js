@@ -346,6 +346,16 @@ export class App {
   }
 
   /**
+   * Whether the job is marked as confirmed by the visitor in the courier window.
+   *
+   * :param confirmed: The job's confirmedInWindow field.
+   * :return: The page's wording for the flag.
+   */
+  static confirmedText(confirmed) {
+    return confirmed === true ? "In the courier window" : "Not recorded";
+  }
+
+  /**
    * A zone's name as the page spells it, for a list that a visitor reads.
    *
    * :param id: The zone id, such as "north".
@@ -389,7 +399,7 @@ export class App {
       jobsList.replaceChildren();
       for (const job of this.jobs) {
         const item = document.createElement("li");
-        item.textContent = `${job.jobId} · ${App.statusText(job.status)} · ${App.zoneName(job.dropZone)} · ${job.feeText} · ${App.clockText(job.createdAt)}`;
+        item.textContent = `${job.jobId} · ${App.statusText(job.status)} · ${App.zoneName(job.dropZone)} · ${job.feeText} · ${App.clockText(job.createdAt)} · ${App.confirmedText(job.confirmedInWindow)}`;
         jobsList.append(item);
       }
       if (!this.jobs.length) {
@@ -406,7 +416,7 @@ export class App {
       jobBox.textContent = this.lookupError
         ? this.lookupError
         : this.lastJob
-          ? `${this.lastJob.jobId} · ${App.statusText(this.lastJob.status)} · ${App.zoneName(this.lastJob.dropZone)} · ${this.lastJob.feeText} · updated ${App.clockText(this.lastJob.updatedAt)}`
+          ? `${this.lastJob.jobId} · ${App.statusText(this.lastJob.status)} · ${App.zoneName(this.lastJob.dropZone)} · ${this.lastJob.feeText} · updated ${App.clockText(this.lastJob.updatedAt)} · ${App.confirmedText(this.lastJob.confirmedInWindow)}`
           : "No job looked up yet.";
     }
     const cancelBox = document.querySelector("#cancel-note");

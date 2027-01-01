@@ -177,6 +177,9 @@ export class CourierDesk {
       status: "assigned",
       createdAt: at,
       updatedAt: at,
+      // The partner dispatch window marks its requests source "partner"; that is the
+      // visitor-confirmed path where the visitor types their details in the courier window.
+      confirmedInWindow: CourierDesk.confirmedInWindow(args),
     };
     // The receipt is signed once, over the booking facts, and stored with the job. A
     // replay returns the same signature, and a later status change does not break it.
@@ -332,6 +335,21 @@ export class CourierDesk {
   }
 
   /**
+   * Whether a dispatch request came through the courier's visitor-confirmed window.
+   *
+   * The shared partner window (bridge/dispatch-window.js) sends source "partner"; that is
+   * the path where the visitor sees the fee and types their own details in a window on
+   * this site. The desk records the caller's declaration, the same trust level as the
+   * partner parcel rules; it is a job read field, never part of the signed receipt payload.
+   *
+   * :param args: The dispatch request.
+   * :return: True when the request carries source "partner".
+   */
+  static confirmedInWindow(args) {
+    return String(args?.source ?? "") === "partner";
+  }
+
+  /**
    * Describe a job for anyone outside the desk: never the visitor's details.
    *
    * :param job: The stored job.
@@ -351,6 +369,8 @@ export class CourierDesk {
       etaMinutes: job.etaMinutes,
       createdAt: job.createdAt,
       updatedAt: job.updatedAt,
+      // Recorded at the first write; false also covers rows written before the flag.
+      confirmedInWindow: Boolean(job.confirmedInWindow),
       // Present only when the desk holds a signing key. The signature covers the booking
       // facts, not the status, so it stays valid as the run proceeds.
       ...(job.receiptSig ? { kid: job.receiptKid, alg: job.receiptAlg, signature: job.receiptSig } : {}),

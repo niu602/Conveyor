@@ -50,7 +50,10 @@ CREATE TABLE IF NOT EXISTS jobs (
   completion_kid TEXT NOT NULL DEFAULT '',
   completion_alg TEXT NOT NULL DEFAULT '',
   completion_sig TEXT NOT NULL DEFAULT '',
-  delivered_at TEXT NOT NULL DEFAULT ''
+  delivered_at TEXT NOT NULL DEFAULT '',
+  -- 1 when the dispatch came through the partner window on this site, where the visitor
+  -- confirmed the fee and typed their own details; 0 otherwise or for older rows.
+  confirmed_in_window INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS job_events (

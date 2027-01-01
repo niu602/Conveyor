@@ -152,6 +152,32 @@ exit=0
 
 ---
 
+## 声明 c 补充：离线验签示例
+
+**文件**：`counter-kit/examples/verify-receipt.mjs`；用法说明见
+`counter-kit/README.md` 的「Offline verification (no network) — 离线验签（无需联网）」小节。
+样例收据与公钥由示例自身调用 `generateKeyPair` / `createSigner` 生成（`--print-sample`
+可重新生成新样例），私钥丢弃，不使用线上真实收据，也不含访客信息。
+
+**复核命令与实际输出**：
+
+```text
+$ node counter-kit/examples/verify-receipt.mjs
+offline sample receipt J-EXAMPLE-0001 (fee 450 cents, kid lhktrjcsmx5kq1y7)
+verifyReceipt -> true
+```
+
+按脚本注释把 `SAMPLE_RECEIPT` 的 `feeCents` 从 `450` 改成 `451`（改一位）后重跑，
+再还原：
+
+```text
+$ node counter-kit/examples/verify-receipt.mjs
+offline sample receipt J-EXAMPLE-0001 (fee 451 cents, kid lhktrjcsmx5kq1y7)
+verifyReceipt -> false
+```
+
+---
+
 ## 声明 d：线上对账页的收据全部验签通过
 
 **声明**：披萨站对账页（`pizza-site/receipt-ledger.js` 的 `readLedger`）读取的同一公开
@@ -305,26 +331,52 @@ $ curl -s https://conveyor-courier.pages.dev/api/pubkey
 
 ---
 
-## 声明 c 补充：离线验签示例
+## 声明 g：工单标记「由访客在跑腿站窗口确认」
 
-**文件**：`counter-kit/examples/verify-receipt.mjs`；用法说明见
-`counter-kit/README.md` 的「Offline verification (no network) — 离线验签（无需联网）」小节。
-样例收据与公钥由示例自身调用 `generateKeyPair` / `createSigner` 生成（`--print-sample`
-可重新生成新样例），私钥丢弃，不使用线上真实收据，也不含访客信息。
+**声明**：跑腿 desk 在工单首次写入时记录 `confirmedInWindow`：来自伙伴窗口路径
+（请求带 `source: "partner"`，即披萨站调用伙伴网络 → 跑腿站 bridge → 访客在跑腿站窗口
+核对费用并填写自己的姓名/电话/地址后确认）的工单为 `true`；不带该来源的工单（如页面自带
+示例工单 `J-DEMO-1`）为 `false`（旧记录/未记录同读作 `false`，页面文案为
+`Not recorded`）。标记随 `POST /api/dispatch`、`GET /api/jobs`、`GET /api/jobs/:id`、
+`GET /api/dispatch/outcome` 返回，重放保留首次标记；它不进入签名收据载荷，旧收据与
+新收据验签都不受影响。对账页收据表与跑腿站工单台/按号查询均显示该标记。方案文档见
+`docs/visitor-confirmed-window-flag.md`。
+
+**实现位置**：
+
+- `courier-site/worker/migrations/0003_confirmed_in_window.sql` 与 `worker/schema.sql`
+- `courier-site/worker/d1-store.js`（`putJob` / `jobOf`）
+- `courier-site/courier-desk.js`（`confirmedInWindow(args)` 与 `receipt()` 的字段）
+- `courier-site/receipt-ledger.js`（与 `pizza-site/receipt-ledger.js` 逐字节同步）
+- `courier-site/script.js`（工单列表与按号查询文案）
 
 **复核命令与实际输出**：
 
 ```text
-$ node counter-kit/examples/verify-receipt.mjs
-offline sample receipt J-EXAMPLE-0001 (fee 450 cents, kid lhktrjcsmx5kq1y7)
-verifyReceipt -> true
+$ node --test --test-name-pattern "a partner-window dispatch records the visitor-confirmed mark" courier-site/tests/worker.test.mjs 2>&1 | grep -E "^(ok|not ok|# (tests|pass|fail))"; echo "exit=${PIPESTATUS[0]}"
+ok 1 - a partner-window dispatch records the visitor-confirmed mark, and a direct one does not
+# tests 1
+# pass 1
+# fail 0
+exit=0
 ```
-
-按脚本注释把 `SAMPLE_RECEIPT` 的 `feeCents` 从 `450` 改成 `451`（改一位）后重跑，
-再还原：
 
 ```text
-$ node counter-kit/examples/verify-receipt.mjs
-offline sample receipt J-EXAMPLE-0001 (fee 451 cents, kid lhktrjcsmx5kq1y7)
-verifyReceipt -> false
+$ node --test --test-name-pattern "the drawn ledger shows the booking" courier-site/tests/receipt-ledger.test.mjs 2>&1 | grep -E "^(ok|not ok|# (tests|pass|fail))"; echo "exit=${PIPESTATUS[0]}"
+ok 1 - the drawn ledger shows the booking and the verdict, and no visitor detail
+# tests 1
+# pass 1
+# fail 0
+exit=0
 ```
+
+```text
+$ node --test --test-name-pattern "the job desk and lookup draw the visitor-confirmed mark" courier-site/tests/agentified.test.mjs 2>&1 | grep -E "^(ok|not ok|# (tests|pass|fail))"; echo "exit=${PIPESTATUS[0]}"
+ok 1 - the job desk and lookup draw the visitor-confirmed mark
+# tests 1
+# pass 1
+# fail 0
+exit=0
+```
+
+---

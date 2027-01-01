@@ -532,7 +532,7 @@ class D1Fake {
     const columns = ["id", "quote_id", "idempotency_key", "request_digest", "pizza_order_ref", "item_summary",
       "drop_zone", "parcel_size", "item_count", "customer_name", "phone", "address", "note",
       "fee_cents", "eta_minutes", "status", "created_at", "updated_at",
-      "receipt_kid", "receipt_alg", "receipt_sig"];
+      "receipt_kid", "receipt_alg", "receipt_sig", "confirmed_in_window"];
     const row = {};
     columns.forEach((column, index) => {
       row[column] = values[index];
@@ -547,23 +547,26 @@ test("the D1 migration set and the readable schema agree on the jobs table", asy
   const schema = await readFile(new URL("../worker/schema.sql", import.meta.url), "utf8");
   const migration1 = await readFile(new URL("../worker/migrations/0001_init.sql", import.meta.url), "utf8");
   const migration2 = await readFile(new URL("../worker/migrations/0002_delivery_receipt.sql", import.meta.url), "utf8");
+  const migration3 = await readFile(new URL("../worker/migrations/0003_confirmed_in_window.sql", import.meta.url), "utf8");
   // All migrations together must cover all columns in schema. For each ALTER TABLE ADD COLUMN line
   // in the migration set, assert there is a matching definition in schema.sql.
   const columns = [];
-  [migration1, migration2].forEach((m) => {
+  [migration1, migration2, migration3].forEach((m) => {
     const matches = m.matchAll(/ALTER TABLE jobs ADD COLUMN (\w+) ([^;]+);/g);
     for (const m of matches) {
       columns.push({ name: m[1], def: m[2] });
     }
   });
-  // The three receipt columns and the four completion columns.
+  // The three receipt columns, the four completion columns and the visitor-confirmed flag.
   const expected = Array.from(new Set(
     columns.map((c) => c.name)
   ));
+  assert.ok(expected.includes("confirmed_in_window"), "migration 0003 must add confirmed_in_window.");
   for (const col of expected) {
-    // For simplicity, ensure the column plus its type/DEFAULT appear somewhere in schema.
-    assert.match(schema, new RegExp(`${col} [^;]+NOT NULL DEFAULT ''`),
-      `Column ${col} must be in schema with NOT NULL DEFAULT ''.`);
+    // The text columns default to '', the integer flag defaults to 0.
+    const def = col === "confirmed_in_window" ? "INTEGER NOT NULL DEFAULT 0" : "NOT NULL DEFAULT ''";
+    assert.match(schema, new RegExp(`${col} [^;]*${def}`),
+      `Column ${col} must be in schema with ${def}.`);
   }
 });
 
@@ -641,6 +644,53 @@ test("the well-known JWK Set publishes the same kids and key material as /api/pu
   const entry = jwks.keys.find((key) => key.kid === signed.body.kid);
   assert.ok(entry, "The signing key is listed in the JWK Set.");
   assert.equal(await verifyReceipt(entry, signed.body), true);
+});
+
+test("a partner-window dispatch records the visitor-confirmed mark, and a direct one does not", async () => {
+  const store = new MemoryStore();
+  const pair = await generateKeyPair();
+  const signer = await createSigner({ privateJwk: pair.privateJwk });
+  const held = await quote(store, { dropZone: "harbor", parcelSize: "small", itemCount: 1 });
+  const key = `dispatch:LO-77:${held.quoteId}`;
+  const partnerBody = { ...dispatchBody(held, key), source: "partner" };
+  const first = await send(store, "POST", "/api/dispatch", partnerBody, CALLER, NOW, signer);
+  assert.equal(first.status, 201);
+  assert.equal(first.body.confirmedInWindow, true);
+  const published = (await send(store, "GET", "/api/pubkey", null, CALLER, NOW, signer)).body.keys[0];
+  assert.equal(await verifyReceipt(published, first.body), true, "The extra read field must not break the receipt.");
+
+  // Every read of the job carries the mark, and a replay keeps the first write's mark.
+  for (const path of [`/api/jobs/${first.body.jobId}`, "/api/jobs", `/api/dispatch/outcome?key=${encodeURIComponent(key)}`]) {
+    const answer = await send(store, "GET", path, null, DESK, NOW, signer);
+    assert.equal(answer.status, 200, path);
+    const job = path === "/api/jobs" ? answer.body.jobs.find((entry) => entry.jobId === first.body.jobId) : answer.body;
+    assert.equal(job.confirmedInWindow, true, path);
+  }
+  const replay = await send(store, "POST", "/api/dispatch", partnerBody, CALLER, NOW, signer);
+  assert.equal(replay.status, 200);
+  assert.equal(replay.body.replayed, true);
+  assert.equal(replay.body.confirmedInWindow, true);
+  // The flag is not in the digest: a different amount is still an explicit conflict.
+  const conflict = await send(store, "POST", "/api/dispatch", { ...partnerBody, expectedFeeCents: held.feeCents + 100 }, CALLER, NOW, signer);
+  assert.equal(conflict.status, 409);
+  assert.equal(conflict.body.code, "idempotency_conflict");
+
+  // A dispatch that did not come from the partner window is recorded as not marked.
+  const held2 = await quote(store, { dropZone: "north", parcelSize: "small", itemCount: 1 });
+  const direct = await send(store, "POST", "/api/dispatch", dispatchBody(held2, `dispatch:LO-78:${held2.quoteId}`), CALLER, NOW, signer);
+  assert.equal(direct.status, 201);
+  assert.equal(direct.body.confirmedInWindow, false);
+
+  // D1 keeps the mark across a read-back.
+  const d1 = new D1Store(D1Fake.db());
+  const stored = await d1.putJob({
+    jobId: "J-flag", quoteId: held.quoteId, idempotencyKey: "flag-key", pizzaOrderRef: "LO-77", itemSummary: "1 items",
+    dropZone: "harbor", parcelSize: "small", itemCount: 1, customerName: "Sam Lee", phone: "555-0100",
+    address: "12 Harbor Rd", note: "", feeCents: 300, etaMinutes: 14, status: "assigned",
+    createdAt: NOW, updatedAt: NOW, confirmedInWindow: true,
+  });
+  assert.equal(stored.confirmedInWindow, true);
+  assert.equal((await d1.getJob("J-flag")).confirmedInWindow, true);
 });
 
 test("a recorded dispatch carries a verifiable receipt that a replay does not re-sign", async () => {

@@ -147,7 +147,7 @@ export function renderLedger(root, ledger, options = {}) {
   table.className = "ledger-table";
   const head = document.createElement("thead");
   const headRow = document.createElement("tr");
-  for (const title of ["Job number", "Order reference", "Fee", "Recorded at", "Key", "Signature"]) {
+  for (const title of ["Job number", "Order reference", "Fee", "Recorded at", "Key", "Confirmed in window", "Signature"]) {
     const cell = document.createElement("th");
     cell.scope = "col";
     cell.textContent = title;
@@ -172,6 +172,10 @@ export function renderLedger(root, ledger, options = {}) {
       cell.textContent = value;
       line.append(cell);
     }
+    const confirmed = document.createElement("td");
+    confirmed.className = "ledger-confirmed";
+    confirmed.textContent = confirmedText(row.receipt.confirmedInWindow);
+    line.append(confirmed);
     const verdict = document.createElement("td");
     const badge = document.createElement("strong");
     badge.className = `ledger-verdict ledger-${row.verdict}`;
@@ -198,6 +202,16 @@ export function renderLedger(root, ledger, options = {}) {
   privacy.className = "ledger-privacy";
   privacy.textContent = "A receipt carries the booking only. The recipient's name, phone and address stay on the desk and never appear here.";
   root.append(privacy);
+}
+
+/**
+ * How the ledger says whether the visitor confirmed the run in the courier window.
+ *
+ * :param value: The receipt's confirmedInWindow field.
+ * :return: The column's text.
+ */
+function confirmedText(value) {
+  return value === true ? "In the courier window" : "Not recorded";
 }
 
 /**
