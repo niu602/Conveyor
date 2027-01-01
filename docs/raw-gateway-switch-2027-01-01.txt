@@ -1,0 +1,34 @@
+git HEAD 990602c (dirty: deploy/courier/wrangler.toml — provider switched to discovery-api.intern-ai.org.cn, model deepseek-v4.1-flash-1214; secret UPSTREAM_API_KEY replaced; migrations 0002_delivery_receipt.sql + 0003_confirmed_in_window.sql applied before this deploy)
+gateway after the provider switch - 2027-01-01
+courier deployment 37d7a8d9, pizza deployment 71bfa74f
+gateway https://conveyor-courier.pages.dev/llm-gateway
+caller origin https://conveyor-pizza.pages.dev
+at 2027-01-01T08:09:33.295Z
+
+ok   preflight from the pizza site — 204, ACAO https://conveyor-pizza.pages.dev, allow-headers Content-Type
+ok   preflight from a stranger origin gets no CORS — 204, ACAO (none)
+ok   GET /models — 200, ["alibaba/qwen3.8-flash"]
+ok   a model outside the network is refused as text with CORS — 400, ACAO https://conveyor-pizza.pages.dev, "This site pays only for its own model, alibaba/qwen3.8-flash. Pick that model, or add your own key in the AI model setti"
+
+streamed call: 200, content-type text/event-stream; charset=utf-8, ACAO https://conveyor-pizza.pages.dev
+  chunk 1 at +2186ms, 506B: "data: {\"id\":\"chatcmpl-req_735b169e-c020-4132-a9a6-5df1a72825a7\",\"object\":\"chat.completion."
+  chunk 2 at +2354ms, 216B: "5b169e-c020-4132-a9a6-5df1a72825a7\",\"object\":\"chat.completion.chunk\",\"created\":1798790979,"
+  chunk 3 at +2355ms, 26B: "data: {\"id\":\"chatcmpl-req_"
+  chunk 4 at +2356ms, 235B: "735b169e-c020-4132-a9a6-5df1a72825a7\",\"object\":\"chat.completion.chunk\",\"created\":179879097"
+  chunk 5 at +2356ms, 226B: "735b169e-c020-4132-a9a6-5df1a72825a7\",\"object\":\"chat.completion.chunk\",\"created\":179879097"
+  chunk 6 at +2356ms, 626B: "data: {\"id\":\"chatcmpl-req_735b169e-c020-4132-a9a6-5df1a72825a7\",\"object\":\"chat.completion."
+  total 6 chunks, 1835B, first at +2186ms, done at +2357ms
+  tail: "\"completion_tokens\":12,\"prompt_tokens_details\":{\"cached_tokens\":0,\"created_cache_tokens\":0},\"completion_tokens_details\":{\"reasoning_tokens\":9}}}\n\ndata: [DONE]\n\n"
+ok   a call with no Authorization is answered — 200, ACAO https://conveyor-pizza.pages.dev
+ok   the reply arrived in pieces, not one buffered block — 6 chunks, first +2186ms of 2357ms
+ok   the body is the provider's own SSE — 1835B
+ok   a stray Authorization header is ignored, not forwarded — 200, 580B
+ok   the desk's public key on the same project — 200, kid a2ojpdxvnryk8cvh, alg ECDSA-P256-SHA256
+
+OK: 0 failing check(s).
+=== /.well-known/jwks.json (production alias)
+status=200 content-type=application/json; charset=utf-8
+{"keys":[{"kty":"EC","crv":"P-256","x":"k0MMAQCw5PFJ_9oG34HggBhYwI_m2cgqPpujI3krFpY","y":"rijbq9TLoSE_f2dff9Xo6VhiCKiJ-t0voqjGW06s0h4","kid":"a2ojpdxvnryk8cvh","use":"sig","alg":"ES256"},{"kty":"EC","crv":"P-256","x":"n8TfDoSGaEYzWJol5S6Do10Q86VwySCJSYUDFGmDhDA","y":"j5siZcvRnp8RmA_tDUxpUvoaDNlB_2DtShihZyWd4k8","kid":"e9tenikxahzfu45m","use":"sig","alg":"ES256"}]}
+=== /api/pubkey (production alias)
+status=200
+{"ok":true,"alg":"ECDSA-P256-SHA256","keys":[{"kid":"a2ojpdxvnryk8cvh","alg":"ECDSA-P256-SHA256","kty":"EC","crv":"P-256","x":"k0MMAQCw5PFJ_9oG34HggBhYwI_m2cgqPpujI3krFpY","y":"rijbq9TLoSE_f2dff9Xo6VhiCKiJ-t0voqjGW06s0h4"},{"kid":"e9tenikxahzfu45m","alg":"ECDSA-P256-SHA256","kty":"EC","crv":"P-256","x":"n8TfDoSGaEYzWJol5S6Do10Q86VwySCJSYUDFGmDhDA","y":"j5siZcvRnp8RmA_tDUxpUvoaDNlB_2DtShihZyWd4k8"}]}

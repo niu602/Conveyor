@@ -129,6 +129,55 @@ test("a visitor's Authorization header is dropped, never forwarded", async () =>
   assert.ok(!sent[0].init.body.includes("a-visitors-own-key"));
 });
 
+/** Stub the upstream with a function of the attempt number, and hand back the reply. */
+async function withUpstreamSequence(replyFor, run) {
+  const real = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls += 1;
+    return replyFor(calls);
+  };
+  try {
+    return await run();
+  } finally {
+    globalThis.fetch = real;
+  }
+}
+
+test("a 5xx from the provider's edge, before any text, is retried once and the second answer is served", async () => {
+  let calls = 0;
+  const result = await withUpstreamSequence((n) => {
+    calls = n;
+    return n === 1
+      ? new Response("error code: 525", { status: 525 })
+      : new Response("data: hi\n\n", { status: 200, headers: { "Content-Type": "text/event-stream" } });
+  }, () => handleGateway(chat(GOOD), envWith(), ALLOWED_ORIGINS));
+  assert.equal(result.status, 200);
+  assert.equal(await result.text(), "data: hi\n\n");
+  assert.equal(calls, 2);
+});
+
+test("a 5xx on both attempts is passed on with the provider's own status, after exactly two tries", async () => {
+  let calls = 0;
+  const result = await withUpstreamSequence((n) => {
+    calls = n;
+    return new Response("error code: 520", { status: 520 });
+  }, () => handleGateway(chat(GOOD), envWith(), ALLOWED_ORIGINS));
+  assert.equal(result.status, 520);
+  assert.match(await result.text(), /520/);
+  assert.equal(calls, 2);
+});
+
+test("a 4xx from the provider is its own answer and is not retried", async () => {
+  let calls = 0;
+  const result = await withUpstreamSequence((n) => {
+    calls = n;
+    return new Response('{"error":"rate limit"}', { status: 429 });
+  }, () => handleGateway(chat(GOOD), envWith(), ALLOWED_ORIGINS));
+  assert.equal(result.status, 429);
+  assert.equal(calls, 1);
+});
+
 test("the gateway renames the model and sets the max_tokens the runtime omits", async () => {
   const { sent } = await withUpstream(new Response("ok", { status: 200 }), () =>
     handleGateway(chat(GOOD), envWith(), ALLOWED_ORIGINS));

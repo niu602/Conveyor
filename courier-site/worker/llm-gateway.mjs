@@ -309,17 +309,27 @@ export async function handleGateway(request, env, origins) {
     model,
     max_tokens: limit(env, "UPSTREAM_MAX_TOKENS", DEFAULT_MAX_TOKENS),
   };
-  let upstream;
-  try {
+  // One attempt, then one more only when the provider's own edge answers with a 5xx before
+  // any text has arrived: on 2027-01-01 the provider's edge answered 520 and 525 to two of
+  // five ordinary turns, and a second attempt landed each time. Nothing is retried once a
+  // reply has started, and a 4xx (the model's own refusal) is passed on as it is.
+  const send = () => fetch(`${base}/chat/completions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+    body: JSON.stringify(outbound),
     // A streamed call is bounded here: 120 seconds is far above any normal turn, and a
     // provider that hangs past it is reported as unreachable rather than left open. The
     // abort lands in the catch below on the same upstream-unreachable path.
-    upstream = await fetch(`${base}/chat/completions`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify(outbound),
-      signal: AbortSignal.timeout(120000),
-    });
+    signal: AbortSignal.timeout(120000),
+  });
+  let upstream;
+  try {
+    upstream = await send();
+    if (upstream.status >= 500) {
+      try { await upstream.body?.cancel(); } catch { /* the body is discarded either way */ }
+      console.log(`gateway retry: upstream ${upstream.status}`);
+      upstream = await send();
+    }
   } catch (error) {
     await count(env.DB, day, visitor, true);
     console.log(`gateway refusal: upstream-unreachable ${String(error && error.message || error).slice(0, 80)}`);

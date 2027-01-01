@@ -29,8 +29,11 @@ database_name = "conveyor-courier"
 database_id = "5113744e-213b-49fd-8658-a8091cdf0367"
 
 [vars]
-UPSTREAM_BASE_URL = "https://open.bigmodel.cn/api/paas/v4"
-UPSTREAM_MODEL = "glm-5.3-flash"
+# Provider switched 2026-01-01 (docs/usage-log.md): the previous upstream answered 429
+# "insufficient balance" for every visitor, so the site could not be used without a key.
+# The browser still names the published model; the gateway forwards this upstream model.
+UPSTREAM_BASE_URL = "https://discovery-api.intern-ai.org.cn/v1"
+UPSTREAM_MODEL = "deepseek-v4.1-flash-1214"
 # Output tokens the gateway sets because the runtime sends none. Large enough that a
 # tool call's arguments are not cut off mid-JSON.
 UPSTREAM_MAX_TOKENS = "4096"
