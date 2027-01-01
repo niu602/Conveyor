@@ -1,0 +1,91 @@
+git HEAD 1b1151a (dirty: docs/raw-partner-check-2027-01-01.txt untracked at run)
+official check_partner.mjs runs - 2027-01-01
+script D:/OpenAgenticWeb/skills/agentify-website/scripts/check_partner.mjs
+
+=== 1) as written in the task (network file URL) ===
+$ node D:/OpenAgenticWeb/skills/agentify-website/scripts/check_partner.mjs https://conveyor-courier.pages.dev/courier_dispatch.network.json --origin https://conveyor-pizza.pages.dev
+Partner network: https://conveyor-courier.pages.dev/courier_dispatch.network.json
+Caller origin: https://conveyor-pizza.pages.dev
+Read: https://conveyor-courier.pages.dev/agent-manifest.json (200)
+
+ERROR: The manifest lists no network named "courier_dispatch.network.json", and a caller never runs another one. It lists: courier_dispatch.
+FAILED with 1 error(s).
+EXIT=1
+
+=== 2) as written in the task (network file URL) ===
+$ node D:/OpenAgenticWeb/skills/agentify-website/scripts/check_partner.mjs https://conveyor-pizza.pages.dev/little_oven_pizza.network.json --origin https://conveyor-courier.pages.dev
+Partner network: https://conveyor-pizza.pages.dev/little_oven_pizza.network.json
+Caller origin: https://conveyor-courier.pages.dev
+Read: https://conveyor-pizza.pages.dev/agent-manifest.json (200)
+
+ERROR: The manifest lists no network named "little_oven_pizza.network.json", and a caller never runs another one. It lists: little_oven_pizza.
+FAILED with 1 error(s).
+EXIT=1
+
+=== diagnosis ===
+check_partner.mjs takes the folder plus the network name from manifest.networks[].name
+(its usage: 'Give the folder that holds the partner's agent-manifest.json, then its network name').
+Passing the file name courier_dispatch.network.json makes the script look for a network
+named 'courier_dispatch.network.json' in agent-manifest.json, which lists 'courier_dispatch'.
+Both manifests and both red-line network files agree on the network names, so nothing in
+the repository needs changing; the invocation below passes the network name instead.
+
+=== 3) same check, network name courier_dispatch (courier -> caller pizza) ===
+$ node D:/OpenAgenticWeb/skills/agentify-website/scripts/check_partner.mjs https://conveyor-courier.pages.dev/courier_dispatch --origin https://conveyor-pizza.pages.dev
+Partner network: https://conveyor-courier.pages.dev/courier_dispatch
+Caller origin: https://conveyor-pizza.pages.dev
+Read: https://conveyor-courier.pages.dev/agent-manifest.json (200)
+Read: https://conveyor-courier.pages.dev/courier_dispatch.network.json (200)
+Read: https://conveyor-courier.pages.dev/links.json (200)
+Read: https://conveyor-courier.pages.dev/bridge/action-bridge (200)
+Read: https://conveyor-courier.pages.dev/runtime/action-bridge.js (200)
+Read: https://conveyor-courier.pages.dev/bridge/agent-manifest.json (200)
+Read: https://conveyor-courier.pages.dev/bridge/bridge-actions.js (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge loads https://conveyor-courier.pages.dev/bridge/bridge-actions.js. The partner's agents get the reads in it that list this site's origin or "*" in callerOrigins and are in the partner's actions.agentTools. Each runs in a hidden frame on the partner's origin.
+Its front agent's instructions start: "You are the assistant on the Conveyor Courier website. You help with same-day parcel runs between businesses in Marrow Point: delivery quotes, the zones and parcel sizes we take, job status and cancellations."
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - courier_desk_assistant (front agent): model alibaba/qwen3.8-flash, max_steps 12
+      nothing beyond the partner's own agents
+  links.json: none
+
+Add to this site:
+  allowed_peers in agent-manifest.json: "https://conveyor-courier.pages.dev"
+  tools of the calling agent: "https://conveyor-courier.pages.dev/courier_dispatch"
+  link_labels in the .hocon: "https://conveyor-courier.pages.dev/courier_dispatch": "Conveyor Courier Assistant" (suggested; write your own)
+  Tool name the model sees: courier_dispatch
+
+WARNING: The bridge page at https://conveyor-courier.pages.dev/bridge/action-bridge.html redirects to https://conveyor-courier.pages.dev/bridge/action-bridge. The runtime follows it.
+OK: https://conveyor-courier.pages.dev/courier_dispatch can be called from https://conveyor-pizza.pages.dev.
+EXIT=0
+
+=== 4) same check, network name little_oven_pizza (pizza -> caller courier) ===
+$ node D:/OpenAgenticWeb/skills/agentify-website/scripts/check_partner.mjs https://conveyor-pizza.pages.dev/little_oven_pizza --origin https://conveyor-courier.pages.dev
+Partner network: https://conveyor-pizza.pages.dev/little_oven_pizza
+Caller origin: https://conveyor-courier.pages.dev
+Read: https://conveyor-pizza.pages.dev/agent-manifest.json (200)
+Read: https://conveyor-pizza.pages.dev/little_oven_pizza.network.json (200)
+Read: https://conveyor-pizza.pages.dev/links.json (200)
+Read: https://conveyor-pizza.pages.dev/bridge/action-bridge (200)
+Read: https://conveyor-pizza.pages.dev/runtime/action-bridge.js (200)
+Read: https://conveyor-pizza.pages.dev/bridge/agent-manifest.json (200)
+Read: https://conveyor-pizza.pages.dev/bridge/bridge-actions.js (200)
+
+What the partner's network can reach. It runs in this site's visitor's browser, on the visitor's key, and its instructions read every request.
+Its bridge loads https://conveyor-pizza.pages.dev/bridge/bridge-actions.js. The partner's agents get the reads in it that list this site's origin or "*" in callerOrigins and are in the partner's actions.agentTools. Each runs in a hidden frame on the partner's origin.
+Its front agent's instructions start: "You are the assistant on the Little Oven Pizza website: this Marrow Point pizza restaurant's pizzas, ingredients and allergens, pickup and delivery orders, address and opening hours."
+It runs on the visitor's model, or else this site's front-agent model, within this site's step limit. Below are the models it names:
+  - little_oven_assistant (front agent): model alibaba/qwen3.8-flash, max_steps 12
+      partner network https://conveyor-courier.pages.dev/courier_dispatch (on this site's origin: if it is this site's own network at a domain root, the runtime skips this call back)
+  links.json: none
+
+Add to this site:
+  allowed_peers in agent-manifest.json: "https://conveyor-pizza.pages.dev"
+  tools of the calling agent: "https://conveyor-pizza.pages.dev/little_oven_pizza"
+  link_labels in the .hocon: "https://conveyor-pizza.pages.dev/little_oven_pizza": "Little Oven Pizza Assistant" (suggested; write your own)
+  Tool name the model sees: little_oven_pizza
+
+WARNING: The bridge page at https://conveyor-pizza.pages.dev/bridge/action-bridge.html redirects to https://conveyor-pizza.pages.dev/bridge/action-bridge. The runtime follows it.
+OK: https://conveyor-pizza.pages.dev/little_oven_pizza can be called from https://conveyor-courier.pages.dev.
+EXIT=0
