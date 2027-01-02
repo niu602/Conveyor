@@ -380,3 +380,47 @@ exit=0
 ```
 
 ---
+
+## 声明 h：站点自带通道（免费，无访客密钥）可在线上完成一次跨站派单，收据可验签
+
+**声明**：在线上两站、不改任何代码、浏览器不带访客密钥的条件下，访客从披萨站下单、
+询价、授权运费、同意联系跑腿站，到跑腿站自己的窗口里填写并确认，跑腿站落单并签发收据，
+披萨站对账页与仓库脚本都能用已发布公钥验签通过；该工单带「由访客在跑腿站窗口确认」标记。
+
+**实现位置**：无代码改动。本项是对既有链路在模型通道切换（提交 `9d664a3`，上游改为
+`deepseek-v4.1-flash-1214`）之后的线上复核。
+
+**证据文件**：`docs/raw-free-channel-dispatch-2027-01-02.txt`（HEAD `643ebd1`，工作区干净；
+含运行条件、流程页面文字、公开读接口字段、对账页计数与脚本全文输出）。
+
+**复核命令**：
+
+```text
+$ node tools/verify-public-receipts.mjs
+```
+
+浏览器复核：打开 `https://conveyor-pizza.pages.dev/#receipts`，点 "Read the courier desk's receipts"。
+
+**实际输出**（节选，全文见证据文件）：
+
+```text
+GET /api/jobs?limit=20 -> 200
+J-bd1e2199-adb9-4357-8cf8-cd2a959bddd2 kid=a2ojpdxvnryk8cvh createdAt=2027-01-02T03:27:25.586Z verdict=verified
+counts: verified=20 changed=0 no-key=0 unsigned=0
+PASS: 20/20 receipts verified against the published key(s).
+```
+
+披萨站对账页同一时刻显示：`20 verified of 20 · 0 not signed · 0 not matching · 0 with an unpublished key`；
+工单 `J-bd1e2199-adb9-4357-8cf8-cd2a959bddd2` 一行为 "Confirmed in window: In the courier window"、
+"Verified — The signature covers this job, parcel and fee."。
+
+**边界说明**：
+
+- 工单 `J-bd1e2199-…` 由跑腿站窗口（`bridge/dispatch-window.js`，请求带 `source: "partner"`）创建，
+  公开读接口返回 `confirmedInWindow: true`；该字段表示"经伙伴窗口路径、由访客在该窗口确认"，
+  不是签名内容的一部分，也不是对访客身份的证明。
+- 本次没有记录到窗口内 `POST /api/dispatch` 的状态码（窗口在 90 秒回合预算到期时关闭）；
+  首次 201 / 重放 200 由声明 a 的测试覆盖。
+- 访客在窗口填写的姓名、电话、地址只到跑腿站，不进入披萨站、收据与公开读接口（声明 e）。
+
+---

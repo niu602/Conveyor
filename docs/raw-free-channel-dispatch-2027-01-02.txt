@@ -1,0 +1,76 @@
+git HEAD 643ebd1 (clean)
+live dispatch with the site's free channel 2027-01-02 03:20–03:30 (desk clock, UTC)
+raw file: docs/raw-free-channel-dispatch-2027-01-02.txt
+
+运行条件（按 docs/evidence-rules.md 第 4 节写明）
+- 站点：披萨站 https://conveyor-pizza.pages.dev（部署 71bfa74f），跑腿站 https://conveyor-courier.pages.dev（部署 a23518b2）；线上代码即 HEAD 643ebd1。
+- 模型：站点自带通道，经生产网关 https://conveyor-courier.pages.dev/llm-gateway 到上游 deepseek-v4.1-flash-1214；页面徽标 "● real LLM (deepseek-v4.1-flash-1214)"。浏览器不带任何访客密钥。
+- 浏览器：豆包内置浏览器，视口 686x657；页面时钟未钉住（当时演示厨房在营业时段内）。
+- 访客动作：同意卡、运费授权、"Open Conveyor Courier"、跑腿站窗口表单均由浏览器工具真实点击/输入，未使用 Playwright 脚本。
+- 未记录：跑腿站窗口内发出的 POST /api/dispatch 的 HTTP 状态码。该窗口在 runtime 的 90 秒回合预算到期时关闭，网络日志未及读取；201/200 的状态码由 courier-site/tests/worker.test.mjs 覆盖（见声明 a）。
+
+流程记录（页面文字摘录，省略访客填写的演示姓名、电话与地址）
+1. 演示订单 LO-270102-0001 — 1x Margherita，Delivery，区域 north；助手回复 "Demo order received!"。
+2. 访客："Please ask Conveyor Courier for a quote to deliver this order."
+   同意卡 "Ask Conveyor Courier for a price?" — https://conveyor-courier.pages.dev — "a read-only price request for this delivery. Nothing is booked and nothing is sent to them." → 点击后 "✓ Asked for a price"。
+   报价 Q-72ad9caa-6a35-4a16-ba37-f144a85e247f：运费 $4.50，约 18 分钟，north / small / 1 件，保留 15 分钟（页面显示 "Held until 03:40"）。
+3. 访客："Yes, please go ahead and hand the delivery to the courier."
+   对话框 "Authorize this delivery fee?" — Order LO-270102-0001 · 1x Margherita — 1 item · Delivery zone north · Parcel size small · Courier fee $4.50 · Pizza total $12.00 · "The courier's own window asks for your name, phone and address. Nothing here is sent to them."
+   → 点击 "Authorize this fee" → 页面区块 "Delivery authorized"："Nothing has been sent yet. The courier's own window takes your name, phone and address."
+4. 同意卡 "🔗 Contact Conveyor Courier on your behalf?" — conveyor-courier.pages.dev · est. ~208 tokens — "Dispatch LO-270102-0001, quote Q-72ad9caa-6a35-4a16-ba37-f144a85e247f: north, small, 1 items, fee $4.50 (450 cents)."
+   → 点击 "Allow" → "✓ Allowed · Conveyor Courier will open its own window, so you can check and finish this there. Opens on conveyor-courier.pages.dev"
+   → 真实点击 "Open Conveyor Courier" → 弹出窗口 https://conveyor-courier.pages.dev/bridge/action-bridge，标题 "Send this parcel"。
+   窗口内容："The assistant on conveyor-pizza.pages.dev asked us to run this delivery for you. Type your details here, not in the chat" · Delivery zone: North town · Parcel: Small bag (up to 2 items), 1 item · Fee: $4.50 · Trip time: about 18 minutes after pickup · Quote held until: 11:40 AM（页面时钟）· In the parcel: 1 items · Their order number: LO-270102-0001。
+   表单：Who receives the parcel / Phone the courier can call / Street address in the delivery zone / Note for the courier (optional)；按钮 "Send this parcel" / "Keep it with them"。
+5. 在窗口内填入演示用的收件信息并点击 "Send this parcel"。披萨站随后显示：
+   "✓ Opened Conveyor Courier — Your delivery is handed over to Conveyor Courier."
+   Job number J-bd1e2199-adb9-4357-8cf8-cd2a959bddd2 · Status assigned · Order LO-270102-0001 — 1x Margherita · Zone · parcel · items north · small · 1 · Fee $4.50 · Trip time about 18 minutes；提供 "Cancel this delivery" 按钮。
+   #delivery-mandate："Delivery status — Job J-bd1e2199-adb9-4357-8cf8-cd2a959bddd2 · a courier is assigned."
+
+跑腿站公开读取
+GET https://conveyor-courier.pages.dev/api/jobs -> 200
+jobs[0]: jobId J-bd1e2199-adb9-4357-8cf8-cd2a959bddd2 · status assigned · dropZone north · parcelSize small · itemCount 1 · pizzaOrderRef LO-270102-0001 · feeCents 450 · etaMinutes 18 · createdAt 2027-01-02T03:27:25.586Z · confirmedInWindow true · kid a2ojpdxvnryk8cvh · alg ECDSA-P256-SHA256
+（公开读接口不含访客姓名、电话与地址。）
+
+披萨站对账页（"Delivery receipts" → "Read the courier desk's receipts"）
+20 verified of 20 · 0 not signed · 0 not matching · 0 with an unpublished key
+Signing keys published by the desk: a2ojpdxvnryk8cvh, e9tenikxahzfu45m
+J-bd1e2199-adb9-4357-8cf8-cd2a959bddd2 | LO-270102-0001 | $4.50 | 2027-01-02T03:27:25.586Z | a2ojpdxvnryk8cvh | Confirmed in window: In the courier window | Verified — The signature covers this job, parcel and fee.
+
+仓库脚本独立复核（HEAD 643ebd1）
+$ node tools/verify-public-receipts.mjs
+verify-public-receipts 2027-01-02T03:29:17.070Z
+desk https://conveyor-courier.pages.dev
+kit @niuzisen/counter-kit (this repository's counter-kit/)
+GET /api/pubkey -> 200
+keys published: 2 [a2ojpdxvnryk8cvh, e9tenikxahzfu45m]
+GET /api/jobs?limit=20 -> 200
+receipts read: 20
+J-bd1e2199-adb9-4357-8cf8-cd2a959bddd2 kid=a2ojpdxvnryk8cvh createdAt=2027-01-02T03:27:25.586Z verdict=verified
+J-9cc39163-5f5c-4962-b7cf-e01cae7c8488 kid=a2ojpdxvnryk8cvh createdAt=2026-12-20T09:28:12.683Z verdict=verified
+J-91db6b1f-1e29-4f3a-bd30-3eab5a27d8ec kid=a2ojpdxvnryk8cvh createdAt=2026-12-20T08:36:17.224Z verdict=verified
+J-13e39f62-a28a-4f36-be65-f5b5b9a8d5ab kid=a2ojpdxvnryk8cvh createdAt=2026-12-20T08:29:42.870Z verdict=verified
+J-57b6fe70-2dc6-4f63-94a0-821a5c742906 kid=a2ojpdxvnryk8cvh createdAt=2026-12-20T05:14:13.819Z verdict=verified
+J-3bd6e901-1fcc-460f-a41e-cb20fe6d78c9 kid=a2ojpdxvnryk8cvh createdAt=2026-12-20T04:37:01.278Z verdict=verified
+J-6d40d3ce-c982-4024-824d-00103eddab3d kid=a2ojpdxvnryk8cvh createdAt=2026-12-17T14:26:02.781Z verdict=verified
+J-c9439c7f-d7fe-4754-992c-8d07e0df164e kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T15:35:06.933Z verdict=verified
+J-825bb052-b7bf-4121-b90a-a687f69752a5 kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T15:30:43.001Z verdict=verified
+J-050753be-0812-4b8b-a1f8-7792e7d700fb kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T03:22:54.666Z verdict=verified
+J-2cdc1c02-448b-4a4a-9691-f25901ec2040 kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T03:17:17.638Z verdict=verified
+J-a523e142-16cc-480d-b21b-5bb71723e8fe kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T03:15:34.137Z verdict=verified
+J-b2ab3694-fb83-4862-9a9a-51b11a6f1789 kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T03:13:45.621Z verdict=verified
+J-3b0a7c01-5c95-42b3-b14b-ee3c87978465 kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T03:12:05.551Z verdict=verified
+J-a93c2868-f7cc-4a62-bbb7-a86f3488bcbf kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T03:10:22.240Z verdict=verified
+J-5ff2e0f0-e72e-4627-9d06-159af36a91cd kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T03:08:50.005Z verdict=verified
+J-29f89ce3-c683-498d-b49d-b1320efa1e14 kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T03:07:05.242Z verdict=verified
+J-a7e8df0b-2d10-4145-9990-83159be8733f kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T03:05:25.652Z verdict=verified
+J-ef56cd11-6bc3-4b65-aad1-1752fa6b10cd kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T03:03:45.485Z verdict=verified
+J-b5264a87-1ab6-4570-bad6-ed694638d989 kid=a2ojpdxvnryk8cvh createdAt=2026-12-15T02:52:58.141Z verdict=verified
+counts: verified=20 changed=0 no-key=0 unsigned=0
+PASS: 20/20 receipts verified against the published key(s).
+exit=0
+
+模型输出质量备注（本次顺带发现，待改助手指令）
+- 助手在报价表格里把区域 north 写成了 "nouth"（报价本身为 north，派单与工单均为 north）。
+- 此前一次问答中，助手在回答素食披萨时多说了菜单里没有的一句 "all pizzas are prepared in a shared kitchen…"。
+- 以上为模型文本问题，不影响派单、收据与验签结果。
