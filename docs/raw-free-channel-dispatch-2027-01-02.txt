@@ -75,5 +75,16 @@ exit=0
   这是模型转写结果时的拼写错误，不影响派单、收据与验签结果。
 - 更正：此前记为"多说了菜单里没有的一句话"（all pizzas are prepared in a shared kitchen），
   经核对是披萨站页面自己的事实（index.html 的 #kitchen-note），模型有据可依，不算编造。
-- 对 "nouth" 的处理：在助手指令里加一句"名称、区域、代码与金额按结果原样抄写"（提交见本文件之后的提交），
-  网络文件由官方 build_network.mjs 重新生成，未手改。
+- 对 "nouth" 的处理：在助手指令里加一句"名称、区域、代码与金额按结果原样抄写"（提交 46d4c96），
+  网络文件由官方 build_network.mjs 重新生成，未手改；披萨站重新部署为 efa42a6e，
+  线上 https://conveyor-pizza.pages.dev/little_oven_pizza.network.json 已含该句（hasNewRule=True）。
+
+改后线上复测（同一内置浏览器，重新加载页面，仍不带密钥）
+- 重新加载后下新单：页面订单表单选 Delivery / North town，地址填写后点 "Place demo order"，订单号 LO-270102-0002。
+- 访客："Please ask Conveyor Courier for a quote to deliver this order." → 同意卡 "Ask for the price" → "✓ Asked for a price"。
+- 助手报价表（原文）：Drop zone North town · Item count 1 (Margherita) · Parcel size small · Fee $4.50 · Trip time about 18 minutes · Quote ref Q-54f009bb-1ef3-477e-bd91-45a543f61ff4 · Valid until 11:53 today。
+  区域拼写正确（此前为 "nouth"）。
+- 访客婉拒交接（"No thanks, do not hand it to the courier."）后，助手只说明报价会过期，未发起派单；
+  GET /api/jobs?limit=20 最新工单仍为 J-bd1e2199-adb9-4357-8cf8-cd2a959bddd2，无新增工单。
+- 顺带观察到：第一笔新单 LO-270102-0001 未选区域时，助手两次如实转述站点拒绝（"Choose a delivery zone on the order form first, then ask for the fee."），
+  没有编造报价，也没有替访客选区域。
