@@ -70,7 +70,10 @@ counts: verified=20 changed=0 no-key=0 unsigned=0
 PASS: 20/20 receipts verified against the published key(s).
 exit=0
 
-模型输出质量备注（本次顺带发现，待改助手指令）
+模型输出质量备注（本次顺带发现）
 - 助手在报价表格里把区域 north 写成了 "nouth"（报价本身为 north，派单与工单均为 north）。
-- 此前一次问答中，助手在回答素食披萨时多说了菜单里没有的一句 "all pizzas are prepared in a shared kitchen…"。
-- 以上为模型文本问题，不影响派单、收据与验签结果。
+  这是模型转写结果时的拼写错误，不影响派单、收据与验签结果。
+- 更正：此前记为"多说了菜单里没有的一句话"（all pizzas are prepared in a shared kitchen），
+  经核对是披萨站页面自己的事实（index.html 的 #kitchen-note），模型有据可依，不算编造。
+- 对 "nouth" 的处理：在助手指令里加一句"名称、区域、代码与金额按结果原样抄写"（提交见本文件之后的提交），
+  网络文件由官方 build_network.mjs 重新生成，未手改。
