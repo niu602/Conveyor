@@ -19,6 +19,23 @@
 - 提交页 “About the project” 已按项目现状更新：说明视频语言、补充“结果不明”的处理、写明 `@niuzisen/counter-kit` 已发布、两站已被官方清单收录（PR #160）、在官方示例站上的接入测试；运行时的描述改为“与上游保持一致，仅一处状态行脚本为本地改动”。
 - 下文第 1 节是 12-10 起草的另一版文案，未用于提交页，保留作对照。
 
+## 0.1 2027-01-02 更新（已保存并复核公开页）
+
+- "About the project" 末尾追加一段 **Evidence you can re-check (added January 2, 2027)**，六条要点：
+  1. 两个公开网络文件地址（披萨站 `little_oven_pizza.network.json`、跑腿站 `courier_dispatch.network.json`）与官方伙伴检查的原始输出链接；
+  2. 开放边界：菜单与跑腿站的区域/件数上限/费用/营业时间为公开读取（`get_restaurant_state`、`get_dispatch_state`），
+     报价、工单查询与派单只回应已声明的伙伴来源，下单动作不对任意来源开放的原因（需要访客在伙伴页面确认的 mandate）；
+  3. 幂等与冲突（首次 201、重放 200、改金额 409），指向 `docs/verifiable-claims.md`；
+  4. 收据验签（`tools/verify-public-receipts.mjs` 20/20）、`/.well-known/jwks.json`、改动一位数字即验签失败，指向离线示例；
+  5. 「In the courier window」标记的含义（记录请求路径，不在签名内）与 2027-01-02 免费通道线上派单工单 `J-bd1e2199-…` 的原始记录；
+  6. 已列入官方 Connections Map，公开读取被 Host Desk by HACK:ON 与 Everyone Eats 两个作品调用。
+- 保存后复核公开页 `https://devpost.com/software/conveyor-cross-site-transactions-for-the-open-agentic-web`，新段落已显示。
+- 图库截图：已新截两张（`F:\2026-10-16-16-14-50\conveyor-devpost-shots\`）——披萨站对账页「20 verified of 20」含「In the courier window」行、
+  跑腿站工单列表含 `J-bd1e2199-… · In the courier window`。内置浏览器的文件上传接口本次返回 `INVALID_RESPONSE`，未能加入图库，
+  需在编辑页「Image gallery」手动添加，说明文字建议：
+  "Receipt page on January 2, 2027: 20 of 20 receipts verify; the newest job is marked 'In the courier window'."
+  "Courier desk: the job list shows the visitor-confirmed mark for the job created through the partner window."
+
 ## 1. Submission text（Devpost "text description" 字段，英文，可直接粘贴）
 
 ```
