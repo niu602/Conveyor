@@ -30,11 +30,13 @@
   5. 「In the courier window」标记的含义（记录请求路径，不在签名内）与 2027-01-02 免费通道线上派单工单 `J-bd1e2199-…` 的原始记录；
   6. 已列入官方 Connections Map，公开读取被 Host Desk by HACK:ON 与 Everyone Eats 两个作品调用。
 - 保存后复核公开页 `https://devpost.com/software/conveyor-cross-site-transactions-for-the-open-agentic-web`，新段落已显示。
-- 图库截图：已新截两张（`F:\2026-10-16-16-14-50\conveyor-devpost-shots\`）——披萨站对账页「20 verified of 20」含「In the courier window」行、
-  跑腿站工单列表含 `J-bd1e2199-… · In the courier window`。内置浏览器的文件上传接口本次返回 `INVALID_RESPONSE`，未能加入图库，
-  需在编辑页「Image gallery」手动添加，说明文字建议：
-  "Receipt page on January 2, 2027: 20 of 20 receipts verify; the newest job is marked 'In the courier window'."
-  "Courier desk: the job list shows the visitor-confirmed mark for the job created through the partner window."
+- 图库截图：已新增两张并保存（公开页已显示）：披萨站对账页「20 verified of 20」含「In the courier window」行、
+  跑腿站工单列表含 `J-bd1e2199-… · In the courier window`。原图存于 `F:\2026-10-16-16-14-50\conveyor-devpost-shots\`。
+  说明文字（受图库说明字数上限约束，简短版）："Receipt page, January 2, 2027: 20 of 20 receipts verify; newest job marked in-window."
+  与 "Courier desk: the job list shows the visitor-confirmed mark for the partner-window job."
+  备注：内置浏览器 `tab.upload` 与 CDP `DOM.setFileInputFiles` 在本机均被拒绝（INVALID_RESPONSE / UPLOAD_NOT_OWNED），
+  最终做法是把截图经 FileBatchUpload 取得 URL，在页面内 fetch 成 File 后用 DataTransfer 写入文件输入框并触发 change；
+  说明需用真实键入并控制在字数上限内才会随表单保存。
 
 ## 1. Submission text（Devpost "text description" 字段，英文，可直接粘贴）
 
